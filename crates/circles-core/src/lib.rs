@@ -1,18 +1,23 @@
 //! The rules of Circles. Pure: no file, no clock and no network.
 
 mod book;
+pub mod calendar;
 mod date;
 mod fold;
 pub mod format;
 mod index;
 pub mod names;
+mod organizations;
 mod records;
 mod standing;
 mod time;
+mod today;
 
 pub use book::{Book, Broken, Snapshot};
+pub use calendar::{CalendarView, Day};
 pub use date::{Date, Month, NotADate, Weekday};
 pub use fold::fold;
+pub use organizations::Tie;
 pub use records::{
     Access, Agent, Change, Channel, Circle, Closed, Colour, Conversation, Delta, Ending, Entity,
     Event, EventHow, Fact, FactKind, How, Id, Mark, Organization, OrganizationKind, Outcome, Owes,
@@ -22,3 +27,4 @@ pub use standing::{
     ASKED_FOR, EVENT_MINUTES, EventState, Next, Rhythm, Ring, Source, Standing, WAIT,
 };
 pub use time::{Birthday, Moment, Partial, Time};
+pub use today::{COMING_UP, Counts, Later, Today};
