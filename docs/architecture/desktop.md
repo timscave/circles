@@ -78,6 +78,17 @@ that ran for a minute gets both attempts again.
 
 Requests made in the meantime wait. One that was under way fails with the code `server_unreachable`.
 
+## Closing
+
+The page holds its window back (`beforeunload`) while something he did is not saved. The shell asks
+the window to close again every 50 ms, without a word, until the page lets it go: a write takes
+milliseconds. After 1.5 s it lays a page over the window that says so in one sentence, with Stay and
+Close without saving. It goes on trying behind the question, so a server that comes back saves
+everything and the window closes. Quitting from the menu and the SIGTERM of the system close the
+window first, and go the same way.
+
+A reload is held back too, and is not tried again. Only the menu of development has one.
+
 ## `circles://app`
 
 | Address | Answer |
@@ -164,7 +175,7 @@ A package reads only the last one.
 
 ## Tests
 
-- `desktop/test` opens no window: the life of the connection as a state machine, finding, starting,
+- `desktop/test` opens no window: the life of the connection as a state machine, closing, finding, starting,
   replacing and stopping real processes, the protocol, the token across any split of a stream, the
   links, the window's place.
 - `npm run smoke` runs in CI on a virtual display (`e2e.yml`), with the real server and page and with the
@@ -172,4 +183,5 @@ A package reads only the last one.
   token, links are handed on, the second launch, the window's place, the restart and the Try again
   page, a server left by an app that was killed, one that was running already, one of an older version,
   and a data directory that is taken. The stand-ins add what only they can show: the token hidden in an
-  answer, and events passed on one by one. The real server adds its own stream.
+  answer, and events passed on one by one. The real server adds its own stream, and closing the window
+  while it is held still.

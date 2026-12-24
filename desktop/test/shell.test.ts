@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isOutside } from "../src/links.ts";
 import { menu } from "../src/menu.ts";
-import { PAPER, RETRY_URL, statusPage } from "../src/status-page.ts";
+import { CLOSE, PAPER, RETRY, STAY, statusPage } from "../src/status-page.ts";
 
 describe("the menu", () => {
   const items = (development: boolean) =>
@@ -28,17 +28,19 @@ describe("the menu", () => {
 describe("the status page", () => {
   const html = (url: string) => decodeURIComponent(url.slice(url.indexOf(",") + 1));
 
-  it("has one sentence on paper and offers another try", () => {
-    const page = html(statusPage("There is no server."));
+  it("has one sentence on paper and offers what he can do", () => {
+    const page = html(statusPage("There is no server.", [RETRY]));
     expect(page).toContain("<p>There is no server.</p>");
-    expect(page).toContain(`href="${RETRY_URL}"`);
+    expect(page).toContain(`<a href="${RETRY.url}">Try again</a>`);
     expect(page).toContain(`background: ${PAPER}`);
+    const links = html(statusPage("Not saved.", [STAY, CLOSE])).match(/href="[^"]*"/g);
+    expect(links).toEqual([`href="${STAY.url}"`, `href="${CLOSE.url}"`]);
   });
 
   it("shows words as words", () => {
     fc.assert(
       fc.property(fc.string({ unit: "grapheme" }), (said) => {
-        const page = html(statusPage(`<img>${said}`));
+        const page = html(statusPage(`<img>${said}`, [RETRY]));
         expect(page).not.toContain("<img>");
         expect(page.match(/<\/p>/g)).toHaveLength(1);
       }),

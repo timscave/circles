@@ -22,6 +22,8 @@ const SET_UP: readonly (readonly [WriteName, object])[] = [
   ["add_person", { name: "Lea Petit", circles: ["Work"] }],
   ["add_person", { name: "Tom Weiss", circles: ["Garden"] }],
   ["add_person", { name: "Nora Blum" }],
+  ["add_fact", { person: "Lea Petit", kind: "interest", text: "Choirs" }],
+  ["add_fact", { person: "Tom Weiss", kind: "interest", text: "Roses" }],
   ["start_thread", { title: "The spring concert", with: ["Nora Blum"] }],
   ["add_event", { what: "Coffee", with: ["Tom Weiss"], on: "2026-12-20" }],
   [
@@ -48,6 +50,9 @@ const DOINGS = [
   "event",
   "missed",
   "fact",
+  "fact",
+  "edit fact",
+  "remove fact",
 ] as const;
 
 /** What somebody may do. The numbers choose among the records there are when it is done. */
@@ -58,14 +63,24 @@ const doing = fc.record({
 });
 type Doing = typeof doing extends fc.Arbitrary<infer T> ? T : never;
 
+interface Fact {
+  readonly entry: number;
+  readonly text: string;
+}
 interface Line {
   readonly id: number;
   readonly said?: string;
+  readonly facts?: readonly Fact[];
 }
 type Kind = "circles" | "people" | "threads" | "events" | "conversations" | "promises";
 interface Book extends Readonly<Record<Kind, readonly Line[]>> {
   readonly version: number;
 }
+
+const factsOf = (book: Book) =>
+  book.people.flatMap(({ id, facts = [] }) => facts.map((fact) => ({ person: id, ...fact })));
+/** What a fact was called when it was written. Each edit adds a star. */
+const firstText = (text: string) => text.replaceAll("*", "");
 
 /** The operation and its input, for the records its author sees. Some of these are refused. */
 function written({ what, which, other }: Doing, book: Book, said: string) {
@@ -119,7 +134,15 @@ function written({ what, which, other }: Doing, book: Book, said: string) {
     case "missed":
       return write("event_did_not_happen", { event: pick("events") });
     case "fact":
-      return write("add_fact", { person, kind: "interest", text: `Fact ${other}` });
+      return write("add_fact", { person, kind: "interest", text: said });
+    case "edit fact":
+    case "remove fact": {
+      const facts = factsOf(book);
+      const { text, ...fact } = facts[which % facts.length] ?? { person, entry: 0, text: "" };
+      return what === "edit fact"
+        ? write("edit_fact", { person: fact.person, entry: fact.entry, text: `${text}*` })
+        : write("remove_entry", { person: fact.person, entry: fact.entry });
+    }
   }
 }
 
@@ -153,8 +176,11 @@ async function onTop({ confirmed, waiting }: Held): Promise<Book> {
   return rules.must<Held>('"held"').shown;
 }
 
-/** The number of the write that made a record in the page. */
-const makerOf = (id: number): number => Math.trunc(-id / 1_000_000);
+/** The number of the write that made a record or an entry in the page, for a number it gave. */
+function makerOf(given: number): number | undefined {
+  if (given < 0) return Math.trunc(-given / 1_000_000);
+  return given >= 1_000_000_000 ? Math.trunc((given - 1_000_000_000) / 1000) : undefined;
+}
 
 const settled = () => vi.advanceTimersByTimeAsync(0);
 
@@ -182,6 +208,7 @@ test("after any writes and any network, the page holds what the server holds", a
     done: 0,
     others: 0,
     behind: 0,
+    removed: 0,
   };
   await fc.assert(
     fc.asyncProperty(fc.array(step, { minLength: 5, maxLength: 60 }), async (steps) => {
@@ -189,6 +216,8 @@ test("after any writes and any network, the page holds what the server holds", a
       const outcomes: Promise<void>[] = [];
       /** What became of each write of the page, by its number. */
       const became = new Map<number, "done" | "refused">();
+      /** The facts he removed, with the version that did it. */
+      const removed: { readonly version: number; readonly text: string }[] = [];
       let number = 0;
 
       let checked = "";
@@ -217,6 +246,8 @@ test("after any writes and any network, the page holds what the server holds", a
           const said = other ? `Theirs, ${tally.others}.` : `His, ${number}.`;
           const { name, input } = written(one.doing, book, said);
           if (other) {
+            // The number of one that is gone may be given again, which is #92.
+            if (name === "remove_entry") continue;
             network.writeThere({ name, input: { ...input } });
             tally.others += 1;
           } else {
@@ -228,15 +259,20 @@ test("after any writes and any network, the page holds what the server holds", a
             );
             tally[sent.problem ? "refusedHere" : "shown"] += 1;
             outcomes.push(
-              sent.answer.then(({ problem }) => {
+              sent.answer.then(({ problem, result }) => {
                 became.set(own, problem ? "refused" : "done");
+                if (result && name === "remove_entry") {
+                  const { person, entry } = input as Writes["remove_entry"];
+                  const meant = factsOf(book).find(
+                    (fact) => fact.person === person && fact.entry === entry,
+                  );
+                  removed.push({ version: result.version, text: firstText(meant?.text ?? "") });
+                }
                 if (sent.problem) return;
                 tally[problem ? "refusedThere" : "done"] += 1;
                 if (problem?.message.includes("what it is about was not")) {
-                  const ids = Object.values(input)
-                    .flat()
-                    .filter((id) => Number(id) < 0);
-                  const makers = ids.map((id) => became.get(makerOf(Number(id))));
+                  const given = Object.values(input).flat().map(Number);
+                  const makers = given.map((one) => became.get(makerOf(one) ?? 0));
                   expect(makers, "refused for a record that was saved").toContain("refused");
                 }
               }),
@@ -270,6 +306,17 @@ test("after any writes and any network, the page holds what the server holds", a
         }
       }
       for (const [said, ids] of talks) expect(ids.size, said).toBe(1);
+      // An edit or a removal reached the fact it was about.
+      for (const text of network.history.values()) {
+        const texts = factsOf(JSON.parse(text)).map((fact) => firstText(fact.text));
+        expect(new Set(texts).size, "an edit reached another fact").toBe(texts.length);
+      }
+      for (const { version, text } of removed) {
+        const left = factsOf(JSON.parse(network.history.get(version) ?? "null"));
+        const texts = left.map((fact) => firstText(fact.text));
+        expect(texts, "another fact was removed").not.toContain(text);
+      }
+      tally.removed += removed.length;
       for (const [own, end] of became) {
         if (end === "refused") expect(talks.has(`His, ${own}.`), "refused and done").toBe(false);
       }
@@ -283,5 +330,6 @@ test("after any writes and any network, the page holds what the server holds", a
   expect(tally.done).toBeGreaterThan(tally.runs);
   expect(tally.refusedThere).toBeGreaterThan(tally.runs / 40);
   expect(tally.behind).toBeGreaterThan(tally.runs);
+  expect(tally.removed).toBeGreaterThan(0);
   // Seconds on a free machine. The limit is there to stop one that hangs, on a busy machine too.
 }, 120_000);

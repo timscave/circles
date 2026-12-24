@@ -11,13 +11,14 @@ import {
   shell,
   WebContentsView,
 } from "electron";
+import { Closing } from "./closing.ts";
 import { Connection, type State } from "./connection.ts";
 import { isOutside } from "./links.ts";
 import { menu } from "./menu.ts";
 import { dataDir, type Install, lastingBinary, pageDir, windowIcon } from "./paths.ts";
 import { APP_URL, handle, isApp } from "./protocol.ts";
 import { ensureServer, healthy } from "./server.ts";
-import { PAPER, RETRY_URL, statusPage } from "./status-page.ts";
+import { type Choice, CLOSE, PAPER, RETRY, STAY, statusPage } from "./status-page.ts";
 import { MINIMUM, restore } from "./window-state.ts";
 
 const CHECK_EVERY = 2000;
@@ -56,6 +57,12 @@ const connection = new Connection({
   },
 });
 
+const closing = new Closing({
+  close: () => window?.close(),
+  ask: () =>
+    show("What you did last is not saved yet, because Circles does not answer.", [STAY, CLOSE]),
+});
+
 function stretch(): void {
   if (!cover || !window) return;
   const [width = 0, height = 0] = window.getContentSize();
@@ -63,7 +70,7 @@ function stretch(): void {
 }
 
 /** Lays a status page over the app's page, which keeps what was typed on it. */
-function show(sentence: string): void {
+function show(sentence: string, choices: readonly Choice[] = [RETRY]): void {
   if (!window) return;
   if (!cover) {
     cover = new WebContentsView({ webPreferences: { sandbox: true, spellcheck: false } });
@@ -71,7 +78,7 @@ function show(sentence: string): void {
     window.contentView.addChildView(cover);
     stretch();
   }
-  void cover.webContents.loadURL(statusPage(sentence)).catch(() => {});
+  void cover.webContents.loadURL(statusPage(sentence, choices)).catch(() => {});
   cover.webContents.focus();
   window.show();
 }
@@ -93,6 +100,19 @@ function tryAgain(): void {
   connection.retry();
 }
 
+function stay(): void {
+  closing.stay();
+  uncover();
+  render(connection.state);
+}
+
+/** What the buttons of the status page do. */
+const doings = new Map([
+  [RETRY.url, tryAgain],
+  [STAY.url, stay],
+  [CLOSE.url, () => closing.anyway()],
+]);
+
 /** The page has one sentence, so the reason goes to the log, after the server's own words. */
 function explain(message: string): void {
   console.error(`circles-desktop: ${message}`);
@@ -104,6 +124,8 @@ function explain(message: string): void {
 }
 
 function render(state: State): void {
+  // The question stays until it is answered.
+  if (closing.asking) return;
   if (state.kind === "failed") {
     show(
       `Circles could not open your address book, and what went wrong is written in ${serverLog()}.`,
@@ -163,7 +185,14 @@ function createWindow(): void {
   });
   created.on("page-title-updated", (event) => event.preventDefault());
   created.on("resize", stretch);
-  created.on("close", () => saveState(created));
+  created.on("close", () => {
+    // Not at each try behind the question.
+    if (!closing.asking) saveState(created);
+    closing.begin();
+  });
+  created.webContents.on("will-prevent-unload", (event) => {
+    if (closing.held()) event.preventDefault();
+  });
   created.on("closed", () => {
     clearTimeout(fallback);
     window = null;
@@ -200,7 +229,8 @@ function confine(): void {
       if (!covering && isApp(event.url)) return;
       event.preventDefault();
       if (!covering) openOutside(event.url);
-      else if (event.url === RETRY_URL) setImmediate(tryAgain);
+      const doing = doings.get(event.url);
+      if (covering && doing) setImmediate(doing);
     });
   });
   const urls = ["http://*/*", "https://*/*", "ws://*/*", "wss://*/*", "file:///*"];
