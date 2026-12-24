@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import fc from "fast-check";
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { draw } from "../test/page";
 import { Line, LineLink } from "./Line";
 import { rowAt, VirtualList } from "./VirtualList";
@@ -34,6 +34,16 @@ test("only the lines in view are drawn, and each says where it stands", () => {
   expect(drawn[3]?.getAttribute("aria-posinset")).toBe("4");
   expect(drawn[3]?.getAttribute("aria-setsize")).toBe("2000");
   expect(drawn[3]?.style.top).toBe("150px");
+});
+
+test("a list that begins low in the window draws no more than what is in view", () => {
+  // 800 px are in view, and the list begins at 500 of them.
+  const place = vi.spyOn(HTMLUListElement.prototype, "getBoundingClientRect");
+  onTestFinished(() => place.mockRestore());
+  place.mockReturnValue(new DOMRect(0, 500, 638, 100_000));
+  setUp();
+  // 300 px of the list and the 240 to spare, in lines of 50.
+  expect(screen.getAllByRole("listitem")).toHaveLength(11);
 });
 
 test("the keys reach lines that were not drawn", async () => {

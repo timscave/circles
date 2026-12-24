@@ -23,7 +23,7 @@ export function withChromium() {
   afterAll(() => browser?.close());
 
   /** The page of a new address book, at an address. */
-  return async (book: "known" | "empty", at = "/"): Promise<Page> => {
+  return async (book: "known" | "empty" | "large", at = "/"): Promise<Page> => {
     const page = await context.newPage();
     // Long enough for a computer that is busy with other work.
     page.setDefaultTimeout(30_000);

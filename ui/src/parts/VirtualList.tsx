@@ -60,7 +60,13 @@ const scrollerOf = (element: Element): Element => {
 function AllLines<Item>(props: VirtualListProps<Item>) {
   const { label, items, keyOf, line, height: guess, columns = 1 } = props;
   const list = useRef<HTMLUListElement>(null);
-  const [view, setView] = useState({ top: 0, height: FIRST_HEIGHT, width: 0 });
+  /** `top` and `bottom` are what is in view of the list, which can begin low in the window. */
+  const [view, setView] = useState({
+    top: 0,
+    bottom: FIRST_HEIGHT,
+    height: FIRST_HEIGHT,
+    width: 0,
+  });
   const [measured, setMeasured] = useState<ReadonlyMap<string | number, number>>(new Map());
   /** The line in the tab order. It is always drawn, so scrolling away never loses the focus. */
   const [stop, setStop] = useState(0);
@@ -90,18 +96,22 @@ function AllLines<Item>(props: VirtualListProps<Item>) {
       const own = element.getBoundingClientRect();
       const top = Math.max(0, start - own.top);
       const height = scroller.clientHeight || FIRST_HEIGHT;
+      const bottom = Math.max(0, start + height - own.top);
       setView((before) => {
-        const isNear = Math.abs(before.top - top) < SPARE / 2;
+        const moved = Math.max(Math.abs(before.top - top), Math.abs(before.bottom - bottom));
         const isSame = before.height === height && before.width === own.width;
-        return isNear && isSame ? before : { top, height, width: own.width };
+        return moved < SPARE / 2 && isSame ? before : { top, bottom, height, width: own.width };
       });
     };
     look();
     const target = isPage ? window : scroller;
     target.addEventListener("scroll", look, { passive: true });
     const watch = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(look);
-    watch?.observe(scroller);
     watch?.observe(element);
+    // The list also moves when something above it opens or closes, and what is around both tells.
+    for (let at = element.parentElement; at; at = at === scroller ? null : at.parentElement) {
+      watch?.observe(at);
+    }
     return () => {
       target.removeEventListener("scroll", look);
       watch?.disconnect();
@@ -109,7 +119,7 @@ function AllLines<Item>(props: VirtualListProps<Item>) {
   }, []);
 
   const firstRow = rowAt(tops, Math.max(0, view.top - SPARE));
-  const lastRow = rowAt(tops, view.top + view.height + SPARE);
+  const lastRow = rowAt(tops, view.bottom + SPARE);
   const first = firstRow * columns;
   const end = Math.min(items.length, (lastRow + 1) * columns);
   const at = Math.min(stop, Math.max(0, items.length - 1));

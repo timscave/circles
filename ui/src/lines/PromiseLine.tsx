@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { LinkProps } from "react-router";
 import { useOver } from "../frame/useOver";
 import { PromiseBox } from "../parts/Checkbox";
 import { classes } from "../parts/classes";
@@ -15,7 +14,7 @@ interface PromiseLineProps {
   /** Under it: who promised, unless the screen says it in another way. */
   readonly children?: ReactNode;
   /** Where it leads. To the form that edits it when nothing is said. */
-  readonly to?: LinkProps["to"];
+  readonly to?: string;
   /** Buttons under the pointer. */
   readonly actions?: ReactNode;
   /** In a narrow column: "next talk" for "when you next talk". */

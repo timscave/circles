@@ -239,6 +239,8 @@ from the formatter, and a `RingState` from the rules.
   cannot be used, Tab stays inside, Esc closes, and the focus goes back to where it was. Ctrl Enter
   sends the form and Enter in a field does not. The focus starts in the field with `autoFocus`, else in
   the first one, else on Cancel. A `FormPart` that a button opens takes the focus in the same way.
+- **The link of a line.** `LineLink` with the address of a page is not drawn again when the address of the
+  screen changes, as it does at each letter of a filter. `Link` is, and a list has many.
 - **Fields that suggest.** `SuggestField` and `TokensField` show the `options` they are given for the
   typed text: whoever draws them does the search. `onNew` adds the last line, for an unknown name.
 - **Fields of the address book.** A form does not search by itself: `PeopleOf`, `ThreadOf` and
@@ -340,25 +342,25 @@ one to open. A screen with a filter holds it with `filterWithinBudget`.
 
 jsdom has no layout and no paint. `npm run measure --prefix desktop` builds the page for use with the
 mock mode in it, opens it on ten years in a headless Chromium of 1280 by 800, and presses real keys and
-buttons. "Work" is the processor time of the page's thread: scripts, styles, layout and paint. "Painted"
-is from the event until the page has painted, with the wait for the next refresh of the screen. CI does
-not run it. A processor that is hot or shared makes every number two or three times as large, so look at
-the load it prints, and compare two versions only by running them in turn.
+buttons. "Work" is the processor time of the page's thread until it rests: scripts, styles, layout and
+paint. "Painted" is from the event until the page has painted, with the wait for the next refresh of the
+screen. CI does not run it. A processor that is hot or shared makes every number two or three times as
+large, so look at the load it prints, and compare two versions only by running them in turn.
 
-On a laptop with 8 threads, at a load of 3 to 4, medians:
+On a laptop with 8 threads, at a load of 1, medians, and what one in ten is over:
 
-| What | Work | Painted after |
-|---|---|---|
-| A key that changes nothing | 0.9 ms | 13.2 ms |
-| A letter in the search | 9.4 ms | 12.9 ms |
-| A letter in the filter of People | 17.5 ms | 15.0 ms |
-| 240 pixels of scrolling through People, over two frames | 13.3 ms | 30.2 ms |
-| Opening a person | 26 ms | 26 ms |
-| A switch to Settings, Calendar, Threads | 10, 15, 19 ms | 17, 20, 24 ms |
-| A switch to Organizations, Today, People, Promises | 29, 45, 48, 54 ms | 31, 49, 51, 54 ms |
+| What | Work | One in ten over | Painted after |
+|---|---|---|---|
+| A key that changes nothing | 0.8 ms | 1.0 ms | 0.8 ms |
+| A letter in the search | 8.7 ms | 13.6 ms | 8.3 ms |
+| A letter in the filter of People | 13.5 ms | 33.4 ms | 10.8 ms |
+| 240 pixels of scrolling through People, over two frames | 12.5 ms | 14.1 ms | 20 ms |
+| Opening a person | 27 ms | 29 ms | 25 ms |
+| A switch to Settings, Threads, Calendar | 14, 19, 24 ms | 14, 20, 26 ms | 17, 23, 20 ms |
+| A switch to Organizations, Today, Promises, People | 28, 32, 34, 37 ms | 30, 49, 38, 39 ms | 28, 32, 42, 35 ms |
 
-A letter in the filter of People is a little over its 16 ms (#103). Most of it is the layout of the lines
-that are new.
+The slow letters of the filter are the first two of a name. They leave other people, so nearly every line
+in view is made and laid out anew, and that takes two frames. The later ones keep most of the lines.
 
 ## The gallery
 

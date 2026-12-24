@@ -1,5 +1,11 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Link, type LinkProps } from "react-router";
+import {
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+  use,
+} from "react";
+import { Link, type LinkProps, type Path, UNSAFE_NavigationContext } from "react-router";
 import "./Line.css";
 
 interface LineProps {
@@ -30,13 +36,34 @@ export function Line({ look = "inset", lead, tail, actions, children }: LineProp
   );
 }
 
+/** The address of a page, or what `linkTo` gives for something that opens over the screen. */
+type LineLinkProps =
+  | (Omit<PageLinkProps, "className"> & {
+      readonly [Option in "replace" | "state" | "preventScrollReset"]?: never;
+    })
+  | (Omit<LinkProps, "className" | "to"> & { readonly to: Partial<Path> });
+
 /** The name in a line. The whole line leads where it does, and the arrow keys go from one to the next. */
-export function LineLink({ children, ...link }: Omit<LinkProps, "className">) {
-  return (
-    <Link {...link} className="line-link" data-line-link="">
-      {children}
-    </Link>
-  );
+export function LineLink({ to, ...link }: LineLinkProps) {
+  const line = { ...link, className: "line-link", "data-line-link": "" };
+  return typeof to === "string" ? <PageLink to={to} {...line} /> : <Link to={to} {...line} />;
+}
+
+type PageLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & { readonly to: string };
+
+/**
+ * A link to the whole address of a page. `Link` is drawn again whenever the address changes, which is
+ * at every letter of a filter, and a list has many. What this one reads stays the same.
+ */
+function PageLink({ to, ...link }: PageLinkProps) {
+  const { navigator } = use(UNSAFE_NavigationContext);
+  const go = (event: MouseEvent) => {
+    // With a key or another button the browser opens it elsewhere.
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigator.push(to);
+  };
+  return <a {...link} href={navigator.createHref(to)} onClick={go} />;
 }
 
 /** The same for a line that becomes a form where it stands. */
