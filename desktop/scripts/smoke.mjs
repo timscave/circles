@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { _electron, chromium } from "playwright-core";
+import { week } from "./week.mjs";
 
 const desktop = resolve(import.meta.dirname, "..");
 const fake = process.argv.includes("--fake");
@@ -60,9 +61,13 @@ async function until(what, check) {
 }
 
 /** The app, once its page has drawn something, and what the page complained about. */
-async function open() {
+async function open(book = data) {
   const started = performance.now();
-  const app = await _electron.launch({ executablePath, args, env });
+  const app = await _electron.launch({
+    executablePath,
+    args,
+    env: { ...env, CIRCLES_DATA_DIR: book },
+  });
   const page = await app.firstWindow();
   const complaints = [];
   page.on("pageerror", (error) => complaints.push(String(error)));
@@ -489,10 +494,21 @@ async function replaces() {
   console.log("smoke: a server from before an update is replaced");
 }
 
-/** What docs/plan.md allows from the launch to Today with its people. */
-const START = 1500;
 /** The loose bound: enough to catch what grew by far, on a machine that also does other work. */
 const LOOSE = 6;
+
+/** Holds a time to what docs/plan.md allows as the other ones are: the best of three medians. */
+async function holds(what, budget, measure) {
+  const bound = process.env.CIRCLES_REQUIRE_TIME_BUDGETS === "1" ? budget : budget * LOOSE;
+  let best = Number.POSITIVE_INFINITY;
+  for (let tries = 0; tries < 3 && best > bound; tries += 1) {
+    const times = [];
+    while (times.length < 5) times.push(await measure());
+    best = Math.min(best, times.sort((a, b) => a - b)[2]);
+  }
+  console.log(`smoke: ${what} takes ${Math.round(best)} ms, budget ${budget} ms`);
+  assert(best <= bound, `${what} took ${best} ms, more than ${bound} ms`);
+}
 
 /** One start as he makes it: the app runs by itself, and is looked at through its debugging port. */
 async function start(book, drawn) {
@@ -537,29 +553,66 @@ async function start(book, drawn) {
   return seen - launched;
 }
 
-/** Holds the start to its budget as the other ones are: the best of three medians. */
-async function starts() {
-  const bound = process.env.CIRCLES_REQUIRE_TIME_BUDGETS === "1" ? START : START * LOOSE;
-  const large = join(temporary, "large");
-  const seeded = spawnSync(binary(), ["seed", "--large", "--data-dir", large], {
-    encoding: "utf8",
-  });
+/** The generated address book of ten years. */
+function tenYears() {
+  const book = join(temporary, "large");
+  const seed = ["seed", "--large", "--data-dir", book];
+  const seeded = spawnSync(binary(), seed, { encoding: "utf8" });
   assert.equal(seeded.status, 0, seeded.stderr);
-  for (const [what, book, drawn] of [
-    ["an empty address book", join(temporary, "empty"), "main h1"],
-    ["ten years", large, "main [data-line-link]"],
-  ]) {
-    let best = Number.POSITIVE_INFINITY;
-    for (let tries = 0; tries < 3 && best > bound; tries += 1) {
-      const times = [];
-      while (times.length < 5) times.push(await start(book, drawn));
-      best = Math.min(best, times.sort((a, b) => a - b)[2]);
-    }
-    console.log(
-      `smoke: Today is there ${best} ms after the launch, on ${what}, budget ${START} ms`,
-    );
-    assert(best <= bound, `the start took ${best} ms, more than ${bound} ms`);
-  }
+  return book;
+}
+
+async function starts(large) {
+  const empty = join(temporary, "empty");
+  await holds("the start, with nobody there yet,", 1500, () => start(empty, "main h1"));
+  await holds("the start, with ten years,", 1500, () => start(large, "main [data-line-link]"));
+}
+
+/** From the key press that saves to the drawing after the server's answer, with it on the screen. */
+const confirmed = (page, words) =>
+  page.evaluate(
+    (said) =>
+      new Promise((done) => {
+        let pressed;
+        const press = ({ timeStamp }) => {
+          pressed = timeStamp;
+        };
+        addEventListener("keydown", press, { capture: true });
+        const { fetch } = window;
+        window.fetch = async (...asked) => {
+          const answer = await fetch(...asked);
+          window.fetch = fetch;
+          removeEventListener("keydown", press, { capture: true });
+          // The page takes the answer in before the next frame, and the timer comes after its drawing.
+          requestAnimationFrame(() =>
+            setTimeout(() => {
+              const isThere = document.querySelector("main").textContent.includes(said);
+              done(isThere ? performance.now() - pressed : Number.POSITIVE_INFINITY);
+            }),
+          );
+          return answer;
+        };
+      }),
+    words,
+  );
+
+async function writes(large) {
+  const { app, page } = await open(large);
+  await page.getByRole("list", { name: "To contact" }).getByRole("link").first().click();
+  await page.getByRole("region", { name: /^Conversations/ }).waitFor();
+  let count = 0;
+  await holds("saving a conversation, among ten years,", 100, async () => {
+    count += 1;
+    const said = `He told me of plan number ${count}.`;
+    await page.keyboard.press("n");
+    await page.getByRole("dialog").getByLabel("What was said").fill(said);
+    const took = confirmed(page, said);
+    await page.keyboard.press("Control+Enter");
+    const time = await took;
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    return time;
+  });
+  await quit(app);
 }
 
 try {
@@ -575,7 +628,11 @@ try {
     await saves();
     await waits();
     await replaces();
-    await starts();
+    const book = join(temporary, "week");
+    await week({ open: () => open(book), quit, circles: binary(), book });
+    const large = tenYears();
+    await writes(large);
+    await starts(large);
   }
 } catch (error) {
   console.error(error);

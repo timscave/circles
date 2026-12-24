@@ -59,6 +59,9 @@ four and five starts in turn, load 8 to 16:
 | The AppImage | 1039 ms | 1713 ms |
 | The AppImage, compressed | 1783 ms | 2238 ms |
 
+On the runners of CI, which do nothing else, both are well inside the budget. In two runs ten years took
+416 and 737 ms with the .deb, and 526 and 942 ms with the AppImage.
+
 It is still slower than the .deb, since a program of its own hands it each piece of its files. Smaller
 compressed pieces and a weaker compression were no better than what electron-builder does.
 
@@ -200,7 +203,12 @@ A package reads only the last one.
   and a data directory that is taken. The stand-ins add what only they can show: the token hidden in an
   answer, and events passed on one by one. The real server adds its own stream, and closing the window
   while it is held still.
-- With the real server it also holds the start to its budget, on an empty address book and on ten
-  years: five starts, of which the median counts, and the best of three tries. It runs the app by
-  itself, as he does, and counts from there until Today is drawn. `CIRCLES_REQUIRE_TIME_BUDGETS=1` asks
-  for the strict budget, which CI does for a release build and for both packages.
+- With the real server it goes on with a week of his life (`scripts/week.mjs`): people, conversations,
+  a promise that is kept, an organization, a thread from its start to its end, an event, the search, an
+  agent that records through `circles mcp`, and the app closed and opened again. It is written with the
+  names that he sees, so a step reads as what he does.
+- Then it holds two times to their budgets, each the best of three medians of five: the start, on an
+  empty address book and on ten years, and saving a conversation among ten years. For the start it runs
+  the app by itself, as he does, and counts from there until Today is drawn. A save counts from the key
+  press until the server has answered and the page is drawn again. `CIRCLES_REQUIRE_TIME_BUDGETS=1` asks
+  for the strict budgets, which CI does for a release build and for both packages.
