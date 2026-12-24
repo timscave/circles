@@ -52,11 +52,16 @@ export function Agents({ agents, onAdd }: AgentsProps) {
               <span className="agent-buttons">
                 <Button
                   look="quiet"
+                  aria-label={`${paused ? "Resume" : "Pause"} ${name}`}
                   onClick={() => run(paused ? "resume_agent" : "pause_agent", { agent: id })}
                 >
                   {paused ? "Resume" : "Pause"}
                 </Button>
-                <Button look="quiet" onClick={() => setRemoving(agent)}>
+                <Button
+                  look="quiet"
+                  aria-label={`Remove ${name}`}
+                  onClick={() => setRemoving(agent)}
+                >
                   Remove
                 </Button>
               </span>

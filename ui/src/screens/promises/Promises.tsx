@@ -121,36 +121,48 @@ const idOf = ({ id }: PromiseView) => id;
 const line = (promise: PromiseView) => <OnePromise promise={promise} />;
 
 function OnePromise({ promise }: { readonly promise: PromiseView }) {
-  const { id, due, people, state } = promise;
+  const { people, state } = promise;
   const [first] = people;
   return (
     <PromiseLine
       full
       promise={promise}
       to={first && personAt(first.id)}
-      actions={state !== "kept" && <Actions id={id} due={due} state={state} />}
+      actions={state !== "kept" && <Actions promise={promise} />}
     />
   );
 }
 
-function Actions({ id, due, state }: Pick<PromiseView, "id" | "due" | "state">) {
+function Actions({ promise: { id, what, due, state } }: { readonly promise: PromiseView }) {
   const { linkTo } = useOver();
   const run = useWrite();
   const today = useToday();
   // A kept one is opened again by its box. The box of one that was let go keeps it.
   if (state === "let_go") {
     return (
-      <Button small onClick={() => run("reopen_promise", { promise: id })}>
+      <Button
+        small
+        aria-label={`Open it again: ${what}`}
+        onClick={() => run("reopen_promise", { promise: id })}
+      >
         Open it again
       </Button>
     );
   }
   return (
     <>
-      <LinkButton small {...linkTo("promise", { edit: id, on: due ?? today })}>
+      <LinkButton
+        small
+        aria-label={`Change the date: ${what}`}
+        {...linkTo("promise", { edit: id, on: due ?? today })}
+      >
         Change the date
       </LinkButton>
-      <Button small onClick={() => run("let_go_promise", { promise: id })}>
+      <Button
+        small
+        aria-label={`Let it go: ${what}`}
+        onClick={() => run("let_go_promise", { promise: id })}
+      >
         Let it go
       </Button>
     </>

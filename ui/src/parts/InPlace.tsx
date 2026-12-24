@@ -74,7 +74,7 @@ export function InPlaceForm(props: InPlaceFormProps) {
   }, []);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    sendWithKeys(event, onSubmit, disabled);
+    sendWithKeys(event, onSubmit, { disabled });
     // In an open list Esc closes the list.
     const isInList = (event.target as Element).matches("option");
     if (event.key === "Escape" && !event.defaultPrevented && !isInList) onClose();
@@ -112,13 +112,13 @@ export function InPlaceForm(props: InPlaceFormProps) {
   );
 }
 
-/** The card while it is edited, in the place of the card. */
+/** The card of a page while it is edited, in the place of the card and with the title of the page. */
 export function CardForm(props: InPlaceFormProps) {
   const { label, children, ...form } = props;
   return (
     <Card label={label}>
       <InPlaceForm label={label} {...form}>
-        <h2>{label}</h2>
+        <h1>{label}</h1>
         {children}
       </InPlaceForm>
     </Card>

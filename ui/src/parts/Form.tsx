@@ -4,13 +4,20 @@ import { classes } from "./classes";
 import { FIRST_FIELD, Modal } from "./Modal";
 import "./Form.css";
 
-/** Ctrl Enter sends a form. Enter in a field does not: the form may be half filled in. */
-export function sendWithKeys(event: KeyboardEvent, onSubmit: () => void, disabled = false) {
+/**
+ * Ctrl Enter sends a form. Enter in a field does not: the form may be half filled in. Only a form of a
+ * line or two is `short`, and Enter sends it too.
+ */
+export function sendWithKeys(
+  event: KeyboardEvent,
+  onSubmit: () => void,
+  { disabled = false, short = false } = {},
+) {
   if (event.key !== "Enter" || event.defaultPrevented) return;
   if (event.ctrlKey) {
     event.preventDefault();
     if (!disabled) onSubmit();
-  } else if ((event.target as Element).matches("input")) event.preventDefault();
+  } else if (!short && (event.target as Element).matches("input")) event.preventDefault();
 }
 
 interface FormProps {
@@ -42,7 +49,7 @@ function Form(props: FormProps) {
     <form
       className="form"
       noValidate
-      onKeyDown={(event) => sendWithKeys(event, onSubmit, disabled)}
+      onKeyDown={(event) => sendWithKeys(event, onSubmit, { disabled })}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();

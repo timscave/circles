@@ -6,7 +6,8 @@
   font-weight: 600;
   line-height: 1.45;
   background: var(--c-tint, var(--org-mark));
-  color: var(--c, var(--slate));
+  /* The colour itself is a little too light for letters this small. */
+  color: color-mix(in srgb, var(--c, var(--slate)) 90%, var(--ink));
 }
 .initials.square {
   border-radius: 28%;

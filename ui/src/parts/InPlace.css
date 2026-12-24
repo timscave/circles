@@ -42,8 +42,9 @@
   margin: -4px -2px 6px;
   padding: 0;
 }
-.card > .in-place > h2 {
+.card > .in-place > h1 {
   font-size: 13px;
+  font-weight: 600;
 }
 .card > .in-place > footer {
   margin-top: 2px;

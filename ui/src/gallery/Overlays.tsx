@@ -125,7 +125,9 @@ export function Overlays() {
           <p>The conversations and promises with Lea are deleted too.</p>
         </Dialog>
       )}
-      {open === "notice" && <Notice message="Conversation with Lea saved." onDismiss={close} />}
+      <div role="status">
+        {open === "notice" && <Notice message="Conversation with Lea saved." onDismiss={close} />}
+      </div>
       {open === "refused" && (
         <Notice
           refused

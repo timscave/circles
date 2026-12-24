@@ -36,8 +36,9 @@ it("opens from its tab, and says what someone did and where", async () => {
   expect(address()).toBe(`/people/${id}`);
   await user.click(screen.getByRole("link", { name: "About Paul" }));
   expect(address()).toBe(`/people/${id}?tab=about`);
+  // A tab takes the place of the other in the history.
   await act(() => router.navigate(-1));
-  expect(screen.getByRole("region", { name: /^Conversations/ })).toBeDefined();
+  expect(address()).toBe("/people");
 });
 
 it("writes, changes and removes the text about someone", async () => {

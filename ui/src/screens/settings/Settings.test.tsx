@@ -58,10 +58,10 @@ it("changes what an agent may do, pauses it and removes it", async () => {
   await screen.findByRole("listitem", { name: "Notes" });
   await user.selectOptions(screen.getByLabelText("What Notes may do"), "Reads only");
   expect(screen.getByText("Notes only reads now.")).toBeDefined();
-  await user.click(button("Pause"));
+  await user.click(button("Pause Notes"));
   expect(within(line("Notes")).getByText(/^paused/)).toBeDefined();
-  await user.click(button("Resume"));
-  await user.click(button("Remove"));
+  await user.click(button("Resume Notes"));
+  await user.click(button("Remove Notes"));
   const dialog = within(screen.getByRole("dialog", { name: "Remove Notes?" }));
   dialog.getByText("Its key stops working for good.");
   dialog.getByText("What it recorded stays, with its name.");

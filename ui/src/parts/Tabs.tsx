@@ -9,12 +9,12 @@ interface TabsProps {
   readonly current: string;
 }
 
-/** The parts of a page. Each has an address, so going back works. */
+/** The parts of a page. Each has an address, which takes the place of the last one: Back leaves the page. */
 export function Tabs({ label, tabs, current }: TabsProps) {
   return (
     <nav className="tabs" aria-label={label}>
       {tabs.map(({ name, count, to }) => (
-        <Link key={to} to={to} aria-current={to === current ? "page" : undefined}>
+        <Link key={to} to={to} replace aria-current={to === current ? "page" : undefined}>
           {name}
           {count !== undefined && <span className="mono"> {count}</span>}
         </Link>

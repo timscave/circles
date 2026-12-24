@@ -45,8 +45,8 @@ test.each(pairs)("%s can be read on %s", (text, ground) => {
   expect(contrast(text, ground)).toBeGreaterThanOrEqual(4.5);
 });
 
-// Initials are a picture: the name is always beside them in words. A picture needs 3.
-test.each(CIRCLES)("initials in %s can be told on their tint", (name) => {
+// A ring and a square are pictures, which need 3. `browser/places.test.ts` reads the initials as they are drawn.
+test.each(CIRCLES)("%s can be told on its tint", (name) => {
   expect(contrast(`circle-${name}`, `circle-${name}-tint`)).toBeGreaterThanOrEqual(3);
 });
 

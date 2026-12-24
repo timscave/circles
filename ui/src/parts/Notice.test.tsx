@@ -13,7 +13,7 @@ const wait = (time: number) => act(() => vi.advanceTimersByTime(time));
 test("what was done goes by itself after six seconds", () => {
   const dismiss = vi.fn();
   render(<Notice message="Conversation with Lea saved." onDismiss={dismiss} />);
-  expect(screen.getByRole("status").textContent).toContain("Conversation with Lea saved.");
+  screen.getByText("Conversation with Lea saved.");
   wait(5999);
   expect(dismiss).not.toHaveBeenCalled();
   wait(1);
@@ -23,10 +23,10 @@ test("what was done goes by itself after six seconds", () => {
 test("it stays while the pointer or the focus is on it", () => {
   const dismiss = vi.fn();
   render(<Notice message="Saved." onDismiss={dismiss} />);
-  const notice = screen.getByRole("status");
-  fireEvent.pointerEnter(notice);
+  const notice = screen.getByText("Saved.");
+  fireEvent.pointerOver(notice);
   wait(60_000);
-  fireEvent.pointerLeave(notice);
+  fireEvent.pointerOut(notice);
   act(() => screen.getByRole("button", { name: "Close" }).focus());
   wait(60_000);
   expect(dismiss).not.toHaveBeenCalled();

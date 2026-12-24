@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
           extends: true,
           test: {
             name: "tests",
-            exclude: [...configDefaults.exclude, TIMING],
+            exclude: [...configDefaults.exclude, TIMING, "browser/**"],
             sequence: { groupOrder: 0 },
           },
         },

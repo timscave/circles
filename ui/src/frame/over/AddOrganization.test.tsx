@@ -15,7 +15,7 @@ async function openEdit(name: string) {
   const app = await openApp("/organizations");
   const id = get(app, name)?.id;
   await act(() => app.router.navigate(`/organizations/${id}`));
-  await app.user.click(await screen.findByRole("link", { name: "Edit" }));
+  await app.user.click(await screen.findByRole("link", { name: /^Edit / }));
   await screen.findByRole("dialog", { name: "Edit the organization" });
   return { ...app, id };
 }

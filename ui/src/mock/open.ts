@@ -2,15 +2,21 @@ import module from "../../wasm/circles-mock.wasm?url";
 import { Opening } from "../store/Opening";
 import { compile } from "../store/rules";
 import { clock } from "../store/Store";
+import { fillKnown, NOW } from "./known";
 import { MockServer } from "./MockServer";
 import { StandIn } from "./StandIn";
 
 /**
- * The mock mode: a generated address book of a first year, one of ten years at `/?large`, or an
- * empty one at `/?new`.
+ * The mock mode: a generated address book of a first year, one of ten years at `/?large`, the known
+ * one of the tests at `/?known`, or an empty one at `/?new`.
  */
 export async function openMock(): Promise<Opening> {
   const { search } = window.location;
+  if (search === "?known") {
+    const standIn = await StandIn.start(await compile(module), { now: NOW, fixed: true });
+    fillKnown(standIn);
+    return new Opening(new MockServer(standIn), module);
+  }
   const sample = search === "?large" ? "large" : "small";
   const standIn = await StandIn.start(await compile(module), {
     now: clock(),

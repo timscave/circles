@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-route
 import { Notice } from "../parts/Notice";
 import { aboutPage, SCREENS } from "./addresses";
 import { useFrame } from "./FrameData";
+import { useFocusKept } from "./focus";
 import { type Keys, useKeys } from "./keys";
 import { useRemembered } from "./recent";
 import { Sidebar } from "./Sidebar";
@@ -22,6 +23,7 @@ export function Frame() {
   const { open } = useOver();
   const { notice, onDismissNotice } = useFrame();
   useRemembered(pathname);
+  useFocusKept();
 
   const screens: Keys = Object.fromEntries(
     SCREENS.map(({ at }, index) => [`Alt ${index + 1}`, () => navigate(at)]),
@@ -34,21 +36,24 @@ export function Frame() {
     ArrowDown: enterList,
   });
 
+  const said = notice && (
+    <Notice
+      key={`${notice.id} ${notice.message}`}
+      message={notice.message}
+      next={notice.next}
+      refused={notice.refused}
+      onDismiss={onDismissNotice}
+    />
+  );
   return (
     <div className="frame">
       <Sidebar path={pathname} />
       <main>
         <Outlet />
       </main>
-      {notice && (
-        <Notice
-          key={`${notice.id} ${notice.message}`}
-          message={notice.message}
-          next={notice.next}
-          refused={notice.refused}
-          onDismiss={onDismissNotice}
-        />
-      )}
+      {/* Always there: what comes together with its words may not be said by a screen reader. */}
+      <div role="status">{!notice?.refused && said}</div>
+      {notice?.refused && said}
       <ScrollRestoration />
     </div>
   );

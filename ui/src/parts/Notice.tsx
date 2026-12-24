@@ -16,7 +16,7 @@ interface NoticeProps {
 const STAYS = 6000;
 
 /**
- * At the bottom of the page. What went wrong stays until it is closed. The rest goes by itself, but
+ * At the bottom of the page, inside a `status` that is always there. What went wrong stays until it is closed. The rest goes by itself, but
  * not while the pointer or the focus is on it. Give each its own `key`, so that it has its own time.
  */
 export function Notice({ message, next, refused = false, onDismiss }: NoticeProps) {
@@ -27,10 +27,10 @@ export function Notice({ message, next, refused = false, onDismiss }: NoticeProp
     return () => clearTimeout(timer);
   }, [held, refused, onDismiss]);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: it is a `status` or an `alert`
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only waits while it is looked at
     <div
       className={classes("notice", refused && "refused")}
-      role={refused ? "alert" : "status"}
+      role={refused ? "alert" : undefined}
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

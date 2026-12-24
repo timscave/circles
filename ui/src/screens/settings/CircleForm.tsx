@@ -3,7 +3,7 @@ import { daysOf, EveryField, everyText } from "../../fields/EveryField";
 import { Button } from "../../parts/Button";
 import { ColourField } from "../../parts/ColourField";
 import type { CircleColour } from "../../parts/colours";
-import { Dialog } from "../../parts/Form";
+import { Dialog, sendWithKeys } from "../../parts/Form";
 import { TextField } from "../../parts/TextField";
 import { useOpened, useWrite } from "../../store";
 
@@ -20,7 +20,7 @@ interface CircleFormProps {
   readonly onClose: () => void;
 }
 
-/** One circle, in the place of its line. Enter saves and Esc closes. */
+/** One circle, in the place of its line. Enter or Ctrl Enter saves and Esc closes. */
 export function CircleForm({ start, onClose }: CircleFormProps) {
   const { id } = start;
   const [name, setName] = useState(start.name);
@@ -44,6 +44,9 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
       setError("Say how many days, or choose no rhythm.");
       return;
     }
+    if (name.trim() === start.name && colour === start.colour && every === start.every) {
+      return onClose();
+    }
     const { problem } =
       id === undefined
         ? run("add_circle", { name, colour, every }, { quiet: true })
@@ -52,7 +55,8 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
     else onClose();
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== "Escape" || isDeleting) return;
+    sendWithKeys(event, save, { short: true });
+    if (event.key !== "Escape") return;
     event.preventDefault();
     onClose();
   };

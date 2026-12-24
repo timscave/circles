@@ -5,6 +5,7 @@ import { ConversationList } from "../../lines/ConversationList";
 import { LinkButton } from "../../parts/Button";
 import { CardPage } from "../../parts/CardPage";
 import { EmptyState } from "../../parts/EmptyState";
+import { PageHeader } from "../../parts/PageHeader";
 import { Tabs } from "../../parts/Tabs";
 import { type OrganizationView, useRead } from "../../store";
 import { AboutOrganization } from "./AboutOrganization";
@@ -27,10 +28,13 @@ function Page({ id }: { readonly id: number }) {
   const { linkTo } = useOver();
   if (!organization) {
     return (
-      <EmptyState
-        title="This organization is not in your address book."
-        action={<LinkButton to={ORGANIZATIONS.to}>See all of them</LinkButton>}
-      />
+      <>
+        <PageHeader title={ORGANIZATIONS.name} />
+        <EmptyState
+          title="This organization is not in your address book."
+          action={<LinkButton to={ORGANIZATIONS.to}>See all of them</LinkButton>}
+        />
+      </>
     );
   }
   const { name, here, conversations_total } = organization;
@@ -47,19 +51,23 @@ function Page({ id }: { readonly id: number }) {
   ];
   // With one person there, a conversation from here is with them.
   const [first, second] = here;
+  const only = first && !second ? first : undefined;
   return (
     <CardPage
       trail={[ORGANIZATIONS, { name }]}
       actions={
         <>
-          <LinkButton {...linkTo("organization", { edit: id })}>Edit</LinkButton>
+          <LinkButton aria-label={`Edit ${name}`} {...linkTo("organization", { edit: id })}>
+            Edit
+          </LinkButton>
           <LinkButton icon="plus" {...linkTo("person", { organization: id })}>
             Add a person
           </LinkButton>
           <LinkButton
             look="main"
             icon="plus"
-            {...linkTo("log", first && !second ? { with: [first.id] } : {})}
+            aria-label={only && `Log a conversation with ${only.name}`}
+            {...linkTo("log", only ? { with: [only.id] } : {})}
           >
             Log a conversation
           </LinkButton>
