@@ -3,7 +3,7 @@
   "productName": "Circles",
   "desktopName": "circles-desktop.desktop",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The Electron shell of Circles",
   "homepage": "https://github.com/timscave/circles",
   "author": "timscave",
