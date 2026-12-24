@@ -2,12 +2,20 @@ use circles_core::{Entity, Fact, FactKind, Id, Later, Mark, Moment, Person, form
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::define_read;
+use super::{Page, define_read};
 use crate::names::{organization_line, role_line};
 use crate::views::{
     ConversationView, EventView, OrganizationRef, PersonLine, PersonRef, PromiseView, ThreadRef,
 };
-use crate::{Context, Nothing, Problem};
+use crate::{Context, Problem};
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GetTodayInput {
+    /// How many people to contact, 50 when it is not said. `counts` always has them all.
+    #[serde(default)]
+    pub limit: Option<usize>,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct TodayView {
@@ -86,16 +94,20 @@ pub struct Recorded {
 }
 
 define_read! {
-    GET_TODAY = get_today(Nothing) -> TodayView, "/today",
+    GET_TODAY = get_today(GetTodayInput) -> TodayView, "/today",
     "Today",
     "What the day holds: who he meets, who to contact with the most late first, what comes later \
      this week, who comes due next, the promises due this week, and what agents recorded that he \
      has not checked. Read this each morning."
 }
 
-fn get_today(_: Nothing, context: &Context<'_>) -> Result<TodayView, Problem> {
+fn get_today(input: GetTodayInput, context: &Context<'_>) -> Result<TodayView, Problem> {
     let book = context.book;
     let today = book.today(context.now);
+    let first = Page {
+        limit: input.limit,
+        offset: None,
+    };
     let bring_up = |ids: &[Id]| {
         let mut promises: Vec<_> = ids.iter().flat_map(|&id| book.to_bring_up(id)).collect();
         promises.sort_by_key(|one| one.id);
@@ -139,9 +151,8 @@ fn get_today(_: Nothing, context: &Context<'_>) -> Result<TodayView, Problem> {
                 }
             })
             .collect(),
-        to_contact: today
-            .to_contact
-            .iter()
+        to_contact: first
+            .of(today.to_contact.iter())
             .map(|(person, standing)| ToContact {
                 line: context.line_of(person, standing),
                 last: standing.last.map(|one| context.conversation_view(one)),

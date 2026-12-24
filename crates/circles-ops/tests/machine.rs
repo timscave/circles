@@ -159,7 +159,7 @@ fn write(desk: &Desk, step: &Step) -> Option<(&'static str, Value)> {
 }
 
 fn reads_agree(desk: &Desk) {
-    let today = desk.ask("get_today", json!({}));
+    let today = desk.ask("get_today", json!({ "limit": 5000 }));
     let counts = &today["counts"];
     let contacts = today["to_contact"].as_array().unwrap().len();
     assert_eq!(counts["to_contact"], contacts);

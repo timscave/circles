@@ -4,6 +4,7 @@
 //! way, and the whole can be made again from the records to check it.
 
 use std::collections::{BTreeSet, HashMap};
+use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::{
     Agent, Circle, Conversation, Date, Entity, Event, Fact, Id, Mark, Moment, Organization, Person,
@@ -43,7 +44,33 @@ pub(crate) struct Index {
     pub people_by_name: BTreeSet<(String, Id)>,
     pub organizations_by_name: BTreeSet<(String, Id)>,
     /// What a record says, folded, for search. The name or the title is the first line.
-    pub texts: HashMap<Id, Box<str>>,
+    pub texts: HashMap<Id, Box<str>, BuildHasherDefault<ById>>,
+}
+
+/// Spreads the numbers of records, which are made here and so need no defence. A search asks for
+/// every text there is, and the hash of the standard library was half of its time.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct ById(u64);
+
+impl Hasher for ById {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.write_u64(u64::from(byte));
+        }
+    }
+
+    fn write_i64(&mut self, id: i64) {
+        self.write_u64(id.cast_unsigned());
+    }
+
+    fn write_u64(&mut self, part: u64) {
+        let mixed = (self.0 ^ part).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        self.0 = mixed ^ (mixed >> 32);
+    }
 }
 
 fn set<T: Ord>(entries: &mut BTreeSet<T>, entry: T, on: bool) {

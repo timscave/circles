@@ -82,11 +82,13 @@ impl Book {
                 Some((standing.due?, person, standing))
             })
             .filter(|(_, person, standing)| standing.event.is_none() && !met.contains(&person.id))
+            // The name is looked up once for each, and not at each comparison.
+            .map(|(on, person, standing)| {
+                ((on, self.name_key(person.id), person.id), person, standing)
+            })
             .collect();
-        due.sort_by(|(one, a, _), (other, b, _)| {
-            (one, self.name_key(a.id), a.id).cmp(&(other, self.name_key(b.id), b.id))
-        });
-        let split = due.partition_point(|(on, ..)| *on <= today);
+        due.sort_by_key(|(place, ..)| *place);
+        let split = due.partition_point(|((on, ..), ..)| *on <= today);
         let mut people = due
             .into_iter()
             .map(|(_, person, standing)| (person, standing));

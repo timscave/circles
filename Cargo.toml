@@ -12,6 +12,10 @@ publish = false
 
 [workspace.dependencies]
 circles-core = { path = "crates/circles-core" }
+circles-ops = { path = "crates/circles-ops" }
+circles-store = { path = "crates/circles-store" }
+jiff = "0.2"
+memchr = "2.8"
 proptest = "1.12"
 rusqlite = { version = "0.44", features = ["bundled"] }
 schemars = "1"

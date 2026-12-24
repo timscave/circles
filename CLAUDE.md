@@ -41,6 +41,8 @@ both before your first change.**
 | `scripts/install-hooks.sh` | Installs the pre-push hook that runs it |
 | `scripts/secrets.sh` | gitleaks over the history (needs `gitleaks`) |
 | `cargo test --workspace` | The Rust tests; the toolchain is pinned in `rust-toolchain.toml` |
+| `CIRCLES_WRITE=1 cargo test -p circles-commands --test parity` | Writes `docs/parity.json` after an operation is added or changed |
+| `CIRCLES_REQUIRE_TIME_BUDGETS=1 cargo test --release --test timing -- --nocapture` | The time budgets, held strictly, with what was measured |
 | `npm run dev` in `ui/` | The page while you work on it, and the gallery of its parts at `#/gallery` |
 | `npm run dev --prefix desktop` | The app from the source tree, its data in `.dev-home/`; `-- --fake` for stand-ins of the server and the page |
 | `npm run smoke --prefix desktop -- --fake` | Opens the shell without a screen and checks it (CI's `e2e`) |

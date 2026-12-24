@@ -1,0 +1,26 @@
+[package]
+name = "circles-commands"
+description = "The registry of operations, and the service that runs them on one address book"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+circles-core.workspace = true
+circles-ops.workspace = true
+circles-store.workspace = true
+getrandom = "0.4"
+jiff.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

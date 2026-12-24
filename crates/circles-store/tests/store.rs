@@ -44,7 +44,7 @@ fn entry(did: &str) -> Entry {
 impl Kept {
     fn write(&mut self, changes: &[Change]) -> Result<u64, StoreError> {
         self.store
-            .commit(&mut self.book, &entry("Wrote it."), changes, None)
+            .commit(&mut self.book, changes, None, |_, _| entry("Wrote it."))
     }
 
     fn check(&self) {
@@ -155,7 +155,7 @@ fn only_a_change_to_the_same_record_makes_a_write_stale() {
     let based_on_one = |kept: &mut Kept, id, name| {
         let change = renamed(&kept.book, id, name);
         kept.store
-            .commit(&mut kept.book, &entry("Renamed."), &[change], Some(1))
+            .commit(&mut kept.book, &[change], Some(1), |_, _| entry("Renamed."))
     };
     assert_eq!(based_on_one(&mut kept, 1, "Lea Petit-Roy").unwrap(), 3);
     match based_on_one(&mut kept, 2, "Tom Roy") {
@@ -177,7 +177,9 @@ fn the_history_of_a_record_says_who_and_what() {
         ..entry("Renamed Lea.")
     };
     kept.store
-        .commit(&mut kept.book, &by_agent, std::slice::from_ref(&edit), None)
+        .commit(&mut kept.book, std::slice::from_ref(&edit), None, |_, _| {
+            by_agent.clone()
+        })
         .unwrap();
 
     let history = kept.store.history(1).unwrap();
@@ -219,9 +221,9 @@ fn a_write_sent_twice_is_found_by_its_key() {
     kept.store
         .commit(
             &mut kept.book,
-            &entry,
             &[Change::new(person(1, "Lea"))],
             None,
+            |_, _| entry,
         )
         .unwrap();
     assert_eq!(kept.store.once(Some(4), "morning").unwrap(), Some(once));

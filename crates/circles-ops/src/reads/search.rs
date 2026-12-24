@@ -1,4 +1,5 @@
 use circles_core::{Book, Entity, Fact, FactKind, Id, Person, fold};
+use memchr::memmem::Finder;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -88,30 +89,47 @@ const MOST: usize = 200;
 const AROUND: usize = 160;
 
 /// The words of a search, folded.
-struct Words(Vec<String>);
+struct Words(Vec<Word>);
+
+struct Word {
+    text: String,
+    /// Made once: a search looks for it in every text there is.
+    finder: Finder<'static>,
+}
 
 impl Words {
     fn new(text: &str) -> Self {
-        Self(fold(text).split(' ').map(str::to_owned).collect())
+        let words = fold(text);
+        let words = words.split(' ').map(|word| Word {
+            text: word.to_owned(),
+            finder: Finder::new(word).into_owned(),
+        });
+        Self(words.collect())
+    }
+
+    fn is_empty(&self) -> bool {
+        self.0.iter().all(|word| word.text.is_empty())
     }
 
     /// Whether every word begins a word of a folded text.
     fn are_in(&self, text: &str) -> bool {
-        self.0.iter().all(|word| begins_at(text, word).is_some())
+        self.0.iter().all(|word| word.begins_one_of(text))
     }
 }
 
-/// Where a word first begins a word of a text.
-fn begins_at(text: &str, word: &str) -> Option<usize> {
-    let mut from = 0;
-    while let Some(found) = text[from..].find(word) {
-        let at = from + found;
-        if !text[..at].ends_with(char::is_alphanumeric) {
-            return Some(at);
+impl Word {
+    /// Whether it begins a word of a text.
+    fn begins_one_of(&self, text: &str) -> bool {
+        let mut from = 0;
+        while let Some(found) = self.finder.find(&text.as_bytes()[from..]) {
+            let at = from + found;
+            if !text[..at].ends_with(char::is_alphanumeric) {
+                return true;
+            }
+            from = at + 1;
         }
-        from = at + text[at..].chars().next().map_or(1, char::len_utf8);
+        false
     }
-    None
 }
 
 /// The text in parts, with the words found marked. A long one is cut around the first of them.
@@ -122,7 +140,10 @@ fn mark(text: &str, words: &Words) -> Vec<Part> {
     while at < text.len() {
         let letter = text[at..].chars().next().expect("a letter");
         if letter.is_alphanumeric() && !before {
-            let hit = words.0.iter().filter_map(|word| prefix(&text[at..], word));
+            let hit = words
+                .0
+                .iter()
+                .filter_map(|word| prefix(&text[at..], &word.text));
             if let Some(length) = hit.max() {
                 hits.push((at, at + length));
             }
@@ -222,7 +243,7 @@ fn collect<T>(
 
 fn search(input: SearchInput, context: &Context<'_>) -> Result<SearchResults, Problem> {
     let words = Words::new(&input.text);
-    if words.0.iter().all(String::is_empty) {
+    if words.is_empty() {
         return Ok(SearchResults { groups: Vec::new() });
     }
     let limit = input.limit.unwrap_or(SHOWN).min(MOST);
@@ -257,7 +278,7 @@ fn profile_hit<'a>(book: &Book, person: &'a Person, words: &Words) -> Option<&'a
         if all {
             words.are_in(&line)
         } else {
-            words.0.iter().any(|word| begins_at(&line, word).is_some())
+            words.0.iter().any(|word| word.begins_one_of(&line))
         }
     };
     let facts = &person.facts;
@@ -353,14 +374,17 @@ impl Context<'_> {
             }
             GroupKind::Conversations => {
                 let found = book
-                    .latest_conversations()
-                    .filter(|one| words.are_in(book.text(one.id)));
-                collect(found, limit, |one| Hit {
-                    person: one.people.first().copied(),
-                    day: Some(self.day(one.on)),
-                    title: vec![Part::plain(self.full_names(&one.people))],
-                    text: mark(&one.said, words),
-                    ..Hit::new(Entity::Conversation, one.id)
+                    .latest_conversation_ids()
+                    .filter(|&id| words.are_in(book.text(id)));
+                collect(found, limit, |id| {
+                    let one = book.conversation(id).expect("a conversation of the index");
+                    Hit {
+                        person: one.people.first().copied(),
+                        day: Some(self.day(one.on)),
+                        title: vec![Part::plain(self.full_names(&one.people))],
+                        text: mark(&one.said, words),
+                        ..Hit::new(Entity::Conversation, one.id)
+                    }
                 })
             }
             GroupKind::Profiles => {
@@ -510,8 +534,10 @@ mod tests {
 
     #[test]
     fn a_word_is_found_where_one_begins() {
-        assert_eq!(begins_at("a rebudget budget", "budget"), Some(11));
-        assert_eq!(begins_at("l'old mill", "old"), Some(2));
-        assert_eq!(begins_at("mill", "ill"), None);
+        let found = |text, word| Words::new(word).are_in(text);
+        assert!(found("a rebudget budget", "budget"));
+        assert!(found("l'old mill", "old"));
+        assert!(found("éa-a-a", "a-a"));
+        assert!(!found("mill", "ill"));
     }
 }
