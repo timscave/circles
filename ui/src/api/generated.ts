@@ -349,6 +349,8 @@ export interface DayView {
   readonly outside: boolean;
   readonly past: boolean;
   readonly promises: readonly PromiseView[];
+  /** In a week, where each event with a time stands in the hours. */
+  readonly slots: readonly SlotView[];
   readonly today: boolean;
 }
 
@@ -1223,6 +1225,15 @@ export interface SetRhythmInput {
   /** Never put them on Today, whatever their circles say. */
   readonly never?: boolean;
   readonly person: Ref;
+}
+
+export interface SlotView {
+  readonly event: number;
+  /** Which of the `lanes` beside each other it stands in, from 0. */
+  readonly lane: number;
+  readonly lanes: number;
+  /** How far down the hours it starts, from 0 to 1. */
+  readonly top: number;
 }
 
 export interface StartThreadInput {

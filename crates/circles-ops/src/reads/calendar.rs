@@ -1,4 +1,4 @@
-use circles_core::{CalendarView, Date, Id, calendar, format, names as words};
+use circles_core::{CalendarView, Date, Day, Id, calendar, format, names as words};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -53,6 +53,18 @@ pub struct DayView {
     pub events: Vec<EventView>,
     pub promises: Vec<PromiseView>,
     pub birthdays: Vec<BirthdayLine>,
+    /// In a week, where each event with a time stands in the hours.
+    pub slots: Vec<SlotView>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct SlotView {
+    pub event: Id,
+    /// How far down the hours it starts, from 0 to 1.
+    pub top: f64,
+    /// Which of the `lanes` beside each other it stands in, from 0.
+    pub lane: usize,
+    pub lanes: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -69,6 +81,18 @@ define_read! {
     "Calendar",
     "What the days hold: events, promises with a date, and birthdays. A month, two weeks, a week, \
      or a list of the days that hold something."
+}
+
+fn slots(day: &Day<'_>, hours: (u8, u8)) -> Vec<SlotView> {
+    calendar::slots(day, hours)
+        .into_iter()
+        .map(|slot| SlotView {
+            event: slot.event.id,
+            top: slot.top,
+            lane: slot.lane,
+            lanes: slot.lanes,
+        })
+        .collect()
 }
 
 fn get_calendar(input: GetCalendarInput, context: &Context<'_>) -> Result<CalendarPage, Problem> {
@@ -99,6 +123,11 @@ fn get_calendar(input: GetCalendarInput, context: &Context<'_>) -> Result<Calend
                 past: day.on < today,
                 today: day.on == today,
                 outside: view == CalendarView::Month && day.on.month() != on.month(),
+                slots: if view == CalendarView::Week {
+                    slots(&day, hours)
+                } else {
+                    Vec::new()
+                },
                 events: day
                     .events
                     .iter()

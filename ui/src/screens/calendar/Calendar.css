@@ -1,0 +1,397 @@
+.calendar-period {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 18px;
+}
+.calendar-period b {
+  min-width: 118px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+.calendar-period .button {
+  padding: 4px 9px;
+}
+.calendar-period .button:last-child {
+  margin-left: 6px;
+}
+
+/* A day, in every view. */
+.calendar-day,
+.calendar-column {
+  position: relative;
+}
+.calendar-day.today,
+.today .calendar-timed {
+  background-color: color-mix(in srgb, var(--blue) 6%, var(--white));
+}
+.calendar-number {
+  padding: 0 5px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+/* All of the day that is free adds an event on it. */
+.calendar-number::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.calendar-number:hover {
+  background: var(--lit);
+}
+.calendar-number:focus-visible {
+  outline: 0;
+}
+.calendar-number:focus-visible::after {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.today .calendar-number {
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 600;
+}
+.outside .calendar-number {
+  color: var(--hint);
+}
+
+/* A month and two weeks. */
+.calendar-grid {
+  border-top: 2px solid var(--ink);
+  border-left: 1px solid var(--rule);
+}
+.calendar-weekdays,
+.calendar-grid > ul {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.calendar-weekdays > span,
+.calendar-weekday {
+  padding: 6px 8px 5px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--slate);
+  font-size: 12px;
+}
+.calendar-weekdays > span,
+.calendar-day {
+  border-right: 1px solid var(--rule);
+}
+.calendar-grid > ul > li,
+.calendar-week > ul > li {
+  display: contents;
+}
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 8px 7px;
+  border-bottom: 1px solid var(--rule);
+}
+.month .calendar-day {
+  min-height: 124px;
+}
+.two-weeks .calendar-day {
+  gap: 9px;
+  min-height: 306px;
+}
+.calendar-day > .calendar-number {
+  align-self: flex-start;
+  margin-left: -5px;
+}
+
+/* What a day holds, over the free part of it. */
+.calendar-items {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.calendar-items.short {
+  gap: 3px;
+}
+.calendar-items > li {
+  min-width: 0;
+}
+.calendar-items :is(a, button) {
+  position: relative;
+  z-index: 1;
+}
+.calendar-items a:hover b,
+.calendar-block a:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 2px;
+}
+.past .calendar-items a,
+.calendar-items .done,
+.calendar-block .done {
+  opacity: 0.5;
+}
+.calendar-more {
+  color: var(--slate);
+  font-size: 11px;
+}
+.calendar-more:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.calendar-item {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.calendar-item time {
+  color: var(--slate);
+  font-size: 11.5px;
+}
+.calendar-item b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.calendar-item .people-line {
+  gap: 5px;
+  overflow: hidden;
+  font-size: 12.5px;
+}
+.calendar-item .thread-tag {
+  justify-self: start;
+  margin-top: 2px;
+}
+.calendar-item.birthday .people-line {
+  align-items: flex-start;
+  white-space: normal;
+}
+.calendar-item.promise {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 7px;
+}
+.calendar-item.promise b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.calendar-item.promise span {
+  grid-column: 2;
+  color: var(--slate);
+  font-size: 12px;
+}
+/* The square of a promise. It is kept where it opens. */
+:is(.calendar-item, .calendar-short, .agenda-line).promise::before {
+  content: "";
+  flex: none;
+  border: 1.5px solid var(--ink);
+}
+.calendar-item.promise::before {
+  grid-row: 1 / 3;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border-radius: 3px;
+}
+.calendar-short {
+  /* The square of someone who is in no circle. */
+  --c: var(--underline);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.calendar-short time {
+  color: var(--slate);
+  font-size: 11px;
+}
+.calendar-short b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+.calendar-short.birthday b {
+  color: var(--slate);
+  font-weight: 400;
+}
+.calendar-short.promise::before {
+  width: 10px;
+  height: 10px;
+  border-width: 1.4px;
+  border-radius: 2.5px;
+}
+
+/* A week: the hours on the left, and a column to a day. */
+.calendar-week {
+  --hour: 46px;
+  display: grid;
+  grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto auto calc(var(--hours) * var(--hour));
+  border-top: 2px solid var(--ink);
+}
+.calendar-hours,
+.calendar-week > ul,
+.calendar-column {
+  display: grid;
+  grid-row: 1 / 4;
+  grid-template-rows: subgrid;
+}
+.calendar-week > ul {
+  grid-column: 2 / 9;
+  grid-template-columns: subgrid;
+}
+.calendar-hours {
+  color: var(--slate);
+  font-size: 10.5px;
+  text-align: right;
+}
+.calendar-all-day {
+  grid-row: 2;
+  padding: 9px 7px 0 0;
+}
+.calendar-hours > div {
+  grid-row: 3;
+}
+.calendar-hours > div > span {
+  display: block;
+  height: var(--hour);
+  padding-right: 7px;
+  transform: translateY(-7px);
+}
+.calendar-column {
+  min-width: 0;
+  border-left: 1px solid var(--rule);
+}
+.calendar-weekday {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.calendar-weekday .calendar-number {
+  color: var(--ink);
+}
+.today .calendar-weekday .calendar-number {
+  color: var(--white);
+}
+.calendar-untimed {
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 7px 6px;
+  border-bottom: 1px solid var(--ink);
+}
+.calendar-untimed .calendar-items {
+  gap: 2px;
+}
+.calendar-timed {
+  position: relative;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--hour) - 1px),
+    var(--rule) calc(var(--hour) - 1px),
+    var(--rule) var(--hour)
+  );
+}
+.calendar-now {
+  position: absolute;
+  inset: calc(var(--top) * 100% + 1px) 0 auto;
+  border-top: 1.5px solid var(--late);
+}
+.calendar-now::before {
+  content: "";
+  position: absolute;
+  top: -4.5px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--late);
+}
+.calendar-block {
+  --width: calc((100% - 7px) / var(--lanes));
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--top) * 100% + 1px);
+  left: calc(3px + var(--lane) * var(--width));
+  width: var(--width);
+  height: 43px;
+}
+.calendar-block:not([data-colour]) {
+  --c: var(--slate);
+}
+.calendar-block a {
+  display: block;
+  height: 100%;
+  padding: 3px 6px;
+  border-left: 3px solid var(--c);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c) 14%, var(--white));
+  font-size: 12px;
+  line-height: 1.3;
+}
+.calendar-block :is(b, span) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-block b {
+  font-weight: 600;
+}
+.calendar-block span {
+  color: var(--slate);
+}
+
+/* The list. */
+.agenda {
+  max-width: 920px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.agenda-day {
+  padding: 16px 0 6px;
+}
+[data-index="0"] > .agenda-day {
+  padding-top: 12px;
+}
+.agenda-day span {
+  margin-left: 6px;
+  color: var(--slate);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.agenda .line {
+  align-items: center;
+  gap: 14px;
+}
+.agenda-time {
+  display: block;
+  width: 64px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.agenda-time.promise {
+  color: var(--slate);
+  font-weight: 400;
+}
+.agenda-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.agenda-line .line-link {
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.agenda-line:is(.promise, .birthday) .line-link {
+  font-weight: 500;
+}
+.agenda-line .people-line {
+  overflow: hidden;
+  font-size: 13.5px;
+}
+.agenda-line.promise::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
