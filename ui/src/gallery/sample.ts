@@ -4,6 +4,7 @@ import type { RingState } from "../parts/Ring";
 import type { CircleOption, PersonOption } from "../parts/TokensField";
 
 export interface SamplePerson extends PersonOption {
+  readonly initials: string;
   readonly detail: string;
   readonly ring: RingState | null;
   /** The days left, in words. */

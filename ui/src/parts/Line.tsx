@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, type LinkProps } from "react-router";
 import "./Line.css";
 
 interface LineProps {
@@ -31,9 +31,9 @@ export function Line({ look = "inset", lead, tail, actions, children }: LineProp
 }
 
 /** The name in a line. The whole line leads where it does, and the arrow keys go from one to the next. */
-export function LineLink({ to, children }: { readonly to: string; readonly children: ReactNode }) {
+export function LineLink({ children, ...link }: Omit<LinkProps, "className">) {
   return (
-    <Link to={to} className="line-link" data-line-link="">
+    <Link {...link} className="line-link" data-line-link="">
       {children}
     </Link>
   );

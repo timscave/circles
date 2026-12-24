@@ -131,12 +131,12 @@ export class Store {
   // ---- Reading ----
 
   /** What the address book answers. The same object until the answer is another one. */
-  read<Name extends keyof Reads>(
+  readonly read = <Name extends keyof Reads>(
     name: Name,
     input: Reads[Name]["input"],
-  ): Answer<Reads[Name]["result"]> {
+  ): Answer<Reads[Name]["result"]> => {
     return this.#answers.get({ read: { name, input } }, this.#status.turn);
-  }
+  };
 
   /** What a write would do. */
   preview<Name extends WriteName>(name: Name, input: Writes[Name]): Answer<WriteResult> {

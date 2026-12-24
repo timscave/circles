@@ -1,0 +1,50 @@
+.conversation-when {
+  display: grid;
+  width: 75px;
+  font-size: 12.5px;
+}
+.conversation-when b {
+  font-weight: 500;
+}
+.conversation-when > span {
+  color: var(--slate);
+}
+.conversation-said {
+  font-size: 14.5px;
+}
+.unsaid,
+.via {
+  color: var(--slate);
+}
+.via {
+  font-size: 12.5px;
+}
+.promise-what {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.promise-what.let-go {
+  color: var(--slate);
+  text-decoration: line-through;
+}
+.promise-who {
+  display: block;
+  color: var(--slate);
+  font-size: 13px;
+}
+.due {
+  color: var(--slate);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.due:is(.dated, .late, .today) {
+  color: var(--ink);
+  font-weight: 500;
+}
+.due.late {
+  color: var(--late);
+}
+.due.today {
+  color: var(--blue-t);
+}

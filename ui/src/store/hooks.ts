@@ -46,6 +46,14 @@ export function usePreview<Name extends WriteName>(
   return answer ? { result: answer.data, problem: answer.problem } : NO_PREVIEW;
 }
 
+/**
+ * Asks once, for what a form starts from. A screen uses `useRead`, which is drawn again.
+ *
+ *     const ask = useAsk();
+ *     const [title, setTitle] = useState(() => ask("get_thread", { thread }).data?.title ?? "");
+ */
+export const useAsk = (): Store["read"] => useStore().read;
+
 /** What had been seen when the form was opened, for the `basedOn` of its write. */
 export function useOpened(): Seen {
   const store = useStore();

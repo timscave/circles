@@ -14,6 +14,8 @@ those come from `circles-core`, which runs in the page as WebAssembly.
 | `src/styles/` | the colours and the type, the fonts, the base styles |
 | `src/frame/` | the sidebar, the keys, the addresses, and what opens over a screen |
 | `src/screens/<name>/` | the screens |
+| `src/lines/` | a conversation and a promise as a line, the same on every screen |
+| `src/fields/` | the fields of the forms that ask the store: people, a thread, an organization, a promise |
 | `src/parts/` | the parts every screen is made of |
 | `src/gallery/` | every part in its states, in development only |
 | `src/mock/` | a server in memory, for the mock mode and the tests |
@@ -39,6 +41,7 @@ const { result } = usePreview("log_conversation", people.length > 0 ? input : un
 | `useRead(name, input)` | The answer, at once: `data`, or a `problem` that says why there is none. There is no waiting state |
 | `useWrite()` | `run(name, input, options)`. It is shown in the same frame, and the notice says it |
 | `usePreview(name, input)` | What a write would do: `result.next_contacts` has the next contact of each person and the `rhythm` it follows. Nothing without an input |
+| `useAsk()` | `ask(name, input)`, once, for what a form starts from |
 | `useOpened()` | What had been seen when a form was opened |
 | `useToday()`, `useDay(day, time)` | The first value of a field for a day, and a picked day in words |
 | `useConnection()` | Whether the server is there, and how many writes wait for it |
@@ -130,10 +133,12 @@ when it is opened, except Today, which is in the first file. Links to a screen o
 | `/organizations`, `/organizations/:id` | Organizations, an organization |
 | `/settings/circles`, `/settings/agents`, `/settings/data` | Settings |
 
-**Over a screen.** The search and the four forms are in the address of the screen under them, as
-`?over=search`, `log`, `person`, `event` or `thread`. So each opens over any screen, Back closes it, and
-the screen keeps its own part of the address. `useOver` opens and closes them, and
-`<LinkButton {...linkTo("person")}>` is a button that opens one. Their components are in `frame/over/`.
+**Over a screen.** The search and the forms are in the address of the screen under them, as
+`?over=search`, `log`, `person`, `event`, `thread`, `promise` or `organization`. So each opens over any
+screen, Back closes it, and the screen keeps its own part of the address. What a form starts from is there
+too, as `over.with=12` or `over.edit=40` for the record it changes: the `About` of `useOver.ts`.
+`<LinkButton {...linkTo("log", { with: [12] })}>` is a button that opens one, and `open(name, about)` does it
+from a key. Their components are in `frame/over/`. N on the page of a person or a thread starts from them.
 
 **Before the address book is there** the frame is drawn and the place of the screen is empty, with no
 spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
@@ -177,6 +182,9 @@ from the formatter, and a `RingState` from the rules.
   the first one, else on Cancel.
 - **Fields that suggest.** `SuggestField` and `TokensField` show the `options` they are given for the
   typed text: whoever draws them does the search. `onNew` adds the last line, for an unknown name.
+- **Fields of the address book.** A form does not search by itself: `PeopleOf`, `ThreadOf` and
+  `OrganizationOf` of `src/fields/` do, and they offer to make what is not there. `PromiseFields` is the
+  part "A promise", `NextNote` says where the next contact lands, and `RemoveButton` asks by a second press.
 - **Days and times** are the plain ones of the API, `2026-12-24` and `15:00`. A field reads as its
   `text`, from the rules, until it has the focus.
 

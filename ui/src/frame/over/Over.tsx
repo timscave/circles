@@ -1,7 +1,9 @@
 import type { ComponentType } from "react";
 import { type OverName, useOver } from "../useOver";
 import { AddEvent } from "./AddEvent";
+import { AddOrganization } from "./AddOrganization";
 import { AddPerson } from "./AddPerson";
+import { AddPromise } from "./AddPromise";
 import { LogConversation } from "./LogConversation";
 import { Search } from "./Search";
 import { StartThread } from "./StartThread";
@@ -13,12 +15,14 @@ const PARTS: Readonly<Record<OverName, ComponentType<OverProps>>> = {
   person: AddPerson,
   event: AddEvent,
   thread: StartThread,
+  promise: AddPromise,
+  organization: AddOrganization,
 };
 
 /** What the address says is open over the screen. */
 export function Over() {
-  const { over, close } = useOver();
+  const { over, about, close } = useOver();
   if (!over) return null;
   const Part = PARTS[over];
-  return <Part onClose={close} />;
+  return <Part about={about} onClose={close} />;
 }

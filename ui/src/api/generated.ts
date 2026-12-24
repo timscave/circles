@@ -1242,6 +1242,8 @@ export type StatusInput = Readonly<Record<string, never>>;
 
 /** An organization or a person as a suggestion under a field. */
 export interface Suggestion {
+  /** The colour of the first circle of a person. */
+  readonly colour?: Colour | null;
   readonly id: number;
   readonly initials: string;
   /** `Road freight · Casablanca · 3 people`, or a role. */
