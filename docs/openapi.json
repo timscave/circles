@@ -4463,7 +4463,7 @@
           "promises": {
             "description": "What he promised them for when they next talk.",
             "items": {
-              "$ref": "#/components/schemas/PromiseView"
+              "$ref": "#/components/schemas/ToBringUp"
             },
             "type": "array"
           },
@@ -6931,6 +6931,119 @@
         "pattern": "^\\d{2}:\\d{2}$",
         "type": "string"
       },
+      "ToBringUp": {
+        "description": "A promise he made, on the line of whom he is about to talk to.",
+        "properties": {
+          "by": {
+            "description": "`by 24 Dec`, `when you next talk`.",
+            "type": "string"
+          },
+          "closed": {
+            "description": "`kept 18 Dec`, `let go 9 Dec`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delay": {
+            "description": "`in 2 days`, `3 days late`. Nothing when no day can be told, or once it is closed.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day he gave it. Nothing for \"when you next talk\"."
+          },
+          "falls_on": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day it is due as things stand: its own, or the next contact."
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "late": {
+            "type": "boolean"
+          },
+          "line": {
+            "description": "`You promised: bring the score`, and `You promised Nora: bring the score` where several\npeople come.",
+            "type": "string"
+          },
+          "owes": {
+            "$ref": "#/components/schemas/Owes"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PromiseState"
+          },
+          "thread": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThreadRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "via": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "what": {
+            "type": "string"
+          },
+          "who": {
+            "description": "`You promised Karim`, `Karim promised`, `Samir promised you`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "what",
+          "owes",
+          "people",
+          "who",
+          "by",
+          "late",
+          "state",
+          "line"
+        ],
+        "type": "object"
+      },
       "ToContact": {
         "description": "Someone on a line of a list.",
         "properties": {
@@ -6980,7 +7093,7 @@
           },
           "promises": {
             "items": {
-              "$ref": "#/components/schemas/PromiseView"
+              "$ref": "#/components/schemas/ToBringUp"
             },
             "type": "array"
           },

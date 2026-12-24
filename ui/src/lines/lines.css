@@ -48,3 +48,16 @@
 .due.today {
   color: var(--blue-t);
 }
+.more-lines {
+  width: 100%;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
+  color: var(--blue-t);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+}
+.more-lines:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

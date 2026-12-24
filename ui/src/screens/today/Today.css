@@ -1,0 +1,206 @@
+.today-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--card);
+  align-items: start;
+  gap: 30px;
+}
+.today-lists,
+.today-side {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+/* It stays in view. When it is taller than the window under the header, it scrolls by itself. */
+.today-side {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  /* Room for the tint of a line, which is wider than the line. */
+  margin: 0 -14px;
+  padding: 0 14px;
+}
+
+/* Somebody to meet or to contact. */
+.talk-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.talk-who > b {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.talk-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--slate);
+  font-size: 13px;
+}
+.talk-last {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 1px;
+  font-size: 13.5px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.talk-last > .mono {
+  margin-right: 9px;
+  color: var(--slate);
+  font-size: 12px;
+}
+.talk-promise {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.talk-promise > .box {
+  margin-top: 3px;
+}
+.talk-after {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+.talk-after .button {
+  padding: 4px 11px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.talk-when {
+  display: grid;
+  gap: 1px;
+  padding-top: 1px;
+  white-space: nowrap;
+}
+.talk-when b {
+  font-weight: 600;
+}
+.talk-when .today {
+  color: var(--blue-t);
+}
+.talk-when .late {
+  color: var(--late);
+}
+.talk-when .mono {
+  color: var(--slate);
+  font-size: 11.5px;
+}
+.talk-when a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* Under the pointer the buttons stand over the end of the text, and on a low line over the day. */
+.today-lists .line-actions {
+  padding-left: 10px;
+  background: var(--tint);
+}
+.line:has(.line-actions):not(:has(.talk-promise)):is(:hover, :focus-within) .talk-when .mono {
+  visibility: hidden;
+}
+
+/* An event or a birthday later this week. */
+.later .line {
+  align-items: center;
+  gap: 14px;
+}
+.later-when {
+  display: block;
+  width: 132px;
+  font-size: 12.5px;
+}
+.later-when b {
+  font-weight: 500;
+}
+.later-when span {
+  margin-left: 8px;
+  color: var(--slate);
+}
+.later-what {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.later-what b {
+  font-weight: 600;
+}
+.later-what .people-line {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.coming-up ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  border-top: 1px solid var(--rule);
+}
+.coming-up li:nth-last-child(-n + 2):nth-child(odd) .line,
+.coming-up li:nth-last-child(-n + 2):nth-child(odd) ~ li .line {
+  border-bottom: 0;
+}
+.coming-up b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.coming-up-day {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.due-this-week .line {
+  padding: 11px 0;
+}
+.today-side .section > header .button {
+  border-color: var(--ink);
+}
+
+/* A mark of an organization is a little smaller than the initials: the names stay in line. */
+.recorded .line-lead {
+  width: 30px;
+}
+.recorded-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.recorded-top .line-link {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recorded-top b {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.recorded p {
+  font-size: 13.5px;
+}
+.recorded .recorded-meta {
+  color: var(--slate);
+  font-size: 11.5px;
+}
+.recorded-news {
+  margin-top: 2px;
+  color: var(--blue-t);
+  font-weight: 500;
+}

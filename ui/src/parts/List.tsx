@@ -21,13 +21,19 @@ interface ListProps {
  */
 export function List({ label, children }: ListProps) {
   const list = useRef<HTMLUListElement>(null);
-  const last = useRef<HTMLElement>(null);
+  /** The line last used, and its place. */
+  const last = useRef<{ link: HTMLElement; at: number }>(undefined);
+  const hasFocus = useRef(false);
 
-  // After every drawing: the lines may have changed. The stop is the line last used, else the first.
+  // After every drawing: the lines may have changed. The stop is the line last used, or the one that
+  // took its place, and it has the focus again when what had it went away.
   useLayoutEffect(() => {
     if (!list.current) return;
     const links = linksIn(list.current);
-    keepOneTabStop(links, links.find((link) => link === last.current) ?? links[0]);
+    const { link, at = 0 } = last.current ?? {};
+    const stop = links.find((one) => one === link) ?? links[Math.min(at, links.length - 1)];
+    keepOneTabStop(links, stop);
+    if (hasFocus.current && document.activeElement === document.body) stop?.focus();
   });
 
   const indexOf = (links: readonly HTMLElement[], target: EventTarget) =>
@@ -36,9 +42,11 @@ export function List({ label, children }: ListProps) {
   const onFocus = (event: FocusEvent) => {
     if (!list.current) return;
     const links = linksIn(list.current);
-    const link = links[indexOf(links, event.target)];
+    const at = indexOf(links, event.target);
+    const link = links[at];
     if (!link) return;
-    last.current = link;
+    last.current = { link, at };
+    hasFocus.current = true;
     keepOneTabStop(links, link);
   };
 
@@ -53,7 +61,15 @@ export function List({ label, children }: ListProps) {
   };
 
   return (
-    <ul ref={list} aria-label={label} onFocus={onFocus} onKeyDown={onKeyDown}>
+    <ul
+      ref={list}
+      aria-label={label}
+      onFocus={onFocus}
+      onBlur={() => {
+        hasFocus.current = false;
+      }}
+      onKeyDown={onKeyDown}
+    >
       {Children.map(children, (line) => (
         <li>{line}</li>
       ))}

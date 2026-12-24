@@ -81,7 +81,8 @@ it("edits a conversation, and removes one at the second press", async () => {
   expect(latest(store, "Ada Marsh")?.said).toBe("The roses are out.");
 
   await act(() => router.navigate(`/?over=log&over.edit=${id}`));
-  await user.click(await screen.findByRole("button", { name: "Remove" }));
+  await screen.findByRole("dialog", { name: "Edit the conversation" });
+  await user.click(within(panel()).getByRole("button", { name: "Remove" }));
   expect(latest(store, "Ada Marsh")).toBeDefined();
   await user.click(screen.getByRole("button", { name: "Press again to remove it" }));
   expect(latest(store, "Ada Marsh")).toBeUndefined();
