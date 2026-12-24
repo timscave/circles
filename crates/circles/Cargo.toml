@@ -11,7 +11,7 @@ publish.workspace = true
 [dependencies]
 circles-api.workspace = true
 circles-commands.workspace = true
-circles-core.workspace = true
+circles-mcp.workspace = true
 circles-ops.workspace = true
 clap.workspace = true
 serde_json.workspace = true

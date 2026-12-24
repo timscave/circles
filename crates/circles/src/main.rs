@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 
 mod place;
+mod reach;
 mod server;
 mod stop;
 
@@ -46,6 +47,16 @@ fn command_line() -> Command {
                         .help("Stop after ten minutes in which nobody asked anything"),
                 ),
         )
+        .subcommand(
+            Command::new("mcp")
+                .about("Lets an agent on this computer read and record, over MCP")
+                .arg(
+                    Arg::new("key")
+                        .long("key")
+                        .value_name("KEY")
+                        .help("The key of the agent, from Settings. Without it: $CIRCLES_KEY, which other programs cannot see"),
+                ),
+        )
 }
 
 fn run(given: &ArgMatches) -> Result<(), Stop> {
@@ -54,6 +65,10 @@ fn run(given: &ArgMatches) -> Result<(), Stop> {
         Some(("serve", given)) => {
             let port = given.get_one("port").copied().unwrap_or(0);
             server::serve(&place, port, given.get_flag("quit-when-unused"))
+        }
+        Some(("mcp", given)) => {
+            let key = given.get_one::<String>("key").cloned();
+            reach::mcp(place, key.or_else(|| std::env::var("CIRCLES_KEY").ok()))
         }
         _ => Ok(()),
     }

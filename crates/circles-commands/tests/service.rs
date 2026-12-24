@@ -72,6 +72,26 @@ fn a_dry_run_says_what_a_write_would_do_and_changes_nothing() {
 }
 
 #[test]
+fn a_new_address_book_starts_with_circles_and_keeps_what_he_makes_of_them() {
+    let desk = desk();
+    desk.commands.start().unwrap();
+    let names = || {
+        let circles = |book: &Book| {
+            book.circles()
+                .map(|one| one.name.clone())
+                .collect::<Vec<_>>()
+        };
+        desk.commands.look(circles)
+    };
+    assert_eq!(names().len(), 6);
+    for name in names() {
+        desk.call("delete_circle", json!({ "circle": name }));
+    }
+    desk.commands.start().unwrap();
+    assert_eq!(names(), [""; 0]);
+}
+
+#[test]
 fn the_same_key_twice_writes_once() {
     let desk = desk();
     let input = json!({ "name": "Lea Petit", "idempotency_key": "one" });

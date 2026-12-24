@@ -63,6 +63,7 @@ pub(crate) fn serve(place: &Place, port: u16, quit_when_unused: bool) -> Result<
         .map_err(|error| failed("The signals cannot be followed", error))?;
 
     let commands = Arc::new(Commands::open(&place.book(), clock)?);
+    commands.start()?;
     let token = new_token();
     // An address only this computer reaches.
     let at = |error| failed(format!("Port {port} cannot be used"), error);

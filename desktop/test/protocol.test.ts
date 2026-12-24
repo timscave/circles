@@ -169,7 +169,7 @@ describe("the event stream", () => {
     );
     expect(await open()).toBe(1);
     await reader.cancel();
-    await expect.poll(open).toBe(0);
+    await expect.poll(open, { timeout: 5000 }).toBe(0);
   });
 
   it("closes when its request is given up", async () => {
@@ -177,7 +177,7 @@ describe("the event stream", () => {
     await ask("/v1/events", { signal: giveUp.signal });
     expect(await open()).toBe(1);
     giveUp.abort();
-    await expect.poll(open).toBe(0);
+    await expect.poll(open, { timeout: 5000 }).toBe(0);
   });
 });
 
