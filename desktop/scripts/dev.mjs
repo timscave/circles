@@ -4,6 +4,7 @@
  *
  *   --smoke   opens the app without a screen, checks it and exits (scripts/smoke.mjs)
  *   --fake    a stand-in for the server and the page (fake/): only the shell is built
+ *   --release the server as the packages have it, for measuring
  */
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -12,17 +13,21 @@ import { cargoTarget, desktop, install, root, run } from "./run.mjs";
 const args = process.argv.slice(2);
 const fake = args.includes("--fake");
 const smoke = args.includes("--smoke");
-const rest = args.filter((arg) => arg !== "--fake" && arg !== "--smoke");
+const release = args.includes("--release");
+const rest = args.filter((arg) => !["--fake", "--smoke", "--release"].includes(arg));
 
 const env = fake
   ? { CIRCLES_BINARY: join(desktop, "fake/circles.mjs"), CIRCLES_UI: join(desktop, "fake/page") }
-  : { CIRCLES_BINARY: join(cargoTarget, "debug/circles"), CIRCLES_UI: join(root, "ui/dist") };
+  : {
+      CIRCLES_BINARY: join(cargoTarget, release ? "release/circles" : "debug/circles"),
+      CIRCLES_UI: join(root, "ui/dist"),
+    };
 
 if (!fake) {
   // The page first: the server has it built in.
   install(join(root, "ui"));
   run("npm", ["run", "build"], { cwd: join(root, "ui") });
-  run("cargo", ["build", "--locked", "-p", "circles"]);
+  run("cargo", ["build", "--locked", "-p", "circles", ...(release ? ["--release"] : [])]);
 }
 install(desktop);
 run("npm", ["run", "build"], { cwd: desktop });

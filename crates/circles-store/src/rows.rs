@@ -1,5 +1,7 @@
 //! A record as a row: its kind and its fields as JSON.
 
+use std::thread;
+
 use circles_core::{
     Agent, Change, Circle, Conversation, Delta, Entity, Event, Id, Organization, Person, Promise,
     Snapshot, Thread,
@@ -7,6 +9,16 @@ use circles_core::{
 use serde::de::DeserializeOwned;
 
 use crate::{Result, StoreError};
+
+pub(crate) struct Row {
+    pub id: Id,
+    pub entity: Entity,
+    pub text: String,
+}
+
+const THREADS: usize = 4;
+/// Not worth another thread.
+const FEW: usize = 2_000;
 
 /// The word of a kind in the file.
 pub(crate) fn word(entity: Entity) -> &'static str {
@@ -61,15 +73,31 @@ macro_rules! rows {
             }
         }
 
-        /// Puts a row among the records of its kind.
-        pub(crate) fn put(
-            snapshot: &mut Snapshot,
-            entity: Entity,
-            id: Id,
-            text: &str,
-        ) -> Result<()> {
-            match entity {
-                $(Entity::$name => snapshot.$all.push(read(id, text)?),)*
+        /// The records of some rows, each among those of its kind.
+        fn read_some(rows: &[Row]) -> Result<Snapshot> {
+            let mut some = Snapshot::default();
+            for Row { id, entity, text } in rows {
+                match entity {
+                    $(Entity::$name => some.$all.push(read(*id, text)?),)*
+                }
+            }
+            Ok(some)
+        }
+
+        /// Puts the records of all rows in a snapshot. A window waits for it, and reading ten years
+        /// is most of the work, so several threads share it.
+        pub(crate) fn read_all(snapshot: &mut Snapshot, rows: &[Row]) -> Result<()> {
+            let some = rows.len().div_ceil(THREADS).max(FEW);
+            let parts: Vec<_> = thread::scope(|scope| {
+                let threads: Vec<_> = rows
+                    .chunks(some)
+                    .map(|rows| scope.spawn(|| read_some(rows)))
+                    .collect();
+                threads.into_iter().map(|one| one.join().expect("reading a row does not panic")).collect()
+            });
+            for part in parts {
+                let mut part = part?;
+                $(snapshot.$all.append(&mut part.$all);)*
             }
             Ok(())
         }

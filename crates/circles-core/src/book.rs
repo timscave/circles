@@ -9,7 +9,7 @@ use std::fmt;
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
 
-use crate::index::{Index, Indexed};
+use crate::index::{Index, Indexed, Way};
 use crate::{
     Agent, Change, Circle, Conversation, Date, Delta, Entity, Event, Fact, FactKind, Id, InOrder,
     Letters, Moment, Organization, Person, Place, Promise, Record, Thread, fold,
@@ -106,11 +106,11 @@ fn swap<T: Indexed>(
         return Err(Broken::Shape(entity, id, "its number changed"));
     }
     if let Some(before) = &delta.before {
-        before.index(index, false);
+        before.index(index, Way::Out);
     }
     match &delta.after {
         Some(after) => {
-            after.index(index, true);
+            after.index(index, Way::In);
             records.insert(InOrder(id), after.clone());
         }
         None => {
@@ -161,20 +161,21 @@ macro_rules! accessors {
             /// The book a snapshot holds.
             pub fn load(snapshot: Snapshot) -> Result<Self, Broken> {
                 let mut book = Self { version: snapshot.version, ..Self::default() };
-                let mut last = snapshot.last_id;
-                let mut all = 0;
+                book.last_id = snapshot.last_id;
                 $(
-                    for record in snapshot.$all {
-                        record.index(&mut book.index, true);
-                        last = last.max(record.id);
-                        all += 1;
-                        if book.$all.insert(InOrder(record.id), record).is_some() {
-                            return Err(Broken::Twice(last));
-                        }
+                    let all = snapshot.$all.len();
+                    for record in &snapshot.$all {
+                        record.index(&mut book.index, Way::Pile);
+                        book.last_id = book.last_id.max(record.id);
+                    }
+                    // At once: they come in their order.
+                    let records = snapshot.$all.into_iter();
+                    book.$all = records.map(|record| (InOrder(record.id), record)).collect();
+                    if book.$all.len() < all {
+                        return Err(Broken::Twice(book.last_id));
                     }
                 )*
-                book.last_id = last;
-                debug_assert_eq!(all, book.len());
+                book.index.order();
                 Ok(book)
             }
 
@@ -194,7 +195,7 @@ macro_rules! accessors {
                             return Err(Broken::Twice(record.id));
                         }
                         record.check(self)?;
-                        record.index(&mut index, true);
+                        record.index(&mut index, Way::In);
                     }
                 )*
                 if index == self.index { Ok(()) } else { Err(Broken::Index) }
@@ -373,14 +374,14 @@ impl Book {
     /// The conversations whose text may hold words made of these letters, the latest first.
     pub fn conversations_with(&self, letters: Letters) -> impl Iterator<Item = Id> {
         let all = self.index.conversations.iter().rev();
-        all.filter(move |(_, text)| text.hold(letters))
-            .map(|(&(_, InOrder(id)), _)| id)
+        all.filter(move |(.., text)| text.hold(letters))
+            .map(|&(_, InOrder(id), _)| id)
     }
 
     /// Every conversation, the latest first.
     pub fn latest_conversations(&self) -> impl Iterator<Item = &Conversation> {
-        let all = self.index.conversations.keys().rev();
-        all.filter_map(|&(_, InOrder(id))| self.conversation(id))
+        let all = self.index.conversations.iter().rev();
+        all.filter_map(|&(_, InOrder(id), _)| self.conversation(id))
     }
 
     /// The conversation that tells how an event went.

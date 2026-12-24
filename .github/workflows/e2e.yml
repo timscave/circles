@@ -1,6 +1,6 @@
 # Opens the app from the source tree on a virtual display: once against its stand-ins (desktop/fake),
-# which show what the shell passes on, and once with the real server and page. The packages are opened
-# by package.yml.
+# which show what the shell passes on, and once with the page and the server of a release, which also
+# holds the start of the app to its time budget. The packages are opened by package.yml.
 name: e2e
 
 on:
@@ -29,6 +29,8 @@ jobs:
         with: [stand-ins, real server]
     env:
       CIRCLES_SMOKE_DISPLAY: "1"
+      # Nothing else runs on this runner.
+      CIRCLES_REQUIRE_TIME_BUDGETS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,4 +59,4 @@ jobs:
           fi
 
       - name: Smoke test
-        run: xvfb-run -a npm run smoke --prefix desktop -- ${{ matrix.with == 'stand-ins' && '--fake' || '' }}
+        run: xvfb-run -a npm run smoke --prefix desktop -- ${{ matrix.with == 'stand-ins' && '--fake' || '--release' }}

@@ -13,11 +13,9 @@ pub fn fold(text: &str) -> String {
             if !folded.is_empty() {
                 folded.push(' ');
             }
-            folded.extend(
-                word.bytes()
-                    .map(|byte| char::from(byte.to_ascii_lowercase())),
-            );
+            folded.push_str(word);
         }
+        folded.make_ascii_lowercase();
         return folded;
     }
     let letters = text
@@ -42,7 +40,7 @@ pub fn fold(text: &str) -> String {
 
 /// What a folded text is made of, in little room: which letters its words begin with, and which pairs
 /// of letters are beside each other. A search passes over most texts by it without reading them.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Letters {
     /// A bit for each letter and digit without an accent, and one for all others.
     first: u64,
@@ -50,25 +48,38 @@ pub struct Letters {
     pairs: u64,
 }
 
+/// The bit of each letter and digit, and nothing for what is in no word.
+const BITS: [u64; 128] = {
+    let mut bits = [0; 128];
+    let mut at: u8 = 0;
+    while at < 128 {
+        if let Some(digit) = (at as char).to_digit(36) {
+            bits[at as usize] = 1 << digit;
+        }
+        at += 1;
+    }
+    bits
+};
+
 impl Letters {
     pub fn of(text: &str) -> Self {
         let mut all = Self::default();
-        let mut inside = false;
-        let mut first = |letter: Option<u32>, is_in_word: bool| {
-            if is_in_word && !inside {
-                all.first |= 1 << letter.unwrap_or(63);
+        let mut before = 0;
+        let mut first = |bit: u64| {
+            if before == 0 {
+                all.first |= bit;
             }
-            inside = is_in_word;
+            before = bit;
         };
         if text.is_ascii() {
             // Most of what is said, and the page reads all of it when it opens.
             for &byte in text.as_bytes() {
-                let letter = char::from(byte).to_digit(36);
-                first(letter, letter.is_some());
+                first(BITS[usize::from(byte)]);
             }
         } else {
             for letter in text.chars() {
-                first(letter.to_digit(36), letter.is_alphanumeric());
+                let other = u64::from(letter.is_alphanumeric()) << 63;
+                first(BITS.get(letter as usize).copied().unwrap_or(other));
             }
         }
         for &pair in text.as_bytes().array_windows() {

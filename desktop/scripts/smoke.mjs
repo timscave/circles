@@ -5,6 +5,8 @@
  *   CIRCLES_APP            the executable of a package, instead of the source tree
  *   CIRCLES_BINARY         the server; without it, the copy that an AppImage makes
  *   CIRCLES_SMOKE_DISPLAY  set to use the display there is; without it nothing is drawn on a screen
+ *   CIRCLES_REQUIRE_TIME_BUDGETS=1  holds the start to its budget strictly, for a release build on a
+ *                          machine that does nothing else
  *   --fake                 the app has the stand-ins of fake/, which show what reaches the server
  */
 import assert from "node:assert/strict";
@@ -15,7 +17,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { _electron } from "playwright-core";
+import { _electron, chromium } from "playwright-core";
 
 const desktop = resolve(import.meta.dirname, "..");
 const fake = process.argv.includes("--fake");
@@ -487,6 +489,77 @@ async function replaces() {
   console.log("smoke: a server from before an update is replaced");
 }
 
+/** What docs/plan.md allows from the launch to Today with its people. */
+const START = 1500;
+/** The loose bound: enough to catch what grew by far, on a machine that also does other work. */
+const LOOSE = 6;
+
+/** One start as he makes it: the app runs by itself, and is looked at through its debugging port. */
+async function start(book, drawn) {
+  const launched = Date.now();
+  const app = spawn(executablePath, [...args, "--remote-debugging-port=0"], {
+    env: { ...env, CIRCLES_DATA_DIR: book },
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let said = "";
+  app.stderr.on("data", (text) => {
+    said += text;
+  });
+  const port = await until("the debugging port", () => /^DevTools listening on (\S+)/m.exec(said));
+  const browser = await chromium.connectOverCDP(port[1]);
+  const page = await until("the page", () =>
+    browser
+      .contexts()[0]
+      ?.pages()
+      .find((one) => one.url().startsWith("circles:")),
+  );
+  const seen = await page.evaluate(
+    (what) =>
+      new Promise((done) => {
+        const look = () => {
+          if (!document.querySelector(what)) return;
+          changes.disconnect();
+          // In the frame after the next one it is on the screen.
+          requestAnimationFrame(() => requestAnimationFrame(() => done(Date.now())));
+        };
+        const changes = new MutationObserver(look);
+        changes.observe(document, { childList: true, subtree: true });
+        look();
+      }),
+    drawn,
+  );
+  await browser.close();
+  const ended = once(app, "exit");
+  app.kill();
+  await ended;
+  return seen - launched;
+}
+
+/** Holds the start to its budget as the other ones are: the best of three medians. */
+async function starts() {
+  const bound = process.env.CIRCLES_REQUIRE_TIME_BUDGETS === "1" ? START : START * LOOSE;
+  const large = join(temporary, "large");
+  const seeded = spawnSync(binary(), ["seed", "--large", "--data-dir", large], {
+    encoding: "utf8",
+  });
+  assert.equal(seeded.status, 0, seeded.stderr);
+  for (const [what, book, drawn] of [
+    ["an empty address book", join(temporary, "empty"), "main h1"],
+    ["ten years", large, "main [data-line-link]"],
+  ]) {
+    let best = Number.POSITIVE_INFINITY;
+    for (let tries = 0; tries < 3 && best > bound; tries += 1) {
+      const times = [];
+      while (times.length < 5) times.push(await start(book, drawn));
+      best = Math.min(best, times.sort((a, b) => a - b)[2]);
+    }
+    console.log(
+      `smoke: Today is there ${best} ms after the launch, on ${what}, budget ${START} ms`,
+    );
+    assert(best <= bound, `the start took ${best} ms, more than ${bound} ms`);
+  }
+}
+
 try {
   await opens();
   await shell();
@@ -500,6 +573,7 @@ try {
     await saves();
     await waits();
     await replaces();
+    await starts();
   }
 } catch (error) {
   console.error(error);

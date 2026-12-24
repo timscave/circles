@@ -26,15 +26,16 @@ case "${1:-}" in
       --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
       -v "$desktop:/desktop:ro" -v "$(node -p 'process.execPath'):/usr/local/bin/node:ro" \
       "$image" sleep infinity >/dev/null
-    inside() { docker exec "$name" /desktop/scripts/package-smoke.sh "$@"; }
+    inside() {
+      docker exec -e CIRCLES_REQUIRE_TIME_BUDGETS "$name" /desktop/scripts/package-smoke.sh "$@"
+    }
     # Installing needs the network. The apps then open without one.
     inside --install
     docker network disconnect bridge "$name"
     inside --entry
-    inside --deb &
-    deb=$!
+    # One after the other: the start of each is measured.
+    inside --deb
     inside --appimage
-    wait "$deb"
     ;;
   --install)
     export DEBIAN_FRONTEND=noninteractive
@@ -65,14 +66,12 @@ case "${1:-}" in
     if [ "$1" = --deb ]; then
       app=/opt/Circles/circles-desktop
       export CIRCLES_BINARY=/usr/bin/circles
-      display=98
     else
       app="$(echo /desktop/out/*.AppImage)"
-      display=99
     fi
     export CIRCLES_APP="$app" CIRCLES_SMOKE_DISPLAY=1
-    # Bash, for its pipefail: the lines of the two packages come mixed.
-    su tester -c "bash -o pipefail -c 'xvfb-run -n $display node /desktop/scripts/smoke.mjs 2>&1 | sed s/^/${1#--}:\ /'"
+    # Bash, for its pipefail.
+    su tester -c "bash -o pipefail -c 'xvfb-run -a node /desktop/scripts/smoke.mjs 2>&1 | sed s/^/${1#--}:\ /'"
     ;;
   *)
     echo "usage: desktop/scripts/package-smoke.sh" >&2
