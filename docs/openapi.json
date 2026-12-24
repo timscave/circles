@@ -1736,6 +1736,13 @@
             },
             "type": "array"
           },
+          "slots": {
+            "description": "In a week, where each event with a time stands in the hours.",
+            "items": {
+              "$ref": "#/components/schemas/SlotView"
+            },
+            "type": "array"
+          },
           "today": {
             "type": "boolean"
           }
@@ -1749,7 +1756,8 @@
           "outside",
           "events",
           "promises",
-          "birthdays"
+          "birthdays",
+          "slots"
         ],
         "type": "object"
       },
@@ -6547,6 +6555,37 @@
           "person"
         ],
         "title": "SetRhythmInput",
+        "type": "object"
+      },
+      "SlotView": {
+        "properties": {
+          "event": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "lane": {
+            "description": "Which of the `lanes` beside each other it stands in, from 0.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lanes": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "top": {
+            "description": "How far down the hours it starts, from 0 to 1.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "event",
+          "top",
+          "lane",
+          "lanes"
+        ],
         "type": "object"
       },
       "StartThreadInput": {

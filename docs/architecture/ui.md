@@ -146,6 +146,12 @@ A form that is opened about something else starts again.
 **A tab of a screen** is in the address too, as `/threads?tab=closed`, so Back from a page returns to it.
 Changing the tab replaces the address: Back leaves the screen and does not walk the tabs.
 
+**The calendar** shows the days, the words and the places that `get_calendar` gives. The view he used
+last is in the page's own storage, as `circles.calendar.view`, and the day it shows is in the address, as
+`/calendar?on=2026-12-24`. A day is one stop of the grid: the arrows go from day to day, Enter adds an
+event on it, and Tab goes through what it holds. In a week `slots` says how far down the hours each event
+stands, and which of them share the width.
+
 **Before the address book is there** the frame is drawn and the place of the screen is empty, with no
 spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
 sentence says so, with Try again.
@@ -181,12 +187,14 @@ A part takes plain props and calls back. It fetches nothing and knows no store, 
 in a screen, in a test and in the gallery. A date, a delay and a ring come in as they are shown: words
 from the formatter, and a `RingState` from the rules.
 
-- **Lists.** A `Line` stands in a `List`, or in a `VirtualList` when there can be many: that one draws
-  the lines in view, measures them, and keeps what is read in place. A `LineLink` in the line makes all
-  of it lead somewhere. Up, Down, Home and End walk the lines, Enter opens one, and Tab goes through the
-  box and the buttons of one line and then past the list. The buttons show under the pointer and while
-  the focus is in the line. `roving.ts` holds the keys of both lists. When the line with the focus goes
-  away, as a promise that was kept does, the one that takes its place has the focus.
+- **Lists.** A `Line` stands in a `List`, or in a `VirtualList` when there can be many: that one
+  draws the lines in view, measures them, and keeps what is read in place. A `LineLink` in the line
+  makes all of it lead somewhere. Up, Down, Home and End walk the lines, Enter opens one, and Tab
+  goes through the box and the buttons of one line and then past the list. With `columns` a `List`
+  is a grid, which Left and Right walk too, and Tab comes first to the line that is `aria-current`.
+  The buttons show under the pointer and while the focus is in the line. `roving.ts` holds the keys
+  of both lists. When the line with the focus goes away, as a promise that was kept does, the one that
+  takes its place has the focus.
 - **Forms.** `SidePanel` and `Dialog` stand on the browser's own `<dialog>`: the rest of the page
   cannot be used, Tab stays inside, Esc closes, and the focus goes back to where it was. Ctrl Enter
   sends the form and Enter in a field does not. The focus starts in the field with `autoFocus`, else in

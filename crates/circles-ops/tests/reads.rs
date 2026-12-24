@@ -203,6 +203,26 @@ fn a_thread_tells_its_story() {
 }
 
 #[test]
+fn a_week_says_where_its_events_stand() {
+    let mut desk = full();
+    for at in [Some("17:00"), Some("17:30"), None] {
+        let event =
+            json!({ "what": "Tasting", "with": ["Tom Weiss"], "on": "2026-12-24", "at": at });
+        desk.tell("add_event", event);
+    }
+    let week = desk.ask("get_calendar", json!({ "view": "week" }));
+    let slots = week["days"][3]["slots"].as_array().unwrap();
+    assert_eq!(slots.len(), 2);
+    assert_eq!(slots[0]["top"], 0.75);
+    assert_eq!(
+        (&slots[1]["lane"], &slots[1]["lanes"]),
+        (&json!(1), &json!(2))
+    );
+    let two_weeks = desk.ask("get_calendar", json!({}));
+    assert_eq!(two_weeks["days"][3]["slots"], json!([]));
+}
+
+#[test]
 fn what_is_not_there_is_said_with_a_code() {
     let desk = full();
     for (read, input, code) in [

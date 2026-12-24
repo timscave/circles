@@ -3,7 +3,8 @@ import "./colours.css";
 import "./CircleName.css";
 
 interface CircleSquareProps {
-  readonly colour: CircleColour;
+  /** Nothing for someone who is in no circle. */
+  readonly colour: CircleColour | null | undefined;
   /** 7 in a day of the calendar, 9 beside a name, 14 beside a title. */
   readonly size?: 7 | 9 | 14;
 }
@@ -13,7 +14,7 @@ export function CircleSquare({ colour, size = 9 }: CircleSquareProps) {
   return (
     <span
       className={`circle-square circle-square-${size}`}
-      data-colour={colour}
+      data-colour={colour ?? undefined}
       aria-hidden="true"
     />
   );

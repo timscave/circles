@@ -32,6 +32,20 @@ test("a day and a time change together, as plain ones", () => {
   expect(change.mock.calls).toEqual([["2027-01-05", "15:30"]]);
 });
 
+test("a day with no time keeps none until one is chosen", () => {
+  const change = vi.fn();
+  render(
+    <DateTimeField label="When" day="2026-12-24" time="" text="Thu 24 Dec" onChange={change} />,
+  );
+  const field = screen.getByLabelText<HTMLInputElement>("When");
+  fireEvent.change(field, { target: { value: "2026-12-26T00:00" } });
+  fireEvent.change(field, { target: { value: "2026-12-26T09:15" } });
+  expect(change.mock.calls).toEqual([
+    ["2026-12-26", ""],
+    ["2026-12-26", "09:15"],
+  ]);
+});
+
 test("a click opens the calendar of the browser", () => {
   const open = vi.fn();
   render(<DateField label="When" value="" text="Choose a day" onChange={() => {}} />);

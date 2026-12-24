@@ -50,7 +50,7 @@ export function DateField(props: DateFieldProps) {
 interface DateTimeFieldProps extends FieldProps, DateTextProps {
   /** `2026-12-24`, or empty. */
   readonly day: string;
-  /** `15:00`, or empty. */
+  /** `15:00`, or empty: the browser's field then stands at midnight, which says no time. */
   readonly time: string;
   readonly onChange: (day: string, time: string) => void;
 }
@@ -65,10 +65,12 @@ export function DateTimeField(props: DateTimeFieldProps) {
         {...fieldAttributes(id, props)}
         type="datetime-local"
         text={text}
-        value={day && time ? `${day}T${time}` : ""}
+        value={day && `${day}T${time || "00:00"}`}
         onChange={(event) => {
           const [newDay, newTime] = event.target.value.split("T");
-          if (newDay && newTime) onChange(newDay, newTime.slice(0, 5));
+          if (!newDay || !newTime) return;
+          const at = newTime.slice(0, 5);
+          onChange(newDay, time === "" && at === "00:00" ? "" : at);
         }}
       />
     </Labelled>

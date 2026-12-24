@@ -141,7 +141,54 @@ pub fn hours(days: &[Day<'_>]) -> (u8, u8) {
         })
 }
 
-/// How far into the shown hours a moment is, from 0 to 1, for the line of now. Nothing outside them.
+/// Where an event with a time stands in the hours of a week.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Slot<'a> {
+    pub event: &'a Event,
+    /// How far down the hours it starts, from 0 to 1.
+    pub top: f64,
+    /// Which of the `lanes` beside each other it stands in, from 0.
+    pub lane: usize,
+    pub lanes: usize,
+}
+
+/// An event has no end: it is drawn as an hour long.
+const DRAWN_MINUTES: u16 = 60;
+
+/// The events of a day with a time, those that would cover each other side by side.
+pub fn slots<'a>(day: &Day<'a>, hours: (u8, u8)) -> Vec<Slot<'a>> {
+    let mut slots: Vec<Slot<'a>> = Vec::new();
+    // The events that touch each other, and when each of their lanes is free again.
+    let mut group = 0;
+    let mut free: Vec<u16> = Vec::new();
+    for event in &day.events {
+        let Some(at) = event.at else { continue };
+        let Some(top) = place_of(Moment::new(day.on, at), hours) else {
+            continue;
+        };
+        let start = at.minutes();
+        if free.iter().all(|end| *end <= start) {
+            group = slots.len();
+            free.clear();
+        }
+        let lane = free.iter().position(|end| *end <= start);
+        let lane = lane.unwrap_or(free.len());
+        free.resize(free.len().max(lane + 1), 0);
+        free[lane] = start + DRAWN_MINUTES;
+        slots.push(Slot {
+            event,
+            top,
+            lane,
+            lanes: 0,
+        });
+        for slot in &mut slots[group..] {
+            slot.lanes = free.len();
+        }
+    }
+    slots
+}
+
+/// How far into the shown hours a moment is, from 0 to 1. Nothing outside them.
 pub fn place_of(now: Moment, hours: (u8, u8)) -> Option<f64> {
     let start = f64::from(hours.0) * 60.0;
     let end = (f64::from(hours.1) + 1.0) * 60.0;

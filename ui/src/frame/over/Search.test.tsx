@@ -33,7 +33,7 @@ it("finds a person whatever the capitals, marks the letters and opens the page",
   expect(lit().querySelector("mark")?.textContent).toBe("Nora");
   await user.keyboard("{Enter}");
   await closed();
-  expect(address()).toBe(`/people/${idOf("Nora Blum")}`);
+  await waitFor(() => expect(address()).toBe(`/people/${idOf("Nora Blum")}`));
   await act(() => router.navigate(-1));
   expect(address()).toBe("/");
 });
@@ -58,9 +58,11 @@ it("opens a word that was said over the page of the person", async () => {
   await user.keyboard("holds");
   await user.click(lit());
   await screen.findByRole("dialog", { name: "Edit the conversation" });
-  expect(address()).toMatch(new RegExp(`^/people/${idOf("Jan Vos")}\\?over=log&over.edit=\\d+$`));
+  await waitFor(() =>
+    expect(address()).toMatch(new RegExp(`^/people/${idOf("Jan Vos")}\\?over=log&over.edit=\\d+$`)),
+  );
   await pressEsc();
-  expect(address()).toBe(`/people/${idOf("Jan Vos")}`);
+  await waitFor(() => expect(address()).toBe(`/people/${idOf("Jan Vos")}`));
 });
 
 it("shows five of a group, and all of them at See all", async () => {

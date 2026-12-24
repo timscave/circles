@@ -2,7 +2,7 @@
 
 mod common;
 
-use circles_core::calendar::{HOURS, LIST_DAYS, day_number, hours, place_of};
+use circles_core::calendar::{HOURS, LIST_DAYS, Slot, day_number, hours, place_of, slots};
 use circles_core::{CalendarView, Date, Owes, Weekday};
 use common::{Desk, at, date, seeds, today};
 use proptest::prelude::*;
@@ -62,7 +62,46 @@ fn the_line_of_now() {
     assert_eq!(place_of(at("2026-12-22T20:00"), (8, 19)), None);
 }
 
+#[test]
+fn events_of_the_same_hour_stand_beside_each_other() {
+    let mut desk = Desk::default();
+    let lea = desk.person("Lea Petit", &[], "2026-12-01");
+    desk.event(&[lea], "2026-12-24", None);
+    for time in ["09:00", "09:30", "10:00", "10:59", "14:00"] {
+        desk.event(&[lea], "2026-12-24", Some(time));
+    }
+    let list = desk.book.calendar(CalendarView::List, today());
+    let slots = slots(&list[0], HOURS);
+    let places: Vec<_> = slots.iter().map(|one| (one.lane, one.lanes)).collect();
+    // The third stands under the first, which is over by then.
+    assert_eq!(places, [(0, 2), (1, 2), (0, 2), (1, 2), (0, 1)]);
+    assert_eq!(slots[4].top, 0.5);
+}
+
 proptest! {
+    #[test]
+    fn no_event_of_a_week_covers_another(times in prop::collection::vec(0u16..24 * 60, 0..12)) {
+        let mut desk = Desk::default();
+        let lea = desk.person("Lea Petit", &[], "2026-12-01");
+        for minutes in &times {
+            let time = format!("{:02}:{:02}", minutes / 60, minutes % 60);
+            desk.event(&[lea], "2026-12-24", Some(&time));
+        }
+        let week = desk.book.calendar(CalendarView::Week, today());
+        let slots = slots(&week[3], hours(&week));
+        prop_assert_eq!(slots.len(), times.len());
+        for (at, one) in slots.iter().enumerate() {
+            prop_assert!(one.lane < one.lanes && (0.0..1.0).contains(&one.top));
+            for other in &slots[at + 1..] {
+                let start = |slot: &Slot<'_>| slot.event.at.unwrap().minutes();
+                if start(other) - start(one) < 60 {
+                    prop_assert_ne!(one.lane, other.lane);
+                    prop_assert_eq!(one.lanes, other.lanes);
+                }
+            }
+        }
+    }
+
     #[test]
     fn a_grid_holds_whole_weeks_and_each_day_once(days in 0i32..60_000) {
         let on = date("1950-01-01").shifted(days);
