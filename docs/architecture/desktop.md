@@ -148,7 +148,7 @@ It is shown once the page has drawn, or after 3 seconds, and it has the colour o
 `resources/bin/circles` and the page in `resources/ui`. `package.yml` builds both on the oldest Ubuntu
 that GitHub has, since the binary needs the glibc of the machine that built it, and opens them on a
 clean Ubuntu 24.04 without a network. It runs when `desktop/`, `crates/circles` or the workflow itself
-changes, and on a release tag.
+changes, and on a release tag, where it then makes the release ([`RELEASING.md`](../RELEASING.md)).
 
 **The binary of an AppImage.** An AppImage mounts its files while the app runs and takes them away when
 it ends. A server may stay after that: one whose app was killed, or one that `circles mcp` started. So
@@ -182,6 +182,7 @@ The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
 | `npm run smoke` | Opens the app without drawing on a screen, looks at it from outside and closes it. `-- --fake` as above, `-- --release` with the server as the packages have it, for measuring |
 | `npm run measure` | How long the page takes in a headless Chromium, on ten years ([`ui.md`](ui.md)) |
 | `npm run package` | The AppImage and the .deb, in `out/` |
+| `npm run pictures` | The pictures of the README again: the page in its mock mode, on the address book of the tests |
 | `scripts/package-smoke.sh` | Opens both in a container, with the same checks. Needs docker |
 
 | Variable | What |

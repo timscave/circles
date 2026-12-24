@@ -101,8 +101,8 @@ others and restarts the page has what the server has, and shows that with the wa
 ## The mock mode and the tests of a screen
 
 `npm run dev:mock` is the page with a server in memory: the same store and the same rules, on a made
-up address book. `/` is a first year of one, `/?large` ten years, and `/?new` one with nothing in it. A
-reload starts it again.
+up address book. `/` is a first year of one, `/?large` ten years, `/?new` one with nothing in it, and
+`/?known` the one of the tests, of which the pictures of the README are. A reload starts it again.
 
 A test of a screen has one way to start:
 
