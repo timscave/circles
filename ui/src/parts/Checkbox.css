@@ -1,5 +1,7 @@
+/* The border comes on top of the 14 px. */
 .box {
   appearance: none;
+  box-sizing: content-box;
   display: grid;
   place-items: center;
   flex: none;
@@ -18,12 +20,12 @@
 }
 .box:checked::after {
   content: "";
-  width: 7px;
-  height: 4px;
+  width: 9.5px;
+  height: 5.5px;
   border: solid var(--paper);
-  border-width: 0 0 1.8px 1.8px;
-  border-radius: 0.5px;
-  transform: translateY(-1px) rotate(-45deg);
+  border-width: 0 0 2px 2px;
+  border-radius: 1px;
+  transform: translateY(-1.75px) rotate(-45deg);
 }
 .box.let-go {
   border-color: var(--underline);

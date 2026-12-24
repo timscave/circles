@@ -31,9 +31,6 @@
   line-height: 1.5;
   white-space: pre-line;
 }
-.thread-main .due {
-  font-size: 13px;
-}
 .thread-main .conversation-when {
   width: 89px;
 }
