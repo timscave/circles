@@ -1,0 +1,93 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px 20px;
+}
+.form > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.form > header h2 {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.form-body {
+  display: grid;
+  align-content: start;
+  gap: 11px;
+  padding: 11px 0;
+}
+.form-body > p {
+  color: var(--slate);
+}
+.form-error {
+  padding-bottom: 11px;
+  color: var(--late);
+  font-size: 13px;
+}
+.form > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.form-note {
+  margin-right: auto;
+  color: var(--slate);
+  font-size: 11.5px;
+}
+.form-note b {
+  color: var(--ink);
+  font-weight: 500;
+}
+/* The buttons of the panel stay at its foot, and what is between scrolls. */
+.side-panel {
+  height: 100%;
+}
+.side-panel > .form {
+  height: 100%;
+  padding: 18px 0 16px;
+}
+.side-panel > .form > :not(.form-body) {
+  margin: 0 22px;
+}
+.side-panel .form-body {
+  flex: 1;
+  min-height: 0;
+  padding: 11px 22px;
+  overflow-y: auto;
+}
+.side-panel.compact {
+  --field-height: 34px;
+}
+.side-panel.compact .form-body {
+  gap: 12px;
+}
+.form-part {
+  --field-height: 34px;
+  display: grid;
+  gap: 8px;
+  padding: 9px 11px 11px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 60%, var(--white));
+}
+.form-part > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.form-part > header .button {
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}

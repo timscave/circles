@@ -1,4 +1,10 @@
+import { Cards } from "./Cards";
 import { Colours } from "./Colours";
+import { Fields } from "./Fields";
+import { Heads } from "./Heads";
+import { Lines } from "./Lines";
+import { Marks } from "./Marks";
+import { Overlays } from "./Overlays";
 import { Type } from "./Type";
 import "./gallery.css";
 
@@ -7,6 +13,12 @@ export function Gallery() {
   return (
     <main className="gallery">
       <h1>Gallery</h1>
+      <Overlays />
+      <Marks />
+      <Heads />
+      <Lines />
+      <Cards />
+      <Fields />
       <Colours />
       <Type />
     </main>
