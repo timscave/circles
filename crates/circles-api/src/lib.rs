@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Router;
+use circles_commands::admin::ADMIN;
 use circles_commands::{ALL, Commands, new_token};
 use circles_ops::{Code, Problem};
 use tokio::net::TcpListener;
@@ -111,7 +112,12 @@ impl Api {
             let path = format!("/v1{}", operation.definition.path);
             router = router.route(&path, operations::route(operation));
         }
+        for operation in &ADMIN {
+            let path = format!("/v1{}", operation.definition.path);
+            router = router.route(&path, operations::admin_route(operation));
+        }
         router
+            .route("/v1/admin/export", axum::routing::get(operations::export))
             .fallback(page::serve)
             .method_not_allowed_fallback(page::missing)
             .layer(axum::middleware::from_fn_with_state(
@@ -123,18 +129,37 @@ impl Api {
             .with_state(self.state.clone())
     }
 
-    /// Answers until `until` is over, then ends the streams and finishes what was asked.
+    /// Answers until `until` is over, then ends the streams and finishes what was asked. Makes the
+    /// copy of each night too.
     pub async fn serve(
         self,
         listener: TcpListener,
         until: impl Future<Output = ()> + Send + 'static,
     ) -> std::io::Result<()> {
         let router = self.router();
-        axum::serve(listener, router)
+        let nights = tokio::spawn(nights(self.state.clone()));
+        let served = axum::serve(listener, router)
             .with_graceful_shutdown(async move {
                 until.await;
                 let _ = self.stop.send(true);
             })
-            .await
+            .await;
+        nights.abort();
+        served
+    }
+}
+
+/// A window that opens comes first.
+const FIRST: Duration = Duration::from_secs(30);
+/// A timer for the hour itself would miss it when the computer slept.
+const LOOK: Duration = Duration::from_secs(60);
+/// After one that failed: a disk that is full may be emptied.
+const AGAIN: Duration = Duration::from_secs(3_600);
+
+async fn nights(state: State) {
+    tokio::time::sleep(FIRST).await;
+    loop {
+        let done = state.run(Commands::back_up_when_due).await;
+        tokio::time::sleep(if done.is_ok() { LOOK } else { AGAIN }).await;
     }
 }

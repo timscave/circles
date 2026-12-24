@@ -877,6 +877,45 @@
         ],
         "type": "object"
       },
+      "BackUpInput": {
+        "additionalProperties": false,
+        "description": "The input of an operation that asks for nothing.",
+        "title": "Nothing",
+        "type": "object"
+      },
+      "Backups": {
+        "description": "The copies, and how it goes with them.",
+        "properties": {
+          "copies": {
+            "description": "The newest first.",
+            "items": {
+              "$ref": "#/components/schemas/Copy"
+            },
+            "type": "array"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "text": {
+            "description": "`Every night, on this PC. Last one today 03:00.`",
+            "type": "string"
+          },
+          "trouble": {
+            "description": "Why the last one could not be made.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "folder",
+          "copies"
+        ],
+        "title": "Backups",
+        "type": "object"
+      },
       "Before": {
         "description": "Someone on a line of a list.",
         "properties": {
@@ -1131,6 +1170,44 @@
           "channel",
           "name"
         ],
+        "type": "object"
+      },
+      "CheckInput": {
+        "additionalProperties": false,
+        "description": "The input of an operation that asks for nothing.",
+        "title": "Nothing",
+        "type": "object"
+      },
+      "Checked": {
+        "properties": {
+          "changes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fine": {
+            "type": "boolean"
+          },
+          "problems": {
+            "description": "Each in a sentence.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "records": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fine",
+          "problems",
+          "records",
+          "changes"
+        ],
+        "title": "Checked",
         "type": "object"
       },
       "CircleList": {
@@ -1493,6 +1570,81 @@
           "how_text",
           "said",
           "people"
+        ],
+        "type": "object"
+      },
+      "Copy": {
+        "properties": {
+          "at": {
+            "$ref": "#/components/schemas/Time",
+            "description": "The time it was made."
+          },
+          "bytes": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "on": {
+            "$ref": "#/components/schemas/Date"
+          }
+        },
+        "required": [
+          "name",
+          "on",
+          "at",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "Counts": {
+        "properties": {
+          "agents": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "conversations": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "events": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "organizations": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "people": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "promises": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "threads": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "people",
+          "organizations",
+          "conversations",
+          "promises",
+          "threads",
+          "events",
+          "agents"
         ],
         "type": "object"
       },
@@ -3968,6 +4120,22 @@
         "title": "ListThreadsInput",
         "type": "object"
       },
+      "Log": {
+        "properties": {
+          "changes": {
+            "description": "The newest first.",
+            "items": {
+              "$ref": "#/components/schemas/LogLine"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "Log",
+        "type": "object"
+      },
       "LogConversationInput": {
         "additionalProperties": false,
         "properties": {
@@ -4093,6 +4261,58 @@
           "how"
         ],
         "title": "LogConversationInput",
+        "type": "object"
+      },
+      "LogInput": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": null,
+            "description": "How many, 20 when it is not said.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "title": "GetLogInput",
+        "type": "object"
+      },
+      "LogLine": {
+        "properties": {
+          "did": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "via": {
+            "description": "The name of the agent that made it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "when": {
+            "description": "`today 14:10`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "when",
+          "did"
+        ],
         "type": "object"
       },
       "MarkCheckedInput": {
@@ -6325,6 +6545,40 @@
         "title": "StartThreadInput",
         "type": "object"
       },
+      "Status": {
+        "properties": {
+          "backups": {
+            "$ref": "#/components/schemas/Backups"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "file": {
+            "description": "The file of the address book.",
+            "type": "string"
+          },
+          "version": {
+            "description": "How many changes were made to it.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "file",
+          "version",
+          "counts",
+          "backups"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "StatusInput": {
+        "additionalProperties": false,
+        "description": "The input of an operation that asks for nothing.",
+        "title": "Nothing",
+        "type": "object"
+      },
       "Suggestion": {
         "description": "An organization or a person as a suggestion under a field.",
         "properties": {
@@ -6908,6 +7162,153 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/admin/backups": {
+      "post": {
+        "description": "Makes a copy of the address book, beside the ones of the nights.",
+        "operationId": "back_up",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackUpInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Backups"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "Back up now",
+        "x-input": {
+          "$ref": "#/components/schemas/BackUpInput"
+        },
+        "x-kind": "edit",
+        "x-owner": true
+      }
+    },
+    "/v1/admin/check": {
+      "post": {
+        "description": "Reads everything again from the file and compares it.",
+        "operationId": "check",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checked"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "Check",
+        "x-input": {
+          "$ref": "#/components/schemas/CheckInput"
+        },
+        "x-kind": "read",
+        "x-owner": true
+      }
+    },
+    "/v1/admin/log": {
+      "get": {
+        "description": "The last changes, who made them and when.",
+        "operationId": "log",
+        "parameters": [
+          {
+            "description": "How many, 20 when it is not said.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": null,
+              "description": "How many, 20 when it is not said.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Log"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "Log",
+        "x-input": {
+          "$ref": "#/components/schemas/LogInput"
+        },
+        "x-kind": "read",
+        "x-owner": true
+      }
+    },
+    "/v1/admin/status": {
+      "get": {
+        "description": "The file, what is in it, and its copies.",
+        "operationId": "status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "Status",
+        "x-input": {
+          "$ref": "#/components/schemas/StatusInput"
+        },
+        "x-kind": "read",
+        "x-owner": true
+      }
+    },
     "/v1/agents": {
       "get": {
         "description": "The programs that read and record for him: what each may do and its last record.",
@@ -9273,7 +9674,7 @@
     },
     "/v1/recorded/{record}": {
       "delete": {
-        "description": "Takes away what an agent recorded and he has not checked: a conversation with the promises that came with it, a new person, or the lines it added to a profile.",
+        "description": "Takes away what an agent recorded and he has not checked: a conversation with the promises that came with it and the people it added, a new person, or the lines it added to a profile.",
         "operationId": "remove_recorded",
         "parameters": [
           {

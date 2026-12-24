@@ -13,12 +13,15 @@ circles-api.workspace = true
 circles-commands.workspace = true
 circles-mcp.workspace = true
 circles-ops.workspace = true
+circles-store.workspace = true
 clap.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["net", "rt-multi-thread", "signal", "sync", "time"] }
+toml.workspace = true
 
 [dev-dependencies]
-serde_json.workspace = true
+rusqlite.workspace = true
 tempfile.workspace = true
 
 [lints]

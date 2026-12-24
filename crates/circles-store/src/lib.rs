@@ -122,6 +122,11 @@ impl Store {
         log::after(&self.connection, version, most)
     }
 
+    /// The last writes, the newest first.
+    pub fn last(&self, most: u32) -> Result<Vec<(u64, Entry)>> {
+        log::last(&self.connection, most)
+    }
+
     /// The writes that touched a record, the oldest first.
     pub fn history(&self, record: Id) -> Result<Vec<Logged>> {
         log::history(&self.connection, record)
@@ -166,6 +171,11 @@ pub(crate) fn private(path: &Path) -> Result<()> {
         Err(error) if error.kind() != ErrorKind::AlreadyExists => Err(error.into()),
         _ => Ok(()),
     }
+}
+
+/// The version of a file, before it is opened and brought to the current one.
+pub fn file_version(path: &Path) -> Result<usize> {
+    schema::file_version(&schema::open_reader(path)?)
 }
 
 /// Copies an address book, whole and consistent, while it is in use.

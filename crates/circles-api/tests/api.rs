@@ -22,6 +22,10 @@ fn the_document_has_every_route_of_the_parity_file() {
     let mut found = Vec::new();
     for (path, methods) in document["paths"].as_object().unwrap() {
         for (method, one) in methods.as_object().unwrap() {
+            if one["x-owner"] == true {
+                assert!(path.starts_with("/v1/admin/"), "{path}");
+                continue;
+            }
             let route = format!("{} {path}", method.to_uppercase());
             found.push((one["operationId"].as_str().unwrap().to_owned(), route));
         }
@@ -73,7 +77,13 @@ fn every_route_asks_for_a_key() {
         let path = one.definition.path.replace(['{', '}'], "");
         (one.definition.method, format!("/v1{path}"))
     });
-    let others = ["/v1/snapshot", "/v1/stream", "/v1/openapi.json", "/v1/x"];
+    let others = [
+        "/v1/snapshot",
+        "/v1/stream",
+        "/v1/openapi.json",
+        "/v1/admin/export",
+        "/v1/x",
+    ];
     let others = others.map(|path| (Method::Get, path.to_owned()));
     for (method, path) in of_operations.chain(others) {
         for token in ["", "another"] {
@@ -174,6 +184,8 @@ fn an_agent_has_a_key_of_its_own_and_what_it_may() {
     for (method, path) in [
         ("DELETE", person.as_str()),
         ("GET", "/v1/snapshot"),
+        ("GET", "/v1/admin/export"),
+        ("POST", "/v1/admin/backups"),
         ("GET", "/v1/stream?after=x"),
     ] {
         let (status, refusal) = server.ask(&key, method, path, &Value::Null);

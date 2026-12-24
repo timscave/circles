@@ -3,7 +3,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::organizations::remove_organization;
-use super::people::{remove_conversation, remove_event};
+use super::people::{remove_conversation, remove_event, remove_person};
 use super::{define_write, nothing_to_do};
 use crate::draft::Draft;
 use crate::{Context, Plan, Problem, Ref};
@@ -26,6 +26,20 @@ fn check<'a>(marks: impl Iterator<Item = &'a mut Mark>) {
     marks.for_each(|mark| mark.checked = true);
 }
 
+/// The people an agent added with a conversation, while he has checked neither. They are one line on
+/// Today.
+pub(crate) fn new_people<'a>(
+    context: &Context<'a>,
+    conversation: &Conversation,
+) -> impl Iterator<Item = &'a Person> {
+    let book = context.book;
+    let mark = conversation.mark.filter(|mark| !mark.checked);
+    let people = conversation.people.clone().into_iter();
+    people
+        .filter_map(|id| book.person(id))
+        .filter(move |person| person.mark.is_some() && person.mark == mark)
+}
+
 /// The unchecked promises an agent recorded with a conversation.
 fn came_with(context: &Context<'_>, conversation: Id) -> Vec<Id> {
     let promises = context.book.conversation_promises(conversation);
@@ -41,6 +55,9 @@ fn mark_checked(input: MarkCheckedInput, context: &Context<'_>) -> Result<Plan, 
     let mut wanted = input.records.clone();
     for &id in &input.records {
         wanted.extend(came_with(context, id));
+        if let Some(one) = book.conversation(id) {
+            wanted.extend(new_people(context, one).map(|person| person.id));
+        }
     }
     let all = wanted.is_empty();
     let records: Vec<_> = book
@@ -82,7 +99,7 @@ define_write! {
     REMOVE_RECORDED = remove_recorded(RemoveRecordedInput), Delete "/recorded/{record}", Remove,
     "Remove what an agent recorded",
     "Takes away what an agent recorded and he has not checked: a conversation with the promises that \
-     came with it, a new person, or the lines it added to a profile."
+     came with it and the people it added, a new person, or the lines it added to a profile."
 }
 
 fn remove_recorded(input: RemoveRecordedInput, context: &Context<'_>) -> Result<Plan, Problem> {
@@ -111,11 +128,20 @@ fn remove_recorded(input: RemoveRecordedInput, context: &Context<'_>) -> Result<
                     draft.edit::<Promise>(promise.id, |promise| promise.closed = None);
                 }
             }
-            format!(
+            let mut did = format!(
                 "Removed the conversation with {} on {}.",
                 context.full_names(&one.people),
                 context.day(one.on)
-            )
+            );
+            for person in new_people(context, one) {
+                // Someone he has talked to since stays.
+                if book.person_conversations(person.id).nth(1).is_none() {
+                    people.retain(|&id| id != person.id);
+                    remove_person(&mut draft, person.id);
+                    did = format!("{did} Deleted {}.", person.name);
+                }
+            }
+            did
         }
         Entity::Promise => {
             draft.remove::<Promise>(id);

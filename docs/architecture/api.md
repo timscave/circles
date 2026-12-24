@@ -17,7 +17,7 @@ CIRCLES_WRITE=1 cargo test -p circles-api --test api
 An operation takes one input, wherever it comes from: the path has the last word, then the query, then
 the JSON body. A name in a path may be a number or a name: `/v1/people/lea%20petit`.
 
-Four routes are not operations:
+Five routes are not operations:
 
 | Route | What |
 |---|---|
@@ -25,6 +25,10 @@ Four routes are not operations:
 | `GET /v1/openapi.json` | The document |
 | `GET /v1/snapshot` | The whole address book: `{at, now, book}`. The owner's only. |
 | `GET /v1/stream?after=<at>` | Every change after that, as it is made. The owner's only. |
+| `GET /v1/admin/export` | Every record in one JSON file, as a download. The owner's only. |
+
+What looks after the file is under `/v1/admin` too, for the owner alone and with no tool: `status`,
+`check`, `log` and `backups`. They are in the document, marked `x-owner`.
 
 Any other address outside `/v1` is a file of the page, when it was built into the binary.
 

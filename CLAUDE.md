@@ -44,6 +44,7 @@ both before your first change.**
 | `CIRCLES_WRITE=1 cargo test -p circles-commands --test parity` | Writes `docs/parity.json` after an operation is added or changed |
 | `CIRCLES_WRITE=1 cargo test -p circles-api --test api` | Writes `docs/openapi.json` after the same |
 | `circles serve` | The server on `~/.local/share/circles`, or on `--data-dir` |
+| `circles --help` | Looking after the file: init, status, check, agents, backup, restore, export, log, seed ([`command-line.md`](docs/architecture/command-line.md)) |
 | `CIRCLES_KEY=… circles mcp` | What an agent runs ([`mcp.md`](docs/architecture/mcp.md)) |
 | `CIRCLES_REQUIRE_TIME_BUDGETS=1 cargo test --release --test timing -- --nocapture` | The time budgets, held strictly, with what was measured |
 | `npm run dev` in `ui/` | The page while you work on it, and the gallery of its parts at `#/gallery` |

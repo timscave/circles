@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::conversations::FirstConversation;
 use super::organizations::place;
 use super::{days, define_write, line, long, named, nothing_to_do, written};
-use crate::draft::Draft;
+use crate::draft::{Draft, Drafted};
 use crate::names::{self, person_candidate};
 use crate::{Code, Context, Plan, Problem, Ref, given};
 
@@ -339,64 +339,68 @@ define_write! {
      What is with others too stays with the others."
 }
 
-/// Takes someone out of a list of people, and says whether anybody is left.
-fn leave(people: &mut Vec<Id>, person: Id) -> bool {
-    people.retain(|&id| id != person);
-    !people.is_empty()
+fn delete_person(input: DeletePersonInput, context: &Context<'_>) -> Result<Plan, Problem> {
+    let person = names::person(context.book, &input.person)?;
+    let mut draft = Draft::new(context);
+    let (others, gone) = remove_person(&mut draft, person.id);
+    let did = format!("Deleted {}.", person.name);
+    Ok(draft.plan(did, None).about(others).noting(gone.said()))
 }
 
-fn delete_person(input: DeletePersonInput, context: &Context<'_>) -> Result<Plan, Problem> {
-    let book = context.book;
-    let person = names::person(book, &input.person)?;
-    let id = person.id;
-    let mut draft = Draft::new(context);
+/// Takes someone out of what is with others too, and says whether nobody is left there.
+fn leave<T: Drafted>(
+    draft: &mut Draft<'_>,
+    record: Id,
+    person: Id,
+    people: impl Fn(&mut T) -> &mut Vec<Id>,
+) -> bool {
+    let mut empty = false;
+    draft.edit::<T>(record, |one| {
+        let people = people(one);
+        people.retain(|&id| id != person);
+        empty = people.is_empty();
+    });
+    empty
+}
+
+/// Removes someone and what is only with them. Answers with whom the rest is.
+pub(super) fn remove_person(draft: &mut Draft<'_>, id: Id) -> (Vec<Id>, Gone) {
+    let book = draft.context.book;
     let mut others = Vec::new();
     let mut gone = Gone::default();
     for one in book.person_conversations(id) {
-        let mut people = one.people.clone();
-        if leave(&mut people, id) {
-            others.extend(people.iter().copied());
-            draft.edit::<Conversation>(one.id, |one| one.people = people);
-        } else {
-            remove_conversation(&mut draft, one.id);
+        others.extend(&one.people);
+        if leave::<Conversation>(draft, one.id, id, |one| &mut one.people) {
+            remove_conversation(draft, one.id);
             gone.conversations += 1;
         }
     }
     for one in book.person_promises(id) {
-        let mut people = one.people.clone();
-        if leave(&mut people, id) {
-            draft.edit::<Promise>(one.id, |one| one.people = people);
-        } else {
+        if leave::<Promise>(draft, one.id, id, |one| &mut one.people) {
             draft.remove::<Promise>(one.id);
             gone.promises += 1;
         }
     }
     for one in book.person_events(id) {
-        let mut people = one.people.clone();
-        if leave(&mut people, id) {
-            others.extend(people.iter().copied());
-            draft.edit::<Event>(one.id, |one| one.people = people);
-        } else {
-            remove_event(&mut draft, one.id);
+        others.extend(&one.people);
+        if leave::<Event>(draft, one.id, id, |one| &mut one.people) {
+            remove_event(draft, one.id);
             gone.events += 1;
         }
     }
     for one in book.person_threads(id) {
-        let mut people = one.people.clone();
-        if leave(&mut people, id) {
-            draft.edit::<Thread>(one.id, |one| one.people = people);
-        } else {
-            remove_thread(&mut draft, one.id);
+        if leave::<Thread>(draft, one.id, id, |one| &mut one.people) {
+            remove_thread(draft, one.id);
             gone.threads += 1;
         }
     }
     draft.remove::<Person>(id);
-    let did = format!("Deleted {}.", person.name);
-    Ok(draft.plan(did, None).about(others).noting(gone.said()))
+    others.retain(|&other| other != id);
+    (others, gone)
 }
 
 #[derive(Default)]
-struct Gone {
+pub(super) struct Gone {
     conversations: usize,
     promises: usize,
     threads: usize,
