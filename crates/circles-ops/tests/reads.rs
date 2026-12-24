@@ -125,6 +125,14 @@ fn lists_are_filtered_and_come_in_parts() {
     );
     assert_eq!(names(&clients["people"]), ["Léa Petit"]);
     assert_eq!(clients["everyone"], 3);
+    let filtered = |filter: &str| {
+        let list = desk.ask("list_people", json!({ "filter": filter }));
+        names(&list["people"]).join(", ")
+    };
+    for part in ["buy", "north", "mills lea", "Buyer, Northwind Mills"] {
+        assert_eq!(filtered(part), "Léa Petit", "{part}");
+    }
+    assert_eq!(filtered("lea weiss"), "");
     let second = desk.ask(
         "list_people",
         json!({ "sort": "name", "limit": 1, "offset": 1 }),

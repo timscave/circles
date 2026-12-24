@@ -42,10 +42,16 @@ const CANDIDATES: usize = 8;
 
 /// Whether every word typed begins a word of a folded text.
 pub(crate) fn begins_words(text: &str, typed: &str) -> bool {
+    begins_words_of(&[text], typed)
+}
+
+/// The same for several texts at once, without putting them into one.
+pub(crate) fn begins_words_of(texts: &[&str], typed: &str) -> bool {
+    let mut words = typed.split(' ');
     !typed.is_empty()
-        && typed.split(' ').all(|word| {
-            text.split([' ', '-', '\''])
-                .any(|one| one.starts_with(word))
+        && words.all(|word| {
+            let mut there = texts.iter().flat_map(|text| text.split([' ', '-', '\'']));
+            there.any(|one| one.starts_with(word))
         })
 }
 

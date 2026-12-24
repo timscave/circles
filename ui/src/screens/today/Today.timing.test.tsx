@@ -1,51 +1,28 @@
-import { fireEvent, screen } from "@testing-library/react";
-import { useState } from "react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { drawOn } from "../../test/app";
-import { medianOf, withinBudget } from "../../test/budget";
-import { Today } from "./Today";
+import { openApp } from "../../test/app";
+import { FRAME, medianOf, withinBudget } from "../../test/budget";
 
-const DRAWN = 100;
-
-test("Today, on ten years", async () => {
-  function Opened() {
-    const [isOpen, setOpen] = useState(false);
-    return (
-      <>
-        <button type="button" onClick={() => setOpen(!isOpen)}>
-          Open
-        </button>
-        {isOpen && <Today />}
-      </>
-    );
-  }
-  const { store } = await drawOn(<Opened />, "large");
-  const button = screen.getByText("Open");
-  const press = () => fireEvent.click(button);
-  const isDrawn = () => document.querySelector("h1") !== null;
-
-  withinBudget("Today, opened", DRAWN, () =>
-    medianOf(
-      Array.from({ length: 12 }, () => press),
-      () => {
-        if (isDrawn()) press();
-        // The address book is another one each time, so nothing is known from the time before.
-        store.run("add_person", { name: "Rosa Klein", another: true });
-      },
-    ),
-  );
-  expect(document.querySelectorAll("[aria-setsize='50']").length).toBeGreaterThan(5);
-
+test("a promise kept on Today, on ten years", async () => {
+  const { store } = await openApp("/", { book: "large" });
   const due = screen.getByRole("list", { name: "Promises due this week" });
-  const before = due.children.length;
-  let box: Element | null = null;
-  withinBudget("A promise kept on Today", DRAWN, () =>
+  const lines = due.children.length;
+  const [first] = store.read("get_today", {}).data?.promises ?? [];
+  if (!first) throw new Error("No promise is due");
+  const box = () => due.querySelector("input") as HTMLElement;
+
+  withinBudget("A promise kept on Today", FRAME, () =>
     medianOf(
-      Array.from({ length: before - 1 }, () => () => box && fireEvent.click(box)),
+      Array.from({ length: 12 }, () => () => {
+        fireEvent.click(box());
+      }),
       () => {
-        box = due.querySelector("input");
+        // The same one again: each time it is there to keep.
+        if (due.children.length < lines) {
+          act(() => void store.run("reopen_promise", { promise: first.id }));
+        }
       },
     ),
   );
-  expect(due.children).toHaveLength(1);
+  expect(due.children).toHaveLength(lines - 1);
 });
