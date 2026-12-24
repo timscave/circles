@@ -1,6 +1,6 @@
 # Opens the app from the source tree on a virtual display: once against its stand-ins (desktop/fake),
 # which show what the shell passes on, and once with the page and the server of a release, which also
-# holds the start of the app to its time budget. The packages are opened by package.yml.
+# goes through a week of his life and holds the time budgets. The packages are opened by package.yml.
 name: e2e
 
 on:
