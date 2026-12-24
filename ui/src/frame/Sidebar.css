@@ -1,0 +1,121 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 18px 14px 14px;
+  overflow-y: auto;
+  background: var(--ink);
+  color: var(--side-t);
+}
+.sidebar > * {
+  flex: none;
+}
+.sidebar :focus-visible {
+  outline-color: var(--side-t);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 18px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.brand .icon {
+  color: var(--paper);
+}
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0 16px;
+  padding: 7px 9px;
+  border: 1px solid var(--side-l);
+  border-radius: 6px;
+  color: var(--side-m);
+  font-size: 14px;
+}
+.sidebar-search .mono {
+  margin-left: auto;
+  font-size: 11px;
+}
+.sidebar-log {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.places {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+}
+.places a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 14.5px;
+}
+.places a[aria-current] {
+  background: var(--ink-2);
+  font-weight: 600;
+}
+.places b {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--blue);
+  color: var(--white);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.sidebar-circles {
+  margin-top: 16px;
+  border-top: 1px solid var(--side-l);
+}
+.sidebar-circles > p {
+  display: flex;
+  justify-content: space-between;
+  padding: 22px 9px 6px;
+  color: var(--side-m);
+  font-size: 12px;
+}
+.sidebar-circles a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.sidebar-circle-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-circles a > .mono {
+  flex: none;
+  margin-left: auto;
+  color: var(--side-m);
+  font-size: 12px;
+}
+/* At the bottom of the window. */
+.places.last {
+  margin-top: auto;
+  padding-top: 16px;
+}
+:is(.places, .sidebar-circles) a:hover {
+  background: var(--ink-2);
+}

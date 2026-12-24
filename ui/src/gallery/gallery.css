@@ -55,6 +55,12 @@
   overflow-y: auto;
   border: 1px solid var(--rule);
 }
+.gallery-sidebar {
+  width: var(--sidebar);
+}
+.gallery-sidebar > .sidebar {
+  height: 800px;
+}
 .gallery-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, type LinkProps } from "react-router";
 import { classes } from "./classes";
 import { Icon, type IconName } from "./Icon";
 import "./Button.css";
@@ -32,9 +32,10 @@ export function Button({ look, small, icon, children, ...rest }: ButtonProps) {
 }
 
 /** The same for what has an address: a panel, a screen, a mail. */
-export function LinkButton({ look, small, icon, to, children }: Look & { readonly to: string }) {
+export function LinkButton(props: Look & Omit<LinkProps, "className">) {
+  const { look, small, icon, children, ...rest } = props;
   return (
-    <Link to={to} className={styled({ look, small })}>
+    <Link {...rest} className={styled({ look, small })}>
       {icon && <Icon name={icon} size={14} />}
       {children}
     </Link>
