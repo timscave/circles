@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "circles"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "circles-api",
  "circles-commands",
@@ -197,7 +197,7 @@ dependencies = [
 
 [[package]]
 name = "circles-api"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "axum",
  "circles-commands",
@@ -217,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "circles-commands"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "circles-core",
  "circles-ops",
@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "circles-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "proptest",
  "schemars",
@@ -244,7 +244,7 @@ dependencies = [
 
 [[package]]
 name = "circles-mcp"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "circles-api",
  "circles-commands",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "circles-ops"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "circles-core",
  "memchr",
@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "circles-store"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "circles-core",
  "proptest",
@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "circles-wasm"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "circles-commands",
  "circles-core",
