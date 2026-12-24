@@ -6,6 +6,8 @@ type Id = string | number;
 /** The addresses of the screens: every link to one is made here. */
 export const TODAY = "/";
 export const personAt = (id: Id) => `/people/${id}`;
+/** Their page, open on the tab of the profile. */
+export const profileAt = (id: Id) => `/people/${id}?tab=about`;
 export const threadAt = (id: Id) => `/threads/${id}`;
 export const organizationAt = (id: Id) => `/organizations/${id}`;
 export const settingsAt = (tab: "circles" | "agents" | "data") => `/settings/${tab}`;

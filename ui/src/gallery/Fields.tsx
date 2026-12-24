@@ -3,6 +3,7 @@ import { Checkbox } from "../parts/Checkbox";
 import { ColourField } from "../parts/ColourField";
 import type { CircleColour } from "../parts/colours";
 import { DateField, DateTimeField } from "../parts/DateField";
+import { MonthField } from "../parts/MonthField";
 import { OrganizationMark } from "../parts/OrganizationMark";
 import { Initials } from "../parts/Person";
 import { ToggleField } from "../parts/Segmented";
@@ -82,6 +83,17 @@ export function When() {
       text={day === "2026-12-24" ? "Today" : day}
       onChange={setDay}
     />
+  );
+}
+
+function Months() {
+  const [from, setFrom] = useState("2026-11");
+  const [until, setUntil] = useState("");
+  return (
+    <>
+      <MonthField label="From" value={from} onChange={setFrom} />
+      <MonthField label="To" value={until} onChange={setUntil} empty="Now" />
+    </>
   );
 }
 
@@ -189,6 +201,7 @@ export function Fields() {
         <How />
         <When />
         <Moment />
+        <Months />
         <TextArea
           label="What was said"
           value={text}

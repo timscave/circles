@@ -1,6 +1,7 @@
 import { OrganizationMark } from "../parts/OrganizationMark";
 import { SuggestField } from "../parts/SuggestField";
-import { useRead } from "../store";
+import { type PlaceView, type Problem, useRead } from "../store";
+import { wordsOf } from "./wordsOf";
 
 /** What is in the field: a text, and which organization it is once one was picked. */
 export interface ChosenOrganization {
@@ -17,6 +18,19 @@ export const organizationInput = ({ text, id, isNew }: ChosenOrganization) => {
   const organization = id ?? (text.trim() || null);
   return isNew ? { organization, new_organization: true } : { organization };
 };
+
+/** The one that is there, as the field starts. */
+export const organizationThere = (at: PlaceView | null | undefined): ChosenOrganization =>
+  at ? { text: at.name, id: at.organization ?? undefined } : NO_ORGANIZATION;
+
+export const isSameOrganization = (one: ChosenOrganization, start: ChosenOrganization): boolean =>
+  !one.isNew && one.text.trim() === start.text && (one.id === undefined || one.id === start.id);
+
+/** Why it was refused, when a name looks like one that is there: the answer is in the field. */
+export const organizationWords = (problem: Problem | undefined): string | undefined =>
+  problem?.code === "exists"
+    ? `${problem.message} Pick it in the list, or create another one there.`
+    : wordsOf(problem);
 
 interface OrganizationOfProps {
   readonly label?: string;

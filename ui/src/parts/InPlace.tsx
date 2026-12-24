@@ -19,18 +19,27 @@ import "./InPlace.css";
  *     return isOpen ? <NoteForm onClose={close} /> : <Button {...opener}>Add</Button>;
  */
 export function useInPlace() {
+  const { open, opener, close } = useOneInPlace();
+  return { isOpen: open !== undefined, opener: opener("add"), close };
+}
+
+/** What is open among the lines of a section: an entry by its number, or a new one. */
+export type OpenPlace = ReturnType<typeof useOneInPlace>;
+
+/** The same for the entries of a section. One is open at a time. */
+export function useOneInPlace() {
   const id = useId();
-  const [isOpen, setOpen] = useState(false);
-  const [closed, setClosed] = useState(0);
+  const [open, setOpen] = useState<number | "add">();
+  const [closed, setClosed] = useState<{ readonly key: typeof open }>();
   useLayoutEffect(() => {
-    if (closed > 0) document.getElementById(id)?.focus();
+    if (closed) document.getElementById(`${id}-${closed.key}`)?.focus();
   }, [closed, id]);
   return {
-    isOpen,
-    opener: { id, onClick: () => setOpen(true) },
+    open,
+    opener: (key: number | "add") => ({ id: `${id}-${key}`, onClick: () => setOpen(key) }),
     close: () => {
-      setOpen(false);
-      setClosed((count) => count + 1);
+      setOpen(undefined);
+      setClosed({ key: open });
     },
   };
 }

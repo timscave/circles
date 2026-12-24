@@ -31,3 +31,42 @@
 .note:focus-visible::before {
   outline: 2px solid var(--blue);
 }
+.about-text {
+  padding: 1px 0 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.fact {
+  border-radius: 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.fact:hover {
+  background: var(--tint);
+}
+.fact-line {
+  display: block;
+  width: 100%;
+  white-space: pre-line;
+}
+.fact-line + .fact-line {
+  margin-top: 5px;
+}
+/* The tint is a little wider than the words, which stay where they are. */
+.fact-line:hover,
+.fact-word:hover {
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.fact-tag {
+  padding: 2px 9px;
+  border: 1px solid var(--edge);
+  font-size: 13px;
+}
+.fact-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--rule);
+}

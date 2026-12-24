@@ -342,9 +342,9 @@ define_write! {
 fn delete_person(input: DeletePersonInput, context: &Context<'_>) -> Result<Plan, Problem> {
     let person = names::person(context.book, &input.person)?;
     let mut draft = Draft::new(context);
-    let (others, gone) = remove_person(&mut draft, person.id);
+    let (others, notes) = remove_person(&mut draft, person.id);
     let did = format!("Deleted {}.", person.name);
-    Ok(draft.plan(did, None).about(others).noting(gone.said()))
+    Ok(draft.plan(did, None).about(others).noting(notes))
 }
 
 /// Takes someone out of what is with others too, and says whether nobody is left there.
@@ -363,22 +363,28 @@ fn leave<T: Drafted>(
     empty
 }
 
-/// Removes someone and what is only with them. Answers with whom the rest is.
-pub(super) fn remove_person(draft: &mut Draft<'_>, id: Id) -> (Vec<Id>, Gone) {
+/// Removes someone and what is only with them. Answers with whom the rest is, and says what went and
+/// what stayed.
+pub(super) fn remove_person(draft: &mut Draft<'_>, id: Id) -> (Vec<Id>, Vec<String>) {
     let book = draft.context.book;
     let mut others = Vec::new();
-    let mut gone = Gone::default();
+    let mut gone = Tally::default();
+    let mut kept = Tally::default();
     for one in book.person_conversations(id) {
         others.extend(&one.people);
         if leave::<Conversation>(draft, one.id, id, |one| &mut one.people) {
             remove_conversation(draft, one.id);
             gone.conversations += 1;
+        } else {
+            kept.conversations += 1;
         }
     }
     for one in book.person_promises(id) {
         if leave::<Promise>(draft, one.id, id, |one| &mut one.people) {
             draft.remove::<Promise>(one.id);
             gone.promises += 1;
+        } else {
+            kept.promises += 1;
         }
     }
     for one in book.person_events(id) {
@@ -386,29 +392,37 @@ pub(super) fn remove_person(draft: &mut Draft<'_>, id: Id) -> (Vec<Id>, Gone) {
         if leave::<Event>(draft, one.id, id, |one| &mut one.people) {
             remove_event(draft, one.id);
             gone.events += 1;
+        } else {
+            kept.events += 1;
         }
     }
     for one in book.person_threads(id) {
         if leave::<Thread>(draft, one.id, id, |one| &mut one.people) {
             remove_thread(draft, one.id);
             gone.threads += 1;
+        } else {
+            kept.threads += 1;
         }
     }
     draft.remove::<Person>(id);
     others.retain(|&other| other != id);
-    (others, gone)
+    let notes = [
+        gone.said("Deleted with them"),
+        kept.said("Kept with the others"),
+    ];
+    (others, notes.into_iter().flatten().collect())
 }
 
 #[derive(Default)]
-pub(super) struct Gone {
+struct Tally {
     conversations: usize,
     promises: usize,
     threads: usize,
     events: usize,
 }
 
-impl Gone {
-    fn said(self) -> Option<String> {
+impl Tally {
+    fn said(self, what: &str) -> Option<String> {
         let count = circles_core::format::count;
         let parts: Vec<_> = [
             (self.conversations, "conversation", "conversations"),
@@ -420,8 +434,7 @@ impl Gone {
         .filter(|(number, ..)| *number > 0)
         .map(|(number, one, several)| count(number, one, several))
         .collect();
-        (!parts.is_empty())
-            .then(|| format!("With them went {}.", circles_core::names::list(&parts)))
+        (!parts.is_empty()).then(|| format!("{what}: {}.", circles_core::names::list(&parts)))
     }
 }
 

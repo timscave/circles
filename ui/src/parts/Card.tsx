@@ -84,17 +84,21 @@ export function CardDates({ dates }: { readonly dates: readonly CardDate[] }) {
 
 export interface Fact {
   readonly label: string;
-  readonly value: ReactNode;
+  /** Nothing while the form stands in its place. */
+  readonly value?: ReactNode;
+  /** Under it, as wide as both, while a part of it is changed. */
+  readonly form?: ReactNode;
 }
 
 /** Lines of a label and what it is: the contact details on a card, the personal part of a profile. */
 export function Facts({ facts }: { readonly facts: readonly Fact[] }) {
   return (
     <dl className="facts">
-      {facts.map(({ label, value }) => (
+      {facts.map(({ label, value, form }) => (
         <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dt className={classes(!value && "unseen")}>{label}</dt>
+          {value && <dd>{value}</dd>}
+          {form && <dd className="fact-form">{form}</dd>}
         </div>
       ))}
     </dl>
