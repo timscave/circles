@@ -1,0 +1,36 @@
+.gallery {
+  padding: 24px 32px 28px;
+}
+.gallery h1 {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  padding-bottom: 18px;
+}
+.gallery-section {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0 20px;
+}
+.gallery-section > h2 {
+  padding-bottom: 12px;
+  color: var(--slate);
+  font-weight: 400;
+}
+.gallery-states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.gallery-colour {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gallery-colour > i {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}

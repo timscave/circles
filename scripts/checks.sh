@@ -28,6 +28,7 @@ package() {
   step npm run lint
   step npm run typecheck
   step npm run test
+  step npm run build --if-present
 }
 
 if [ -n "${CIRCLES_REQUIRE_TIME_BUDGETS:-}" ]; then
