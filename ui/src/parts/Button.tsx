@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router";
 import { classes } from "./classes";
 import { Icon, type IconName } from "./Icon";
@@ -20,7 +20,7 @@ interface Look {
 const styled = ({ look = "outline", small }: Omit<Look, "children">) =>
   classes("button", `button-${look}`, small && "small");
 
-type ButtonProps = Look & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className">;
+type ButtonProps = Look & Omit<ComponentProps<"button">, "className">;
 
 export function Button({ look, small, icon, children, ...rest }: ButtonProps) {
   return (
@@ -79,7 +79,7 @@ export function OutsideLink({ href, children }: OutsideProps) {
   );
 }
 
-interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
+interface IconButtonProps extends Omit<ComponentProps<"button">, "className"> {
   readonly icon: IconName;
   readonly size?: number;
   /** Its name for a screen reader. */

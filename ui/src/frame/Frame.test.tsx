@@ -35,7 +35,7 @@ test.each([
   ["/threads", "Threads", "Threads"],
   ["/threads/4", "Threads", "Threads"],
   ["/people", "People", "People"],
-  ["/people?circle=2", "People", "People"],
+  ["/people?circle=2", "Workshop", "People"],
   ["/people/9", "Lea Petit", "People"],
   ["/organizations", "Organizations", "Organizations"],
   ["/organizations/2", "Organization", "Organizations"],
@@ -67,7 +67,7 @@ test("the sidebar shows the count of today and the circles with their rhythm", a
       .map((link) => link.textContent),
   ).toEqual(["Work 30 days", "Workshop 42 days", "Music 14 days", "Garden no rhythm"]);
   await user.click(within(circles).getByRole("link", { name: "Music 14 days" }));
-  await title("People");
+  await title("Music");
   expect(address()).toBe("/people?circle=3");
 });
 
@@ -112,7 +112,7 @@ test("N logs a conversation from any screen, and is a letter in a field", async 
 
 test("Esc closes the panel, on the screen it was opened from", async () => {
   const { user, address, router } = await open(["/calendar", "/people?circle=2"]);
-  await title("People");
+  await title("Workshop");
   await user.keyboard("n");
   const panel = await screen.findByRole("dialog");
   // The browser says `cancel` for Esc.

@@ -150,6 +150,10 @@ Changing the tab replaces the address: Back leaves the screen and does not walk 
 spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
 sentence says so, with Try again.
 
+**What a screen keeps.** `useKept("filter")` holds a text in the address of the screen: the filter and
+the order of People. Back from a page then comes to the list as he left it. A letter is drawn at once
+and the address follows it.
+
 **A screen that fails** is replaced by a sentence and a button to load it again. The sidebar and the
 keys go on working. A form that fails does the same to the screen under it.
 
@@ -203,7 +207,8 @@ from the formatter, and a `RingState` from the rules.
   `text`, from the rules, until it has the focus.
 
 `parts.timing.test.tsx` holds the 16 ms of a keystroke. Timing tests run after the others and one at a
-time. `npx vitest run --project timing --reporter=default` prints what they measured.
+time. `npx vitest run --project timing --reporter=default` prints what they measured. A screen with a
+filter holds it on the large sample with `filterWithinBudget`.
 
 ## The screens
 
