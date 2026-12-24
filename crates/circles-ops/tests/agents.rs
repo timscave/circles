@@ -64,7 +64,10 @@ fn removing_what_was_recorded_puts_everything_back() {
     desk.as_him();
     desk.tell("remove_recorded", json!({ "record": lea }));
     desk.tell("remove_recorded", json!({ "record": nora }));
-    assert_eq!(desk.records(), before);
+    let mut after = desk.records();
+    let last = after.people[0].last_entry.take();
+    assert_eq!(after, before);
+    assert_eq!(last, Some(1), "the number of the role is not given again");
     assert_eq!(
         desk.code("remove_recorded", json!({ "record": lea })),
         Code::Refused

@@ -54,7 +54,8 @@ macro_rules! drafted {
                     for (id, after) in self.$all {
                         let before = book.$one(id).cloned();
                         if before != after {
-                            changes.push($kind::change(Delta { before, after }));
+                            let change = $kind::change(Delta { before, after });
+                            changes.push(change.keeping_last_entry());
                         }
                     }
                 )*

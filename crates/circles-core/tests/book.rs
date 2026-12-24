@@ -2,7 +2,9 @@
 
 mod common;
 
-use circles_core::{Book, Broken, Change, Entity, Mark, Person, Place, Role, Snapshot};
+use circles_core::{
+    Book, Broken, Change, Entity, Mark, Person, Place, Role, Snapshot, UNSAVED_ENTRIES,
+};
 use common::{Desk, at, date, seeds, today};
 use proptest::prelude::*;
 
@@ -179,4 +181,43 @@ fn what_agents_recorded_is_counted_and_waits_to_be_checked() {
         desk.book.apply(&[Change::remove(agent)]),
         Err(Broken::InUse(Entity::Agent, bot))
     );
+}
+
+#[test]
+fn the_number_of_the_last_entry_stays_with_the_profile() {
+    let with = |entries: &[u32]| {
+        let mut lea = Person::new(1, "Lea Petit", today());
+        lea.roles = entries
+            .iter()
+            .map(|&entry| Role {
+                entry,
+                ..Role::default()
+            })
+            .collect();
+        lea
+    };
+    let left = |before: &Person, after: Person| {
+        let change = Change::replace(before.clone(), after).keeping_last_entry();
+        match change {
+            Change::Person(delta) => delta.after.unwrap(),
+            _ => unreachable!(),
+        }
+    };
+    let three = with(&[1, 2, 3]);
+    assert_eq!(left(&three, with(&[1, 2])).next_entry(), 4);
+    assert_eq!(
+        left(&three, with(&[1, 3])),
+        with(&[1, 3]),
+        "nothing to keep"
+    );
+
+    // Those of the page are no numbers of the server.
+    let waiting = with(&[1, UNSAVED_ENTRIES + 1000]);
+    assert_eq!(waiting.next_entry(), 2);
+    assert_eq!(left(&waiting, with(&[1])), with(&[1]));
+
+    // A file from before the number was kept.
+    let old = r#"{"id":1,"name":"Lea Petit","added_on":"2026-12-22","roles":[{"entry":2,"title":"Buyer"}]}"#;
+    let old: Person = serde_json::from_str(old).unwrap();
+    assert_eq!(old.next_entry(), 3);
 }
