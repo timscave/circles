@@ -44,12 +44,16 @@ impl Drop for Serving {
     }
 }
 
+/// Asks a process to stop, as the system does.
+pub fn ask_to_stop(pid: u32) {
+    let pid = pid.to_string();
+    let done = Command::new("kill").args(["-s", "TERM", &pid]).status();
+    assert!(done.unwrap().success());
+}
+
 impl Serving {
-    /// Asks it to stop, as the system does.
     pub fn ask_to_stop(&self) {
-        let pid = self.child.id().to_string();
-        let done = Command::new("kill").args(["-s", "TERM", &pid]).status();
-        assert!(done.unwrap().success());
+        ask_to_stop(self.child.id());
     }
 
     pub fn client(&self) -> Client {

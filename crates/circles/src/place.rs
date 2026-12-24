@@ -5,8 +5,8 @@ use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-use circles_api::client::Address;
-use circles_ops::Problem;
+use circles_api::client::{Address, answers};
+use circles_ops::{Code, Problem};
 
 use crate::stop::{Stop, failed};
 
@@ -65,6 +65,23 @@ impl Place {
     fn address(&self) -> Option<Address> {
         let text = std::fs::read_to_string(self.address_file()).ok()?;
         serde_json::from_str(&text).ok()
+    }
+
+    /// The server that has this address book.
+    pub(crate) fn server(&self) -> Option<Address> {
+        self.address().filter(|address| answers(&address.url))
+    }
+
+    /// Refuses to go on where there is no address book, rather than make an empty one.
+    pub(crate) fn needs_a_book(&self) -> Result<(), Problem> {
+        if self.book().exists() {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Code::NotFound,
+            format!("There is no address book in {}.", self.0.display()),
+        )
+        .next("Open the app once, or say where it is with --data-dir."))
     }
 
     /// Says where the server is, to whoever has this account: whole or not at all.

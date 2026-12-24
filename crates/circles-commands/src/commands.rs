@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, RwLock};
 
-use circles_core::{Access, Agent, Book, Change, Id};
+use circles_core::{Access, Agent, Book, Change, Circle, Colour, Id};
 use circles_ops::{Code, Context, Kind, Plan, Problem, next_contacts, next_days};
 use circles_store::{Entry, Logged, Once, Report, Store, StoreError};
 use serde::Serialize;
@@ -60,6 +60,16 @@ pub struct Commands {
     book: RwLock<Book>,
     follower: OnceLock<Follower>,
 }
+
+/// The circles of a new address book. He changes them in Settings.
+const FIRST_CIRCLES: [(&str, Colour, Option<u16>); 6] = [
+    ("Clients", Colour::Blue, Some(30)),
+    ("Recruiters", Colour::Teal, Some(30)),
+    ("Industry", Colour::Ochre, Some(42)),
+    ("Peers", Colour::Violet, Some(60)),
+    ("Mentors", Colour::Rust, Some(60)),
+    ("Personal", Colour::Green, None),
+];
 
 /// The most changes a client catches up on one by one.
 const MOST_MISSED: u32 = 500;
@@ -289,6 +299,25 @@ impl Commands {
         // The next write waits until this one was told, so the clients get them in order.
         drop(store);
         Ok(answer)
+    }
+
+    /// Gives an address book nobody has used yet its first circles, which he changes as he likes.
+    pub fn start(&self) -> Result<(), Problem> {
+        if self.look(|book| book.version) > 0 {
+            return Ok(());
+        }
+        let circles = FIRST_CIRCLES
+            .iter()
+            .zip(1..)
+            .map(|(&(name, colour, every), id)| {
+                Change::new(Circle {
+                    id,
+                    name: name.to_owned(),
+                    colour,
+                    every,
+                })
+            });
+        self.fill("Started the address book.", &circles.collect::<Vec<_>>())
     }
 
     /// Fills an empty address book, in one change.
