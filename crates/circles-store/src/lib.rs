@@ -1,0 +1,155 @@
+//! The SQLite file that holds the address book: each record as it is, every change with who made
+//! it, and the keys of the agents.
+//!
+//! One [`Store`] writes, and the [`Book`] in memory answers every read.
+
+use std::path::{Path, PathBuf};
+
+use circles_core::{Book, Change, Id, Snapshot};
+use rusqlite::{Connection, OptionalExtension};
+
+mod check;
+mod error;
+mod log;
+mod rows;
+mod schema;
+
+pub use check::Report;
+pub use error::{Result, StoreError};
+pub use log::{Entry, Logged, Once};
+pub use schema::{FILE_VERSION, copy_before_migration};
+
+pub struct Store {
+    connection: Connection,
+    path: PathBuf,
+}
+
+impl Store {
+    /// Opens the file, makes it when there is none, and brings it to the current version. Gives
+    /// the address book that is in it.
+    pub fn open(path: &Path) -> Result<(Self, Book)> {
+        let store = Self {
+            connection: schema::open_writer(path)?,
+            path: path.to_owned(),
+        };
+        let book = store.load()?;
+        Ok((store, book))
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    fn load(&self) -> Result<Book> {
+        let sql = &self.connection;
+        let mut snapshot = Snapshot {
+            version: log::latest(sql)?,
+            last_id: sql.query_row("SELECT coalesce(max(record), 0) FROM changed", [], |row| {
+                row.get(0)
+            })?,
+            ..Snapshot::default()
+        };
+        let mut statement = sql.prepare("SELECT id, entity, data FROM records ORDER BY id")?;
+        let mut records = statement.query([])?;
+        while let Some(row) = records.next()? {
+            let text = |at| -> Result<&str> {
+                let field = row.get_ref(at)?;
+                field
+                    .as_str()
+                    .map_err(|_| StoreError::Unreadable("a record without its text".into()))
+            };
+            rows::put(
+                &mut snapshot,
+                rows::entity(text(1)?)?,
+                row.get(0)?,
+                text(2)?,
+            )?;
+        }
+        Ok(Book::load(snapshot)?)
+    }
+
+    /// Writes one change in the file and in memory: every record or none.
+    ///
+    /// `based_on` is the version the caller had seen. The write is refused when a record it touches
+    /// has changed since.
+    pub fn commit(
+        &mut self,
+        book: &mut Book,
+        entry: &Entry,
+        changes: &[Change],
+        based_on: Option<u64>,
+    ) -> Result<u64> {
+        if let Some(based_on) = based_on {
+            let stale = log::touched_since(&self.connection, changes, based_on)?;
+            if !stale.is_empty() {
+                return Err(StoreError::Stale(stale));
+            }
+        }
+        book.apply(changes)?;
+        let version = book.version + 1;
+        match self.write(version, entry, changes) {
+            Ok(()) => {
+                book.version = version;
+                Ok(version)
+            }
+            Err(error) => {
+                book.take_back(changes);
+                Err(error)
+            }
+        }
+    }
+
+    fn write(&mut self, version: u64, entry: &Entry, changes: &[Change]) -> Result<()> {
+        let sql = self.connection.transaction()?;
+        log::write(&sql, version, entry, changes)?;
+        sql.commit()?;
+        Ok(())
+    }
+
+    /// What a write of this caller with this key asked and answered.
+    pub fn once(&self, agent: Option<Id>, key: &str) -> Result<Option<Once>> {
+        log::once(&self.connection, agent, key)
+    }
+
+    /// The writes after a version, the oldest first. None when there are more than `most`.
+    pub fn after(&self, version: u64, most: u32) -> Result<Option<Vec<Logged>>> {
+        log::after(&self.connection, version, most)
+    }
+
+    /// The writes that touched a record, the oldest first.
+    pub fn history(&self, record: Id) -> Result<Vec<Logged>> {
+        log::history(&self.connection, record)
+    }
+
+    /// Keeps the hash of an agent's key. The key itself is never kept.
+    pub fn keep_key(&self, agent: Id, hash: &str) -> Result<()> {
+        self.connection
+            .prepare_cached("INSERT OR REPLACE INTO keys (agent, hash) VALUES (?1, ?2)")?
+            .execute((agent, hash))?;
+        Ok(())
+    }
+
+    /// Lets nobody in with an agent's key any more.
+    pub fn drop_key(&self, agent: Id) -> Result<()> {
+        self.connection
+            .prepare_cached("DELETE FROM keys WHERE agent = ?1")?
+            .execute([agent])?;
+        Ok(())
+    }
+
+    /// The agent a key belongs to, by the key's hash.
+    pub fn agent_of(&self, hash: &str) -> Result<Option<Id>> {
+        let found = self
+            .connection
+            .prepare_cached("SELECT agent FROM keys WHERE hash = ?1")?
+            .query_row([hash], |row| row.get(0))
+            .optional()?;
+        Ok(found)
+    }
+}
+
+/// Copies an address book, whole and consistent, while it is in use.
+pub fn copy_file(path: &Path, to: &Path) -> Result<()> {
+    schema::open_reader(path)?.execute("VACUUM INTO ?1", [to.to_string_lossy()])?;
+    Ok(())
+}
