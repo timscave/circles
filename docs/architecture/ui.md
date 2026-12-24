@@ -47,7 +47,8 @@ const { result } = usePreview("log_conversation", people.length > 0 ? input : un
 | `useConnection()` | Whether the server is there, and how many writes wait for it |
 
 The names, the inputs and the answers are typed by `src/api/generated.ts`. What looks after the file, under
-`/v1/admin/`, is only the server's and has no hook yet: its views are typed there too.
+`/v1/admin/`, only the server knows: `useFile()` asks it for the copies and makes one, and `EXPORT` is the
+address of the export.
 
 - **An answer is the same object until it is another one**, so what did not change is not drawn again
   and an answer can be given to `memo` or an effect.

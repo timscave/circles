@@ -33,7 +33,7 @@ const isProblem = (body: unknown): body is Problem =>
   typeof body === "object" && body !== null && "code" in body && "message" in body;
 
 /** The refusal of an answer that is none. The shell says `server_unreachable` in a server's place. */
-async function refusal(response: Response): Promise<Problem> {
+export async function refusal(response: Response): Promise<Problem> {
   const body: unknown = await response.json().catch(() => undefined);
   if (isProblem(body) && (body.code as string) !== "server_unreachable") return body;
   throw new LostConnection(`No answer of Circles: ${response.status}`);
@@ -48,7 +48,7 @@ export async function send(address: string, request?: RequestInit): Promise<Resp
   }
 }
 
-async function whole<T>(body: Promise<T>): Promise<T> {
+export async function whole<T>(body: Promise<T>): Promise<T> {
   try {
     return await body;
   } catch (error) {

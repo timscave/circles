@@ -319,6 +319,12 @@
   },
   {
     "kind": "edit",
+    "name": "edit_agent",
+    "route": "PATCH /v1/agents/{agent}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
     "name": "pause_agent",
     "route": "POST /v1/agents/{agent}/pause",
     "tool": null

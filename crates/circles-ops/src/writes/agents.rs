@@ -52,6 +52,19 @@ pub struct AgentInput {
     pub agent: Id,
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EditAgentInput {
+    pub agent: Id,
+    pub may: Access,
+}
+
+define_write! {
+    EDIT_AGENT = edit_agent(EditAgentInput), Patch "/agents/{agent}", Edit,
+    "Edit an agent",
+    "Changes what an agent may do. Its key stays the same."
+}
+
 define_write! {
     PAUSE_AGENT = pause_agent(AgentInput), Post "/agents/{agent}/pause", Edit,
     "Pause an agent",
@@ -79,31 +92,42 @@ fn present<'a>(context: &Context<'a>, id: Id) -> Result<&'a Agent, Problem> {
 }
 
 fn change(
-    input: AgentInput,
+    agent: Id,
     context: &Context<'_>,
-    word: &str,
+    did: impl FnOnce(&str) -> String,
     edit: impl FnOnce(&mut Agent),
 ) -> Result<Plan, Problem> {
-    let before = present(context, input.agent)?;
+    let before = present(context, agent)?;
     let mut agent = before.clone();
     edit(&mut agent);
     if agent == *before {
         return Err(nothing_to_do("Nothing to change."));
     }
-    let did = format!("{word} {}.", agent.name);
+    let did = did(&agent.name);
     let mut draft = Draft::new(context);
     let id = draft.add(agent);
     Ok(draft.plan(did, id))
 }
 
+fn edit_agent(input: EditAgentInput, context: &Context<'_>) -> Result<Plan, Problem> {
+    let did = |name: &str| match input.may {
+        Access::ReadAndRecord => format!("{name} reads and records now."),
+        Access::ReadOnly => format!("{name} only reads now."),
+    };
+    change(input.agent, context, did, |agent| agent.may = input.may)
+}
+
 fn pause_agent(input: AgentInput, context: &Context<'_>) -> Result<Plan, Problem> {
-    change(input, context, "Paused", |agent| agent.paused = true)
+    let did = |name: &str| format!("Paused {name}.");
+    change(input.agent, context, did, |agent| agent.paused = true)
 }
 
 fn resume_agent(input: AgentInput, context: &Context<'_>) -> Result<Plan, Problem> {
-    change(input, context, "Resumed", |agent| agent.paused = false)
+    let did = |name: &str| format!("Resumed {name}.");
+    change(input.agent, context, did, |agent| agent.paused = false)
 }
 
 fn remove_agent(input: AgentInput, context: &Context<'_>) -> Result<Plan, Problem> {
-    change(input, context, "Removed", |agent| agent.removed = true)
+    let did = |name: &str| format!("Removed {name}. What it recorded stays.");
+    change(input.agent, context, did, |agent| agent.removed = true)
 }

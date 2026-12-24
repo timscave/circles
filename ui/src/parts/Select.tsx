@@ -54,3 +54,19 @@ export function SortMenu<Id extends string>(props: Choice<Id>) {
     </span>
   );
 }
+
+/** One of a few in a line, which says what is the case: "Reads and records". */
+export function Menu<Id extends string>({
+  label,
+  ...choice
+}: Choice<Id> & { readonly label: string }) {
+  const id = useId();
+  return (
+    <span className="field field-select menu">
+      <label htmlFor={id} className="unseen">
+        {label}
+      </label>
+      <Options {...choice} id={id} />
+    </span>
+  );
+}

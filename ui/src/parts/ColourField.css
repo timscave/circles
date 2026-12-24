@@ -1,0 +1,21 @@
+.colour-field {
+  display: flex;
+  gap: 8px;
+}
+.colour-field input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 6px;
+  background: var(--c);
+  cursor: pointer;
+}
+.colour-field input:checked {
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 0 0 4px var(--ink);
+}
+.colour-field input:focus-visible {
+  outline-offset: 5px;
+}

@@ -176,6 +176,10 @@ fn a_key_is_shown_once_and_dies_with_its_agent() {
         "Scribe"
     );
     assert!(desk.commands.agent_of("circles_other").unwrap().is_none());
+    let more = json!({ "agent": made["record"], "may": "read_and_record" });
+    desk.call("edit_agent", more);
+    let agent = desk.commands.agent_of(&key).unwrap().unwrap();
+    assert_eq!(agent.may, circles_core::Access::ReadAndRecord);
     desk.call("remove_agent", json!({ "agent": made["record"] }));
     assert!(desk.commands.agent_of(&key).unwrap().is_none());
     // It is in no file but as a hash.

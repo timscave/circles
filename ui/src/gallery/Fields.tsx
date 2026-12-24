@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Checkbox } from "../parts/Checkbox";
+import { ColourField } from "../parts/ColourField";
+import type { CircleColour } from "../parts/colours";
 import { DateField, DateTimeField } from "../parts/DateField";
 import { OrganizationMark } from "../parts/OrganizationMark";
 import { Initials } from "../parts/Person";
 import { ToggleField } from "../parts/Segmented";
-import { Select } from "../parts/Select";
+import { Menu, Select } from "../parts/Select";
 import { SuggestField } from "../parts/SuggestField";
 import { TextArea, TextField } from "../parts/TextField";
 import { CirclesField, PeopleField, TokensField } from "../parts/TokensField";
@@ -156,6 +158,8 @@ export function Fields() {
   const [name, setName] = useState("Lea Petit");
   const [channel, setChannel] = useState("email");
   const [kept, setKept] = useState(true);
+  const [colour, setColour] = useState<CircleColour>("ochre");
+  const [may, setMay] = useState("record");
   return (
     <Section name="Fields" wide>
       <div className="gallery-fields">
@@ -192,6 +196,16 @@ export function Fields() {
           placeholder="A line or two is enough."
         />
         <TextArea label="One line to remember" optional value={text} onChange={setText} lines={2} />
+        <ColourField label="Colour" value={colour} onChange={setColour} />
+        <Menu
+          label="What Notes may do"
+          value={may}
+          onChange={setMay}
+          options={[
+            { id: "record", name: "Reads and records" },
+            { id: "read", name: "Reads only" },
+          ]}
+        />
         <Checkbox label="No rhythm" checked={kept} onChange={setKept} />
         <Checkbox
           label="Send the seed list"

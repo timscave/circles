@@ -80,3 +80,7 @@
 .sort-menu ::picker(select) {
   position-area: block-end span-inline-start;
 }
+.menu {
+  --field-height: 30px;
+  font-size: 13px;
+}

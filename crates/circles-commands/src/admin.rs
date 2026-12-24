@@ -31,6 +31,8 @@ pub struct Counts {
 pub struct Status {
     /// The file of the address book.
     pub file: String,
+    /// The program that has it open, by its whole path: what an agent runs with `mcp`.
+    pub program: String,
     /// How many changes were made to it.
     pub version: u64,
     pub counts: Counts,
@@ -72,8 +74,11 @@ pub struct Log {
 }
 
 fn status(_: Nothing, commands: &Commands) -> Result<Status, Problem> {
+    let program =
+        std::env::current_exe().map_err(|error| Problem::new(Code::Internal, error.to_string()))?;
     Ok(commands.look(|book| Status {
         file: commands.path().display().to_string(),
+        program: program.display().to_string(),
         version: book.version,
         counts: Counts {
             people: book.people().len(),
