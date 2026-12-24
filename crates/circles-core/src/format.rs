@@ -140,16 +140,14 @@ pub fn long_partial(date: Partial) -> String {
 }
 
 /// How long a role lasted: `Nov 2026 – now`, `2023 – 2026`, `until 2026`. Nothing when neither end
-/// is known.
-pub fn period(from: Option<Partial>, until: Option<Partial>, running: bool) -> String {
-    let until = until.map(partial);
-    match (from.map(partial), until, running) {
-        (Some(from), _, true) => format!("{from} – now"),
-        (Some(from), Some(until), false) if from == until => from,
-        (Some(from), Some(until), false) => format!("{from} – {until}"),
-        (Some(from), None, false) => format!("from {from}"),
-        (None, Some(until), false) => format!("until {until}"),
-        (None, ..) => String::new(),
+/// is known. One with no end is still running.
+pub fn period(from: Option<Partial>, until: Option<Partial>) -> String {
+    match (from.map(partial), until.map(partial)) {
+        (Some(from), None) => format!("{from} – now"),
+        (Some(from), Some(until)) if from == until => from,
+        (Some(from), Some(until)) => format!("{from} – {until}"),
+        (None, Some(until)) => format!("until {until}"),
+        (None, None) => String::new(),
     }
 }
 
@@ -244,12 +242,11 @@ mod tests {
     #[test]
     fn periods_as_the_mocks_write_them() {
         let at = |text: &str| Some(text.parse().unwrap());
-        assert_eq!(period(at("2026-11"), None, true), "Nov 2026 – now");
-        assert_eq!(period(at("2023"), at("2026"), false), "2023 – 2026");
-        assert_eq!(period(at("2023"), at("2023"), false), "2023");
-        assert_eq!(period(None, at("2026-10"), false), "until Oct 2026");
-        assert_eq!(period(at("2023"), None, false), "from 2023");
-        assert_eq!(period(None, None, true), "");
+        assert_eq!(period(at("2026-11"), None), "Nov 2026 – now");
+        assert_eq!(period(at("2023"), at("2026")), "2023 – 2026");
+        assert_eq!(period(at("2023"), at("2023")), "2023");
+        assert_eq!(period(None, at("2026-10")), "until Oct 2026");
+        assert_eq!(period(None, None), "");
         assert_eq!(long_partial("2026-10".parse().unwrap()), "October 2026");
         assert_eq!(birthday("03-14".parse().unwrap()), "14 March");
         assert_eq!(birthday("1984-03-14".parse().unwrap()), "14 March 1984");

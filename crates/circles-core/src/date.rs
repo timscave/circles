@@ -125,6 +125,16 @@ impl Month {
 }
 
 impl Date {
+    /// The first and the last day a date may be.
+    pub const FIRST: Self = Self {
+        month: Month::FIRST,
+        day: 1,
+    };
+    pub const LAST: Self = Self {
+        month: Month::LAST,
+        day: 31,
+    };
+
     pub fn new(year: i32, month: u8, day: u8) -> Option<Self> {
         let month = Month::new(year, month)?;
         (1..=month.days())
