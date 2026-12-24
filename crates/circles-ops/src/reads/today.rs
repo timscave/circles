@@ -1,4 +1,6 @@
-use circles_core::{Entity, Fact, FactKind, Id, Later, Mark, Moment, Person, format, names};
+use circles_core::{
+    Entity, Fact, FactKind, Id, InOrder, Later, Mark, Moment, Person, format, names,
+};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -111,7 +113,7 @@ fn get_today(input: GetTodayInput, context: &Context<'_>) -> Result<TodayView, P
     };
     let bring_up = |ids: &[Id]| {
         let mut promises: Vec<_> = ids.iter().flat_map(|&id| book.to_bring_up(id)).collect();
-        promises.sort_by_key(|one| one.id);
+        promises.sort_by_key(|one| InOrder(one.id));
         promises.dedup_by_key(|one| one.id);
         let views = promises.into_iter().map(|one| context.promise_view(one));
         views.collect::<Vec<_>>()
@@ -145,7 +147,7 @@ fn get_today(input: GetTodayInput, context: &Context<'_>) -> Result<TodayView, P
                     event: context.event_view(event),
                     people: people.map(|one| context.person_line(one)).collect(),
                     last: last
-                        .max_by_key(|one| (one.on, one.id))
+                        .max_by_key(|one| (one.on, InOrder(one.id)))
                         .map(|one| context.conversation_view(one)),
                     promises: bring_up(&event.people),
                     threads,
@@ -287,7 +289,7 @@ pub(crate) fn recorded(context: &Context<'_>) -> Vec<Recorded> {
             Entity::Circle | Entity::Agent | Entity::Thread => None,
         })
         .collect();
-    all.sort_by_key(|one| std::cmp::Reverse((one.at, one.id)));
+    all.sort_by_key(|one| std::cmp::Reverse((one.at, InOrder(one.id))));
     all
 }
 

@@ -9,7 +9,7 @@ use std::time::Instant;
 
 use circles_api::client::Client;
 use circles_commands::admin::{ADMIN, export};
-use circles_commands::sample::{self, LARGE, Size};
+use circles_commands::sample::{self, LARGE, SMALL};
 use circles_commands::{Caller, Commands, operation, restore};
 use circles_ops::{Code, Problem};
 use circles_store::{FILE_VERSION, file_version};
@@ -19,16 +19,6 @@ use serde_json::{Map, Value, json};
 use crate::place::{LOOK, Lock, Place, STARTING};
 use crate::stop::{Stop, failed};
 use crate::{server, settings};
-
-/// A year or so of an address book, to look at.
-const SMALL: Size = Size {
-    people: 60,
-    organizations: 20,
-    conversations: 300,
-    promises: 60,
-    threads: 12,
-    events: 40,
-};
 
 pub(crate) fn commands() -> Vec<Command> {
     let named = |name: &'static str, about: &'static str| {

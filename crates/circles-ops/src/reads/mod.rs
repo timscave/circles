@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Read;
+use crate::{Code, Problem, Read};
 
 mod calendar;
 mod organizations;
@@ -60,13 +60,22 @@ macro_rules! define_read {
             },
             answer: |input, context| {
                 let answer: $output = $function(crate::read_input::<$input>(input)?, context)?;
-                serde_json::to_value(answer)
-                    .map_err(|error| crate::Problem::new(crate::Code::Internal, error.to_string()))
+                serde_json::to_value(answer).map_err(crate::reads::unwritten)
+            },
+            write_answer: |input, context, to| {
+                let answer: $output = $function(crate::read_input::<$input>(input)?, context)?;
+                serde_json::to_writer(to, &answer).map_err(crate::reads::unwritten)
             },
         };
     };
 }
 use define_read;
+
+// `map_err` hands it over.
+#[expect(clippy::needless_pass_by_value)]
+fn unwritten(error: serde_json::Error) -> Problem {
+    Problem::new(Code::Internal, error.to_string())
+}
 
 /// The lines a list gives when nobody says how many.
 pub(crate) const LINES: usize = 50;

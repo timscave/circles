@@ -7,7 +7,7 @@ interface NoticeProps {
   /** What was done, or what went wrong. */
   readonly message: string;
   /** After something went wrong: what to do next. */
-  readonly next?: string;
+  readonly next?: string | undefined;
   readonly refused?: boolean;
   /** Called by the cross, and after a few seconds when nothing went wrong. */
   readonly onDismiss: () => void;

@@ -2,23 +2,105 @@
 
 `ui/`: React, TypeScript and Vite (D2). The page draws the address book and passes on what a person
 does. It never touches the disk or Electron for data (D1), and it works out no date, delay or ring:
-those come from `circles-core`.
+those come from `circles-core`, which runs in the page as WebAssembly.
 
 ## Folders
 
 | Path | What it holds |
 |---|---|
-| `src/main.tsx`, `src/routes.tsx` | the start and the routes |
+| `src/main.tsx`, `src/App.tsx`, `src/routes.tsx` | the start and the routes |
+| `src/store/` | the address book in the page: reading it, changing it, following the server |
+| `src/api/generated.ts` | the types of the operations, made from `docs/openapi.json` |
 | `src/styles/` | the colours and the type, the fonts, the base styles |
 | `src/frame/` | the sidebar, the keys, the addresses, and what opens over a screen |
 | `src/screens/<name>/` | the screens |
 | `src/parts/` | the parts every screen is made of |
 | `src/gallery/` | every part in its states, in development only |
+| `src/mock/` | a server in memory, for the mock mode and the tests |
 | `src/test/` | the helpers of the tests |
-| `scripts/` | the colour check, and the test of the built page |
+| `scripts/` | the build of the rules, the types, the way to `circles serve`, the colour check, and the test of the built page |
+| `wasm/` | the rules, built from `crates/circles-wasm`. Not in git |
 
 The routes are in the hash and the paths of the files are relative, so one build works from the
 server and under `circles://`.
+
+## A screen and the address book
+
+A screen takes everything from `src/store/index.ts`:
+
+```tsx
+const { data, problem } = useRead("get_person", { person: id });
+const run = useWrite();
+const { result } = usePreview("log_conversation", people.length > 0 ? input : undefined);
+```
+
+| Hook | What it gives |
+|---|---|
+| `useRead(name, input)` | The answer, at once: `data`, or a `problem` that says why there is none. There is no waiting state |
+| `useWrite()` | `run(name, input, options)`. It is shown in the same frame, and the notice says it |
+| `usePreview(name, input)` | What a write would do: `result.next_contacts` has the next contact of each person and the `rhythm` it follows. Nothing without an input |
+| `useOpened()` | What had been seen when a form was opened |
+| `useToday()`, `useDay(day, time)` | The first value of a field for a day, and a picked day in words |
+| `useConnection()` | Whether the server is there, and how many writes wait for it |
+
+The names, the inputs and the answers are typed by `src/api/generated.ts`. What looks after the file, under
+`/v1/admin/`, is only the server's and has no hook yet: its views are typed there too.
+
+- **An answer is the same object until it is another one**, so what did not change is not drawn again
+  and an answer can be given to `memo` or an effect.
+- **A form** gives `basedOn: useOpened()` to its write, which is refused when somebody else changed what
+  it is about. It gives `quiet: true` when it shows the `problem` itself, and stays open. Without a
+  `problem` it closes at once.
+- **`run(…).answer`** is a promise of the server's word. Only what the server alone knows needs it: the
+  `key` of a new agent.
+- **A new record** has a number below zero until the server has numbered it, in `result.record`. It can
+  be opened, linked and written about at once, and the old number goes on meaning it while the page is
+  open. An address made with it does not outlive the page.
+
+## The store
+
+`crates/circles-wasm` holds one address book: what the server confirmed, with the writes that wait on
+top. `Store` carries what comes and goes between it, the server and the screens.
+
+1. `Opening` loads the rules and the snapshot side by side. The frame is drawn before they are there.
+2. `Store` follows the stream from the snapshot's `at`. A change is taken in once and in order.
+3. A write is planned by the rules, shown, and sent. Writes go one after the other, each with an
+   idempotency key. The answer confirms it. A refusal takes it back and says why in the notice.
+4. While a write has no answer, the changes that come are kept and not shown: one of them may be that
+   write. The answer lets them in, all together.
+5. A lost connection sends the write again with the same key, and opens the stream again where it was.
+   After two seconds the notice says that it is not saved yet.
+6. After a `restart` the snapshot is loaded again. The page goes on showing what it had, and the writes
+   that wait are put on top of the new one.
+
+`server_unreachable`, which the shell answers in a server's place, is a lost connection.
+
+**The clock** is the computer's own, or the one in the snapshot for a server whose clock stands still.
+Each minute, and when the window comes back after a sleep, everything is asked again for the new
+moment. So the day changes at midnight, and an event is over when its time has passed.
+
+`store.property.test.ts` holds that after any writes, answers, refusals, lost connections, changes of
+others and restarts the page has what the server has, and shows that with the waiting writes on top.
+`CIRCLES_RUNS=5000 npx vitest run property` plays longer. `store.timing.test.tsx` holds the time budgets on
+2 000 people and 40 000 conversations.
+
+## The mock mode and the tests of a screen
+
+`npm run dev:mock` is the page with a server in memory: the same store and the same rules, on a made
+up address book. `/` is a first year of one, `/?large` ten years, and `/?new` one with nothing in it. A
+reload starts it again.
+
+A test of a screen has one way to start:
+
+```tsx
+const { user, store, server, address } = await openApp("/people");
+```
+
+`openApp` of `src/test/app.tsx` draws the whole app at an address, on the known address book of
+`src/mock/known.ts`: eight people with something in every list, always on Tuesday 22 December 2026 at
+14:30. `openApp("/", { book: "empty" })` is the first day. `drawOn(<Part />)` draws one component on the
+same address book, without the frame. `server.elsewhere({ name, input })` inside `act` writes as another
+window would. Add to `known.ts` what a screen needs and no line shows yet; the names in it are made up.
 
 ## Colours and type
 
@@ -35,7 +117,7 @@ IBM Plex Sans and Mono are in the bundle, in 400, 500 and 600, with the letters 
 ## The frame
 
 `Frame` is around every screen: the sidebar, the keys, and the place of the screen. It reads the count
-beside Today and the circles from `FrameContext`, which the store fills. `routes.tsx` loads a screen
+beside Today, the circles and the notice from `FrameContext`, which `useFrameData` fills from the store. `routes.tsx` loads a screen
 when it is opened, except Today, which is in the first file. Links to a screen or a page are made with
 `frame/addresses.ts`.
 
@@ -52,6 +134,10 @@ when it is opened, except Today, which is in the first file. Links to a screen o
 `?over=search`, `log`, `person`, `event` or `thread`. So each opens over any screen, Back closes it, and
 the screen keeps its own part of the address. `useOver` opens and closes them, and
 `<LinkButton {...linkTo("person")}>` is a button that opens one. Their components are in `frame/over/`.
+
+**Before the address book is there** the frame is drawn and the place of the screen is empty, with no
+spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
+sentence says so, with Try again.
 
 **A screen that fails** is replaced by a sentence and a button to load it again. The sidebar and the
 keys go on working. A form that fails does the same to the screen under it.
@@ -100,15 +186,20 @@ time. `npx vitest run --project timing --reporter=default` prints what they meas
 ## The gallery
 
 `npm run dev`, then `#/gallery`. A part is not done until each of its states is there. A build for
-use leaves the gallery out, and `scripts/bundle.test.mjs` holds that. The same test holds that the
+use leaves the gallery and the mock mode out, and `scripts/bundle.test.mjs` holds that. The same test holds that the
 page asks for nothing outside its own origin.
 
 ## Commands in `ui/`
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | The page, drawn again as you save |
+| `npm run dev` | The page, drawn again as you save, on the `circles serve` that runs. `CIRCLES_DATA_DIR` names another folder than `~/.local/share/circles` |
+| `npm run dev:mock` | The page with no server |
 | `npm run build` | The page for use, in `dist/` |
-| `npm run lint` | Biome and the colour check |
+| `npm run lint` | Biome, the colour check, and that the types are up to date |
+| `npm run types` | The types, from `docs/openapi.json` |
 | `npm run format` | Biome, writing what it can fix |
 | `npm run typecheck`, `npm test` | TypeScript, Vitest |
+
+The scripts that need the rules build them first, when they are older than their sources. It takes
+cargo and about a minute.

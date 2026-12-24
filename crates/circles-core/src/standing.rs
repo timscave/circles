@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Book, Conversation, Date, Event, Id, Moment, OwnRhythm, Person, Promise};
+use crate::{Book, Conversation, Date, Event, Id, InOrder, Moment, OwnRhythm, Person, Promise};
 
 /// An event has no length: it counts as over this many minutes after it begins.
 pub const EVENT_MINUTES: i32 = 30;
@@ -247,7 +247,7 @@ impl Book {
             .filter(|promise| promise.closed.is_none())
             .map(|promise| (self.promise_due(promise, now), promise))
             .collect();
-        all.sort_by_key(|(due, promise)| (due.is_none(), *due, promise.id));
+        all.sort_by_key(|(due, promise)| (due.is_none(), *due, InOrder(promise.id)));
         all
     }
 }

@@ -93,7 +93,7 @@ impl Desk {
         let plan = self.plan(name, input).unwrap();
         let before = next_days(&self.book, &plan.people, self.now);
         self.book.apply(&plan.changes).unwrap();
-        let after = next_contacts(&before, &self.book, self.now);
+        let after = next_contacts(&before, &Context::reading(&self.book, self.now));
         let texts: Vec<_> = after.into_iter().map(|one| one.text).collect();
         texts.join(", ")
     }

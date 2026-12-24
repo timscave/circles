@@ -56,7 +56,7 @@ and pictures.
 
 ## Time budgets
 
-`sample::generate` makes ten years of an address book, the same one every time. `tests/timing.rs`
+`circles_core::sample::generate` makes ten years of an address book, the same one every time. `tests/timing.rs`
 runs every read on it, a conversation with two promises, and the opening of the file, and holds them
 to the budgets of [`docs/plan.md`](../plan.md):
 

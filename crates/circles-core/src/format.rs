@@ -3,7 +3,7 @@
 
 use std::cmp::Ordering;
 
-use crate::{Birthday, Date, Moment, Month, Partial};
+use crate::{Birthday, Date, Moment, Month, Partial, Time};
 
 const MONTHS: [&str; 12] = [
     "January",
@@ -76,6 +76,19 @@ pub fn weekday(date: Date, today: Date) -> String {
 /// The date beside the title of Today: `Tue 22 Dec 2026`.
 pub fn header(date: Date) -> String {
     format!("{} {}", short_weekday(date), full_day(date))
+}
+
+/// A day he picks in a form: `Today`, `Thu 24 Dec`, and with a time `Thu 24 Dec · 10:00`.
+pub fn picked(date: Date, time: Option<Time>, today: Date) -> String {
+    let day = if date == today {
+        "Today".to_owned()
+    } else {
+        weekday(date, today)
+    };
+    match time {
+        Some(time) => format!("{day} · {time}"),
+        None => day,
+    }
 }
 
 /// How far a day is, in the little room at the end of a line: `today`, `in 2 d`, `3 d late`.
@@ -194,6 +207,16 @@ mod tests {
     }
 
     const TODAY: &str = "2026-12-22";
+
+    #[test]
+    fn a_picked_day_says_when_it_is_today() {
+        let today = date(TODAY);
+        let time = "10:00".parse().ok();
+        assert_eq!(picked(today, None, today), "Today");
+        assert_eq!(picked(date("2026-12-24"), None, today), "Thu 24 Dec");
+        let picked = picked(date("2026-12-24"), time, today);
+        assert_eq!(picked, "Thu 24 Dec · 10:00");
+    }
 
     /// Every date and delay in the mocks, which are drawn on Tuesday 22 December 2026.
     #[test]

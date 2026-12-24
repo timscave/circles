@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use circles_commands::sample::{LARGE, generate};
 use circles_commands::{ALL, Caller, Clock, Commands};
+use circles_core::sample::{LARGE, generate};
 use serde_json::{Value, json};
 
 const READ: Duration = Duration::from_millis(5);

@@ -3,10 +3,8 @@
 
 use std::sync::LazyLock;
 
-use circles_ops::{Context, Definition, Plan, Problem};
+use circles_ops::{Context, Definition, Envelope, Plan, Problem, WriteResult};
 use serde_json::Value;
-
-use crate::envelope::{Envelope, WriteResult};
 
 /// How an operation is run.
 #[derive(Clone, Copy)]

@@ -1,10 +1,13 @@
 //! What every write takes beside its own fields, and what every write answers.
 
-use circles_core::{Change, Id};
-use circles_ops::{NextContact, Problem};
+use std::collections::BTreeMap;
+
+use circles_core::{Book, Broken, Change, Date, Id, InOrder, Moment};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+
+use crate::{Context, NextContact, Plan, Problem, next_contacts, next_days, read_input};
 
 /// The fields every write takes.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, JsonSchema)]
@@ -39,7 +42,7 @@ impl Envelope {
             .iter()
             .filter_map(|&field| Some((field.to_owned(), fields.remove(field)?)))
             .collect();
-        let mut envelope: Self = circles_ops::read_input(Value::Object(own))?;
+        let mut envelope: Self = read_input(Value::Object(own))?;
         for text in [&mut envelope.idempotency_key, &mut envelope.reason] {
             *text = text
                 .take()
@@ -70,4 +73,40 @@ pub struct WriteResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(with = "Option<Vec<Value>>")]
     pub patch: Option<Vec<Change>>,
+}
+
+impl Plan {
+    /// What is answered to it. The context has the address book as it leaves it, and `before` is
+    /// what [`next_days`] gave before that.
+    pub fn answer(
+        &self,
+        before: &BTreeMap<InOrder, Option<Date>>,
+        after: &Context<'_>,
+        version: u64,
+    ) -> WriteResult {
+        WriteResult {
+            did: self.did.clone(),
+            version,
+            dry_run: false,
+            record: self.record,
+            next_contacts: next_contacts(before, after),
+            notes: self.notes.clone(),
+            key: None,
+            patch: None,
+        }
+    }
+
+    /// What it would do. The address book is as it was afterwards.
+    pub fn dry_run(&self, book: &mut Book, now: Moment) -> Result<WriteResult, Broken> {
+        let before = next_days(book, &self.people, now);
+        let makes = |id| {
+            let mut new = self.changes.iter().filter(|change| change.is_new());
+            new.any(|change| change.id() == id)
+        };
+        book.trial(&self.changes, |book| WriteResult {
+            dry_run: true,
+            record: self.record.filter(|&id| !makes(id)),
+            ..self.answer(&before, &Context::reading(book, now), book.version)
+        })
+    }
 }

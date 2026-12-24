@@ -14,6 +14,7 @@ use serde_json::Value;
 
 mod draft;
 mod effect;
+mod envelope;
 mod links;
 mod names;
 mod problem;
@@ -22,6 +23,7 @@ pub mod views;
 pub mod writes;
 
 pub use effect::{NextContact, next_contacts, next_days};
+pub use envelope::{Envelope, WriteResult};
 pub use names::{Ref, organization, person, thread};
 pub use problem::{Candidate, Code, Problem};
 
@@ -34,6 +36,18 @@ pub struct Context<'a> {
     pub next_id: Id,
     /// The agent that asks. None is him.
     pub agent: Option<Id>,
+}
+
+impl<'a> Context<'a> {
+    /// To read, as him. A read makes no record, so it needs no number.
+    pub fn reading(book: &'a Book, now: Moment) -> Self {
+        Self {
+            book,
+            now,
+            next_id: 0,
+            agent: None,
+        }
+    }
 }
 
 impl Context<'_> {
@@ -142,6 +156,8 @@ pub struct Definition {
 pub struct Read {
     pub definition: Definition,
     pub answer: fn(Value, &Context<'_>) -> Result<Value, Problem>,
+    /// The same, written as JSON at once. A long list takes a third of the time.
+    pub write_answer: fn(Value, &Context<'_>, &mut Vec<u8>) -> Result<(), Problem>,
 }
 
 pub struct Write {

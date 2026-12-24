@@ -3,7 +3,7 @@ import { Sidebar } from "../frame/Sidebar";
 import { Section } from "./Section";
 import { CIRCLES } from "./sample";
 
-const FULL: FrameData = { counts: { today: 2 }, circles: CIRCLES };
+const FULL: FrameData = { ...EMPTY_FRAME, counts: { today: 2 }, circles: CIRCLES };
 
 /** The sidebar with an address book, and on the first day. */
 export function FrameScene() {
