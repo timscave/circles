@@ -254,10 +254,6 @@ from the formatter, and a `RingState` from the rules.
 - **Days and times** are the plain ones of the API, `2026-12-24` and `15:00`. A field reads as its
   `text`, from the rules, until it has the focus.
 
-`parts.timing.test.tsx` holds the 16 ms of a keystroke. Timing tests run after the others and one at a
-time. `npx vitest run --project timing --reporter=default` prints what they measured. A screen with a
-filter holds it on the large sample with `filterWithinBudget`.
-
 ## The screens
 
 A screen asks the store with `useRead`, and gets the answer at once. A new answer keeps the parts of the
@@ -275,8 +271,6 @@ What an agent recorded is edited where it belongs: a conversation, an event and 
 form, a person and an organization on their page. "Mark all as checked" checks what is on the screen,
 and not what an agent records at that moment. "Remove" asks for a second press.
 
-`Today.timing.test.tsx` holds 100 ms, on ten years, for opening the screen and for keeping a promise.
-
 ### Promises
 
 `screens/promises/` draws `list_promises` twice, once for each side. The tab is in the address, as
@@ -288,14 +282,11 @@ drawn.
 same place offers "when you next talk". The box of a kept promise opens it again. The box of one that
 was let go keeps it, so that line has "Open it again" under the pointer.
 
-`Promises.timing.test.tsx` holds 100 ms, on ten years, for opening the Kept tab and for 50 older ones.
-
 ### A person
 
 `src/screens/people/PersonPage.tsx`: the card, and the tabs Between you and About. The rhythm is changed on the
 card, and the form says where the next contact lands before it is saved. `ConversationList` reads 50
-conversations at a time, for the lines in view only. `PersonPage.timing.test.tsx` scrolls through 4 000
-of them and holds a frame at 16 ms.
+conversations at a time, for the lines in view only.
 
 **About** (`AboutTab.tsx`) is the profile. Every entry of it is a button that becomes its form, one in a
 section at a time, and Add opens a form that first asks what it adds. What an agent added carries its
@@ -318,6 +309,56 @@ address, as `?tab=conversations` or `?tab=about`.
 - While he knows nobody there, the card says why it is here: `why_here`, where the rules made the names of
   his people into parts that lead to them. `profile/NamedText.tsx` draws such a text.
 - `frame/over/DeleteOrganization.tsx` says what goes and what stays before it deletes one.
+
+## Time
+
+The budgets are in [`docs/plan.md`](../plan.md). The tests that hold them are `*.timing.test.tsx`, on the
+large sample of ten years. They run after the others and one at a time, and CI holds them strictly.
+`npx vitest run --project timing --reporter=default` prints what they measured.
+
+| What | Held at | Test |
+|---|---|---|
+| A key in the search | 16 ms | `frame/over/Search` |
+| A key in every field of every form that opens over a screen, and of the card of a person | 16 ms | `frame/over/Over` |
+| A key in the filter of People and of Organizations | 16 ms | `screens/people/People`, `screens/organizations/Organizations` |
+| Every screen, page and settings tab, opened from the longest list | 100 ms | `routes` |
+| A write, drawn while any of them is open | 16 ms | `routes` |
+| A frame of scrolling through 2 000 people, and through 4 000 conversations | 16 ms | `screens/people/People`, `PersonPage` |
+| The Kept tab opened, and 50 older ones | 100 ms | `screens/promises/Promises` |
+| A promise kept on Today | 16 ms | `screens/today/Today` |
+| Each read a screen makes, and loading the address book | 16 to 50 ms, 300 ms | `store/store` |
+| The parts, in the gallery's sample | 16 ms | `parts/parts` |
+
+The plan has no budget for opening a screen. It is held at 100 ms, under which it is felt as at once: a
+whole screen is made and laid out, which does not fit in a frame.
+
+`routes.timing.test.tsx` goes over the table of the routes and `Over.timing.test.tsx` over the forms, so
+a new screen or form is held without a test of its own. A path with an `:id` needs a line that says which
+one to open. A screen with a filter holds it with `filterWithinBudget`.
+
+### In a browser
+
+jsdom has no layout and no paint. `npm run measure --prefix desktop` builds the page for use with the
+mock mode in it, opens it on ten years in a headless Chromium of 1280 by 800, and presses real keys and
+buttons. "Work" is the processor time of the page's thread: scripts, styles, layout and paint. "Painted"
+is from the event until the page has painted, with the wait for the next refresh of the screen. CI does
+not run it. A processor that is hot or shared makes every number two or three times as large, so look at
+the load it prints, and compare two versions only by running them in turn.
+
+On a laptop with 8 threads, at a load of 3 to 4, medians:
+
+| What | Work | Painted after |
+|---|---|---|
+| A key that changes nothing | 0.9 ms | 13.2 ms |
+| A letter in the search | 9.4 ms | 12.9 ms |
+| A letter in the filter of People | 17.5 ms | 15.0 ms |
+| 240 pixels of scrolling through People, over two frames | 13.3 ms | 30.2 ms |
+| Opening a person | 26 ms | 26 ms |
+| A switch to Settings, Calendar, Threads | 10, 15, 19 ms | 17, 20, 24 ms |
+| A switch to Organizations, Today, People, Promises | 29, 45, 48, 54 ms | 31, 49, 51, 54 ms |
+
+A letter in the filter of People is a little over its 16 ms (#103). Most of it is the layout of the lines
+that are new.
 
 ## The gallery
 

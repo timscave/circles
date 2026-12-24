@@ -180,6 +180,7 @@ The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
 | `npm run dev` | Builds the server, the page and the shell, and opens the app with its data in `.dev-home/` |
 | `npm run dev -- --fake` | The same with the stand-ins of `fake/` for the server and the page |
 | `npm run smoke` | Opens the app without drawing on a screen, looks at it from outside and closes it. `-- --fake` as above, `-- --release` with the server as the packages have it, for measuring |
+| `npm run measure` | How long the page takes in a headless Chromium, on ten years ([`ui.md`](ui.md)) |
 | `npm run package` | The AppImage and the .deb, in `out/` |
 | `scripts/package-smoke.sh` | Opens both in a container, with the same checks. Needs docker |
 

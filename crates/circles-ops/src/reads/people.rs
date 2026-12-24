@@ -1,9 +1,9 @@
-use circles_core::{Birthday, Conversation, Date, Fact, FactKind, Id, Person, fold, format};
+use circles_core::{Birthday, Conversation, Date, Fact, FactKind, Id, Person, Place, fold, format};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::{Page, define_read};
-use crate::names::{self, begins_words};
+use crate::names::{self, begins_words, begins_words_of};
 use crate::views::{
     ChannelView, CircleRef, ConversationView, EntryView, FactView, Part, PersonLine, PlaceView,
     PromiseView, RhythmView, ThreadRef,
@@ -56,16 +56,26 @@ fn list_people(input: ListPeopleInput, context: &Context<'_>) -> Result<PeopleLi
     let book = context.book;
     let circle = input.circle.as_ref();
     let circle = circle.map(|one| names::circle(book, one)).transpose()?;
-    let typed = fold(&input.filter);
+    // The comma of `VP Engineering, Norvia` is in neither the role nor the organization.
+    let typed = fold(&input.filter.replace(',', " "));
+    // It is asked at every key, for everyone.
+    let has_typed = |person: &Person| {
+        let name = book.name_key(person.id);
+        let Some(role) = person.role() else {
+            return begins_words(name, &typed);
+        };
+        let title = fold(&role.title);
+        match &role.at {
+            Some(Place::Organization(id)) => {
+                begins_words_of(&[name, &title, book.name_key(*id)], &typed)
+            }
+            Some(Place::Name(place)) => begins_words_of(&[name, &title, &fold(place)], &typed),
+            None => begins_words_of(&[name, &title], &typed),
+        }
+    };
     let fits = |person: &&Person| {
         circle.is_none_or(|circle| person.circles.contains(&circle.id))
-            && (typed.is_empty() || {
-                let name = book.name_key(person.id);
-                begins_words(name, &typed) || {
-                    let line = names::role_line(book, person);
-                    begins_words(&format!("{name} {}", fold(&line)), &typed)
-                }
-            })
+            && (typed.is_empty() || has_typed(person))
     };
     let mut people: Vec<&Person> = book.people_by_name().filter(fits).collect();
     match input.sort {

@@ -57,11 +57,7 @@ const scrollerOf = (element: Element): Element => {
   return document.documentElement;
 };
 
-/**
- * A list that can be long, in a part of the page that scrolls: only the lines in view are drawn. Up,
- * Down, Page Up, Page Down, Home and End walk it, and Left and Right too when it has columns.
- */
-export function VirtualList<Item>(props: VirtualListProps<Item>) {
+function AllLines<Item>(props: VirtualListProps<Item>) {
   const { label, items, keyOf, line, height: guess, columns = 1 } = props;
   const list = useRef<HTMLUListElement>(null);
   const [view, setView] = useState({ top: 0, height: FIRST_HEIGHT, width: 0 });
@@ -245,3 +241,9 @@ export function VirtualList<Item>(props: VirtualListProps<Item>) {
     </ul>
   );
 }
+
+/**
+ * A list that can be long, in a part of the page that scrolls: only the lines in view are drawn. Up,
+ * Down, Page Up, Page Down, Home and End walk it, and Left and Right too when it has columns.
+ */
+export const VirtualList = memo(AllLines) as typeof AllLines;
