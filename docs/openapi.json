@@ -3659,6 +3659,17 @@
       "Hit": {
         "description": "One thing found, and where it leads.",
         "properties": {
+          "colour": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Colour"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The colour of the first circle of a person."
+          },
           "day": {
             "description": "The day of a conversation: `9 Dec`.",
             "type": [

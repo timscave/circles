@@ -1,4 +1,4 @@
-use circles_core::{Book, Entity, Fact, FactKind, Id, Letters, Person, fold};
+use circles_core::{Book, Colour, Entity, Fact, FactKind, Id, Letters, Person, fold};
 use memchr::memmem::Finder;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -68,6 +68,8 @@ pub struct Hit {
     pub person: Option<Id>,
     /// The mark on the line, for a person or an organization.
     pub initials: Option<String>,
+    /// The colour of the first circle of a person.
+    pub colour: Option<Colour>,
     /// The day of a conversation: `9 Dec`.
     pub day: Option<String>,
     pub title: Vec<Part>,
@@ -342,6 +344,7 @@ impl Context<'_> {
                     let line = self.person_line(one);
                     Hit {
                         initials: Some(line.person.initials),
+                        colour: line.person.colour,
                         title: mark(&one.name, words),
                         text: mark(&line.role, words),
                         end: line.next.map(|next| next.short).unwrap_or_default(),
@@ -409,6 +412,7 @@ impl Context<'_> {
                 let found = people.filter_map(|one| Some((one, profile_hit(book, one, words)?)));
                 collect(found, limit, |(one, fact)| Hit {
                     initials: Some(circles_core::names::initials(&one.name)),
+                    colour: self.person_ref(one).colour,
                     title: vec![Part::plain(&one.name)],
                     text: mark(&fact.text, words),
                     end: if fact.kind == FactKind::KeepInMind {
@@ -430,6 +434,7 @@ impl Hit {
             id,
             person: None,
             initials: None,
+            colour: None,
             day: None,
             title: Vec::new(),
             text: Vec::new(),

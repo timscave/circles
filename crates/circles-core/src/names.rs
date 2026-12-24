@@ -1,12 +1,19 @@
 //! How people and organizations are named in little space.
 
-/// The initials drawn in the ring or in the square: the first letters of the first two words.
+/// The initials drawn in the ring or in the square: the first letters of the first two words, or
+/// the first two letters of the only one.
 pub fn initials(name: &str) -> String {
-    name.split_whitespace()
-        .filter_map(|word| word.chars().find(|letter| letter.is_alphanumeric()))
-        .take(2)
-        .flat_map(char::to_uppercase)
-        .collect()
+    let mut words = name
+        .split_whitespace()
+        .map(|word| word.chars().filter(|letter| letter.is_alphanumeric()))
+        .filter_map(|mut letters| Some((letters.next()?, letters.next())));
+    let letters = match (words.next(), words.next()) {
+        (Some((first, _)), Some((second, _))) => [Some(first), Some(second)],
+        (Some((first, second)), None) => [Some(first), second],
+        (None, _) => [None, None],
+    };
+    let letters = letters.into_iter().flatten();
+    letters.flat_map(char::to_uppercase).collect()
 }
 
 /// The first word of a name.
@@ -55,7 +62,8 @@ mod tests {
             ("Lea Petit", "LP"),
             ("Éva Rossi", "ÉR"),
             ("Paul De Vries", "PD"),
-            ("Forge", "F"),
+            ("Forge", "FO"),
+            ("X", "X"),
             ("  (Old) Mill ", "OM"),
             ("", ""),
         ] {
