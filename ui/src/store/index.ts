@@ -2,6 +2,7 @@
 export type * from "../api/generated";
 export {
   type Preview,
+  useAsk,
   useConnection,
   useDay,
   useOpened,

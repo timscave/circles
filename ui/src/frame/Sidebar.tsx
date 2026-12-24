@@ -4,7 +4,7 @@ import { CircleSquare } from "../parts/CircleName";
 import { classes } from "../parts/classes";
 import { Icon, type IconName } from "../parts/Icon";
 import { Mark } from "../parts/Mark";
-import { circleAt, isAt, SCREENS, settingsAt, TODAY } from "./addresses";
+import { aboutPage, circleAt, isAt, SCREENS, settingsAt, TODAY } from "./addresses";
 import { useFrame } from "./FrameData";
 import { useOver } from "./useOver";
 import "./Sidebar.css";
@@ -26,7 +26,7 @@ export function Sidebar({ path }: { readonly path: string }) {
           Ctrl K
         </span>
       </Link>
-      <Link {...linkTo("log")} className="sidebar-log" aria-keyshortcuts="N">
+      <Link {...linkTo("log", aboutPage(path))} className="sidebar-log" aria-keyshortcuts="N">
         <Icon name="plus" size={15} stroke={2.3} />
         Log a conversation
       </Link>

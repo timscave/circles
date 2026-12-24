@@ -1,6 +1,6 @@
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 import { Notice } from "../parts/Notice";
-import { SCREENS } from "./addresses";
+import { aboutPage, SCREENS } from "./addresses";
 import { useFrame } from "./FrameData";
 import { type Keys, useKeys } from "./keys";
 import { Sidebar } from "./Sidebar";
@@ -27,7 +27,7 @@ export function Frame() {
   useKeys({
     ...screens,
     "Ctrl K": () => open("search"),
-    N: () => open("log"),
+    N: () => open("log", aboutPage(pathname)),
     ArrowUp: enterList,
     ArrowDown: enterList,
   });

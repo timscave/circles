@@ -1,4 +1,4 @@
-use circles_core::{Date, FactKind, Id, Tie, fold, format};
+use circles_core::{Colour, Date, FactKind, Id, Tie, fold, format};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -288,6 +288,8 @@ pub struct Suggestion {
     pub line: String,
     /// Whether it is called exactly what was typed.
     pub same: bool,
+    /// The colour of the first circle of a person.
+    pub colour: Option<Colour>,
 }
 
 pub(crate) fn suggest_organization(
@@ -309,6 +311,7 @@ pub(crate) fn suggest_organization(
         initials: circles_core::names::initials(&one.name),
         line,
         same: context.book.name_key(one.id) == typed,
+        colour: None,
     }
 }
 
@@ -323,5 +326,6 @@ pub(crate) fn suggest_person(
         initials: circles_core::names::initials(&one.name),
         line: role_line(context.book, one),
         same: context.book.name_key(one.id) == typed,
+        colour: context.person_ref(one).colour,
     }
 }

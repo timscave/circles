@@ -8,7 +8,7 @@ import "./Person.css";
 interface InitialsProps {
   readonly initials: string;
   /** The colour of their first circle. */
-  readonly colour: CircleColour | null;
+  readonly colour?: CircleColour | null | undefined;
   readonly size?: 18 | 20 | 22 | 24 | 26 | 30 | 36 | 42 | 56 | 64;
   /** Beside what an agent recorded. */
   readonly square?: boolean;

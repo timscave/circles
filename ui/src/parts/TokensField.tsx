@@ -108,8 +108,9 @@ export function TokensField(props: TokensFieldProps) {
 export interface PersonOption {
   readonly id: string | number;
   readonly name: string;
-  readonly initials: string;
-  readonly colour: CircleColour | null;
+  /** Nothing for someone who is about to be added. */
+  readonly initials?: string;
+  readonly colour?: CircleColour | null;
   /** The role and the organization. */
   readonly detail?: string;
 }
@@ -121,7 +122,9 @@ type Marked<Option> = Omit<TokensFieldProps, "tokens" | "options" | "limit"> & {
 
 const personMark = (person: PersonOption) => ({
   ...person,
-  mark: <Initials initials={person.initials} colour={person.colour} size={22} />,
+  mark: person.initials !== undefined && (
+    <Initials initials={person.initials} colour={person.colour ?? null} size={22} />
+  ),
 });
 
 /** The people of a conversation, an event or a thread. An unknown name can be added. */

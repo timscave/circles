@@ -1,4 +1,5 @@
 import type { IconName } from "../parts/Icon";
+import type { About } from "./useOver";
 
 type Id = string | number;
 
@@ -30,3 +31,10 @@ export const SCREENS: readonly Screen[] = [
 /** Whether this path is the screen at `at`, or a page under it. */
 export const isAt = (path: string, at: string): boolean =>
   path === at || (at !== TODAY && path.startsWith(`${at}/`));
+
+/** Whom or what a page is about, for the conversation that is logged from it. */
+export const aboutPage = (path: string): About => {
+  const [, screen, id] = /^\/(people|threads)\/(\d+)$/.exec(path) ?? [];
+  if (!screen) return {};
+  return screen === "people" ? { with: [Number(id)] } : { thread: Number(id) };
+};
