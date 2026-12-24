@@ -70,12 +70,13 @@ fn every_operation_is_fast_on_ten_years() {
             .max_by_key(|&id| talks(id))
             .unwrap()
     });
-    let (organization, thread, event, conversation) = commands.look(|book| {
+    let (organization, thread, event, conversation, closed) = commands.look(|book| {
         (
             book.organizations().next().unwrap().id,
             book.threads().next().unwrap().id,
             book.events().next().unwrap().id,
             book.conversations().next().unwrap().id,
+            book.closed_promises().last().unwrap().id,
         )
     });
     let reads = [
@@ -92,6 +93,7 @@ fn every_operation_is_fast_on_ten_years() {
         ("get_organization", json!({ "organization": organization })),
         ("list_promises", json!({})),
         ("list_promises", json!({ "tab": "kept" })),
+        ("get_promise", json!({ "promise": closed })),
         ("list_threads", json!({})),
         ("list_threads", json!({ "tab": "closed" })),
         ("get_thread", json!({ "thread": thread })),

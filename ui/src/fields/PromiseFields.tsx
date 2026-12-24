@@ -18,11 +18,12 @@ interface PromiseFieldsProps {
   readonly onChange: (value: PromiseText) => void;
   /** Who the other one is: "Karim", or "They" when there are several or nobody yet. */
   readonly other: string;
-  readonly autoFocus?: boolean;
+  /** Where the focus starts. */
+  readonly focusOn?: "what" | "day" | undefined;
 }
 
 /** What was promised, by whom, and for when. */
-export function PromiseFields({ value, onChange, other, autoFocus }: PromiseFieldsProps) {
+export function PromiseFields({ value, onChange, other, focusOn }: PromiseFieldsProps) {
   const { what, owes, due } = value;
   const today = useToday();
   const day = useDay(due ?? "");
@@ -33,7 +34,7 @@ export function PromiseFields({ value, onChange, other, autoFocus }: PromiseFiel
         value={what}
         onChange={(text) => onChange({ ...value, what: text })}
         placeholder="Send the slides"
-        autoFocus={autoFocus}
+        autoFocus={focusOn === "what"}
       />
       <ToggleField
         label="Who promised"
@@ -59,6 +60,7 @@ export function PromiseFields({ value, onChange, other, autoFocus }: PromiseFiel
             label="By"
             value={due}
             text={day}
+            autoFocus={focusOn === "day"}
             onChange={(picked) => onChange({ ...value, due: picked })}
           />
         )}

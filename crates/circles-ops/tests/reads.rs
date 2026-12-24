@@ -144,6 +144,18 @@ fn promises_are_on_the_side_that_owes_them() {
 }
 
 #[test]
+fn one_promise_is_the_same_as_in_its_list_open_or_closed() {
+    let mut desk = full();
+    let open = desk.ask("list_promises", json!({}))["you_promised"][0].clone();
+    let it = json!({ "promise": open["id"] });
+    assert_eq!(desk.ask("get_promise", it.clone()), open);
+    desk.tell("keep_promise", it.clone());
+    let kept = desk.ask("list_promises", json!({ "tab": "kept" }))["you_promised"][0].clone();
+    assert_eq!(kept["closed"], "kept 22 Dec");
+    assert_eq!(desk.ask("get_promise", it), kept);
+}
+
+#[test]
 fn an_organization_shows_what_was_said_there() {
     let desk = full();
     let one = desk.ask("get_organization", json!({ "organization": "northwind" }));
@@ -197,6 +209,7 @@ fn what_is_not_there_is_said_with_a_code() {
         ("get_person", json!({ "person": 999 }), Code::NotFound),
         ("get_person", json!({}), Code::Invalid),
         ("get_event", json!({ "event": 999 }), Code::NotFound),
+        ("get_promise", json!({ "promise": 999 }), Code::NotFound),
         ("list_people", json!({ "circle": "Nobody" }), Code::NotFound),
     ] {
         assert_eq!(desk.try_ask(read, input).unwrap_err().code, code, "{read}");

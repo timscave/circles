@@ -4,7 +4,10 @@ import { useOver } from "../frame/useOver";
 import { PromiseBox } from "../parts/Checkbox";
 import { classes } from "../parts/classes";
 import { Line, LineLink } from "../parts/Line";
+import { PeopleLine } from "../parts/Person";
+import { ThreadTag } from "../parts/ThreadTag";
 import { type PromiseView, useWrite } from "../store";
+import { namesOf } from "./namesOf";
 import "./lines.css";
 
 interface PromiseLineProps {
@@ -17,6 +20,8 @@ interface PromiseLineProps {
   readonly actions?: ReactNode;
   /** In a narrow column: "next talk" for "when you next talk". */
   readonly short?: boolean;
+  /** On the screen of the promises: the initials and names, and how long there is under the day. */
+  readonly full?: boolean;
 }
 
 /** The day it is due, in blue when that is today and in rust when it is past. */
@@ -27,9 +32,20 @@ export function DueWords({ promise, short }: Pick<PromiseLineProps, "promise" | 
   return <span className={classes("due mono", closed ? undefined : tone)}>{closed ?? by}</span>;
 }
 
-/** One promise. Its box keeps it, and opens it again once it is closed. */
-export function PromiseLine({ promise, children, to, actions, short }: PromiseLineProps) {
-  const { id, what, state, who, via } = promise;
+function DueAndDelay({ promise }: { readonly promise: PromiseView }) {
+  const { by, closed, late, delay } = promise;
+  const tone = late ? "late" : delay === "today" && "today";
+  return (
+    <span className="due-delay">
+      <span className="due mono">{closed ?? by}</span>
+      {delay && <b className={classes("delay", tone)}>{delay}</b>}
+    </span>
+  );
+}
+
+/** One promise. Its box keeps it, and opens a kept one again. */
+export function PromiseLine({ promise, children, to, actions, short, full }: PromiseLineProps) {
+  const { id, what, state, people, who, via } = promise;
   const run = useWrite();
   const { linkTo } = useOver();
   const keep = (kept: boolean) => run(kept ? "keep_promise" : "reopen_promise", { promise: id });
@@ -38,16 +54,31 @@ export function PromiseLine({ promise, children, to, actions, short }: PromiseLi
       lead={
         <PromiseBox label={what} state={state === "let_go" ? "let go" : state} onChange={keep} />
       }
-      tail={<DueWords promise={promise} short={short} />}
+      tail={full ? <DueAndDelay promise={promise} /> : <DueWords promise={promise} short={short} />}
       actions={actions}
     >
       <LineLink {...(to === undefined ? linkTo("promise", { edit: id }) : { to })}>
-        <b className={classes("promise-what", state === "let_go" && "let-go")}>{what}</b>
+        <b
+          className={classes(
+            "promise-what",
+            state !== "open" && "closed",
+            state === "let_go" && "let-go",
+          )}
+        >
+          {what}
+        </b>
       </LineLink>
-      <span className="promise-who">
-        {children ?? who}
-        {via && <span className="via"> via {via}</span>}
-      </span>
+      {full ? (
+        <span className="promise-people">
+          <PeopleLine people={people}>{namesOf(people)}</PeopleLine>
+          {via && <ThreadTag small>{via}</ThreadTag>}
+        </span>
+      ) : (
+        <span className="promise-who">
+          {children ?? who}
+          {via && <span className="via"> via {via}</span>}
+        </span>
+      )}
     </Line>
   );
 }

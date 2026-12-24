@@ -30,6 +30,12 @@ export function Modal({ look, label, onClose, children }: ModalProps) {
     start?.focus();
     return () => open.close();
   }, []);
+  const isLeaving = useRef(false);
+  /** Once: in a field for a day, Chromium says one Esc three times, and each would go back a page. */
+  const leave = () => {
+    if (!isLeaving.current) onClose();
+    isLeaving.current = true;
+  };
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: Esc does the same
     <dialog
@@ -38,12 +44,12 @@ export function Modal({ look, label, onClose, children }: ModalProps) {
       aria-label={label}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        leave();
       }}
       // The browser closes it by itself on a second Esc.
-      onClose={() => dialog.current?.open === false && onClose()}
+      onClose={() => dialog.current?.open === false && leave()}
       // Beside the search, which holds nothing that could be lost. A form closes by its own buttons.
-      onClick={(event) => look === "box" && event.target === event.currentTarget && onClose()}
+      onClick={(event) => look === "box" && event.target === event.currentTarget && leave()}
     >
       {children}
     </dialog>

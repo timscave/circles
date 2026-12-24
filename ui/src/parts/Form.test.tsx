@@ -60,6 +60,16 @@ test("nothing is sent while something is missing", async () => {
   expect(submit).not.toHaveBeenCalled();
 });
 
+test("one Esc closes it once, however often the browser says it", () => {
+  const { close } = setUp();
+  const panel = screen.getByRole<HTMLDialogElement>("dialog");
+  fireEvent(panel, new Event("cancel", { cancelable: true }));
+  fireEvent(panel, new Event("cancel", { cancelable: true }));
+  panel.close();
+  fireEvent(panel, new Event("close"));
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
 test("Esc, the cross and Cancel close it", async () => {
   const { user, close } = setUp();
   // The browser says `cancel` for Esc.
