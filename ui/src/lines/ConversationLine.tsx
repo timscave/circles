@@ -1,4 +1,4 @@
-import { useOver } from "../frame/useOver";
+import { useLinkTo } from "../frame/useOver";
 import { Line, LineLink } from "../parts/Line";
 import { PeopleLine } from "../parts/Person";
 import type { ConversationView } from "../store";
@@ -13,7 +13,7 @@ interface ConversationLineProps {
 /** One conversation: the day and how, what was said, and the agent that recorded it. It opens to be edited. */
 export function ConversationLine({ conversation, withPeople }: ConversationLineProps) {
   const { id, day, how_text, said, people, via } = conversation;
-  const { linkTo } = useOver();
+  const linkTo = useLinkTo();
   const names = people.map(({ first_name }) => first_name);
   return (
     <Line

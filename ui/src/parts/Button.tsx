@@ -51,6 +51,34 @@ export function TextLink({ to, children }: { readonly to: string; readonly child
   );
 }
 
+interface OutsideProps {
+  /** Made by the rules: `https:`, `mailto:` or `tel:`. */
+  readonly href: string;
+  readonly children: ReactNode;
+}
+
+/** The attributes of a link that leaves the app. The shell opens it in the system's own program. */
+const outside = { target: "_blank", rel: "noreferrer" };
+
+/** A button that leads out of the app: to a mail, a number or a page. */
+export function OutsideButton({ href, look, small, icon, children }: OutsideProps & Look) {
+  return (
+    <a href={href} {...outside} className={styled({ look, small })}>
+      {icon && <Icon name={icon} size={14} />}
+      {children}
+    </a>
+  );
+}
+
+/** The same in a text. */
+export function OutsideLink({ href, children }: OutsideProps) {
+  return (
+    <a href={href} {...outside} className="text-link">
+      {children}
+    </a>
+  );
+}
+
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
   readonly icon: IconName;
   readonly size?: number;

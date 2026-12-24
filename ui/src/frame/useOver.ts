@@ -52,6 +52,32 @@ const read = (params: URLSearchParams): About => {
 /** Says that it was opened from the screen under it, so that closing it goes back there. */
 const OPENED = { isOpened: true };
 
+const addressOf = (pathname: string, search: string, name?: OverName, about: About = {}) => {
+  const params = new URLSearchParams(search);
+  for (const key of [...params.keys()]) if (key.startsWith("over")) params.delete(key);
+  if (name) params.set("over", name);
+  for (const [key, value] of Object.entries(about)) {
+    const text = String(value ?? "");
+    if (text) params.set(keyOf(key as keyof About), text);
+  }
+  return { pathname, search: params.toString() };
+};
+
+/** Only the `linkTo` of `useOver`, for the lines of a list: there can be many. */
+export function useLinkTo() {
+  const { pathname, search, state } = useLocation();
+  // As the address has it, without reading all of it.
+  const isOver = /[?&]over=/.test(search);
+  /** For a `Link` or a `LinkButton` that opens it: `linkTo("log", { with: [12] })`. */
+  return (name: OverName, about?: About) => ({
+    to: addressOf(pathname, search, name, about),
+    // From one to another, such as from the search to adding a person, Back closes both.
+    replace: isOver,
+    state: isOver ? state : OPENED,
+    preventScrollReset: true,
+  });
+}
+
 /**
  * What is open over the screen is in the address, as `?over=log&over.with=12`, next to what the screen
  * keeps there. So it opens over any screen, Back closes it, and it is still there after loading again.
@@ -59,34 +85,17 @@ const OPENED = { isOpened: true };
 export function useOver() {
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
+  const linkTo = useLinkTo();
   const now = new URLSearchParams(search);
   const over = OVERS.find((name) => name === now.get("over"));
 
-  const addressOf = (name?: OverName, about: About = {}) => {
-    const params = new URLSearchParams(search);
-    for (const key of [...params.keys()]) if (key.startsWith("over")) params.delete(key);
-    if (name) params.set("over", name);
-    for (const [key, value] of Object.entries(about)) {
-      const text = String(value ?? "");
-      if (text) params.set(keyOf(key as keyof About), text);
-    }
-    return { pathname, search: params.toString() };
-  };
-  /** For a `Link` or a `LinkButton` that opens it: `linkTo("log", { with: [12] })`. */
-  const linkTo = (name: OverName, about?: About) => ({
-    to: addressOf(name, about),
-    // From one to another, such as from the search to adding a person, Back closes both.
-    replace: over !== undefined,
-    state: over === undefined ? OPENED : state,
-    preventScrollReset: true,
-  });
   const open = (name: OverName, about?: About) => {
     const { to, ...options } = linkTo(name, about);
     navigate(to, options);
   };
   const close = () => {
     if (state?.isOpened) navigate(-1);
-    else navigate(addressOf(), { replace: true, preventScrollReset: true });
+    else navigate(addressOf(pathname, search), { replace: true, preventScrollReset: true });
   };
   return { over, about: read(now), linkTo, open, close };
 }

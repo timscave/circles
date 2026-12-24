@@ -1,7 +1,7 @@
 import { TextLink } from "./Button";
 import "./Breadcrumb.css";
 
-interface BreadcrumbProps {
+export interface BreadcrumbProps {
   /** From the screen down to this page, which has no address. */
   readonly trail: readonly { readonly name: string; readonly to?: string }[];
 }

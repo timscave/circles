@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { classes } from "./classes";
 import "./Card.css";
 
 /** The one card of a page: a person's, an organization's or a thread's. */
@@ -43,29 +44,40 @@ export interface CardDate {
   readonly value: string;
   /** Right after it, lighter: "10:00". */
   readonly detail?: string;
+  /** What the detail says of the day: blue and rust, as everywhere. */
+  readonly tone?: "today" | "late";
   /** Under it. */
   readonly note?: string;
   /** A small button on the right. */
   readonly action?: ReactNode;
+  /** In the place of all of it, while it is changed. */
+  readonly form?: ReactNode;
 }
 
 /** Last talked, next contact and the rhythm, the large ones on a card. */
 export function CardDates({ dates }: { readonly dates: readonly CardDate[] }) {
   return (
     <dl className="card-dates">
-      {dates.map(({ label, value, detail, note, action }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>
-            <span>
-              <b>{value}</b>
-              {detail !== undefined && <em> {detail}</em>}
-            </span>
-            {action}
-            {note !== undefined && <span className="card-date-note">{note}</span>}
-          </dd>
-        </div>
-      ))}
+      {dates.map(({ label, value, detail, tone, note, action, form }) =>
+        form ? (
+          <div key={label}>
+            <dt className="unseen">{label}</dt>
+            <dd className="card-date-form">{form}</dd>
+          </div>
+        ) : (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <span>
+                <b>{value}</b>
+                {detail !== undefined && <em className={classes(tone)}> {detail}</em>}
+              </span>
+              {action}
+              {note !== undefined && <span className="card-date-note">{note}</span>}
+            </dd>
+          </div>
+        ),
+      )}
     </dl>
   );
 }

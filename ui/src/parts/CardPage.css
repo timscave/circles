@@ -1,0 +1,35 @@
+.card-page-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+.card-page-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.card-page {
+  display: grid;
+  grid-template-columns: var(--card) minmax(0, 1fr);
+  align-items: start;
+  gap: 30px;
+  margin-top: 12px;
+}
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 30px;
+}
+/* Sections right under the tabs start at the top. */
+.columns > .section:not(.ruled) > header {
+  padding-top: 0;
+}

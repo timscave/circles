@@ -3,22 +3,24 @@ import { Button } from "../parts/Button";
 
 interface RemoveButtonProps {
   readonly onRemove: () => void;
-  /** Beside other buttons of a line. */
-  readonly small?: boolean;
+  /** `quiet` is grey until it asks, for a form in place. `outline` stands beside other buttons of a line. */
+  readonly look?: "delete" | "quiet" | "outline";
   readonly children?: string;
 }
 
 /** Removes something. The first press asks, the second one does it, and leaving the button takes the question back. */
-export function RemoveButton({ onRemove, small, children = "Remove" }: RemoveButtonProps) {
+export function RemoveButton(props: RemoveButtonProps) {
+  const { onRemove, look = "delete", children = "Remove" } = props;
   const [isSure, setSure] = useState(false);
+  const isSmall = look === "outline";
   return (
     <Button
-      look={small ? "outline" : "delete"}
-      small={small}
+      look={isSure && !isSmall ? "delete" : look}
+      small={isSmall}
       onClick={() => (isSure ? onRemove() : setSure(true))}
       onBlur={() => setSure(false)}
     >
-      {isSure ? (small ? "Press again" : "Press again to remove it") : children}
+      {isSure ? (isSmall ? "Press again" : "Press again to remove it") : children}
     </Button>
   );
 }

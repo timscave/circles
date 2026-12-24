@@ -17,6 +17,7 @@ those come from `circles-core`, which runs in the page as WebAssembly.
 | `src/lines/` | a conversation and a promise as a line, the same on every screen |
 | `src/fields/` | the fields of the forms that ask the store: people, a thread, an organization, a promise |
 | `src/parts/` | the parts every screen is made of |
+| `src/profile/` | the texts of a profile, of a person or of an organization |
 | `src/gallery/` | every part in its states, in development only |
 | `src/mock/` | a server in memory, for the mock mode and the tests |
 | `src/test/` | the helpers of the tests |
@@ -191,6 +192,13 @@ from the formatter, and a `RingState` from the rules.
 - **Fields of the address book.** A form does not search by itself: `PeopleOf`, `ThreadOf` and
   `OrganizationOf` of `src/fields/` do, and they offer to make what is not there. `PromiseFields` is the
   part "A promise", `NextNote` says where the next contact lands, and `RemoveButton` asks by a second press.
+- **A page with a card** is a `CardPage`: the breadcrumb and the buttons on top, the `Card` on the left,
+  and beside it tabs and sections, in a `Stack` and in `Columns`.
+- **Editing in place.** `useInPlace` says whether something is a form now, and gives the focus back to
+  what opened it. `InPlaceForm` is that form: Ctrl Enter saves it and Esc closes it. `CardForm` is the
+  same for a whole card.
+- **Links that leave the app** are an `OutsideLink` or an `OutsideButton`, with an address the rules made.
+  The shell opens it in the system's own program.
 - **Days and times** are the plain ones of the API, `2026-12-24` and `15:00`. A field reads as its
   `text`, from the rules, until it has the focus.
 
@@ -215,6 +223,13 @@ form, a person and an organization on their page. "Mark all as checked" checks w
 and not what an agent records at that moment. "Remove" asks for a second press.
 
 `Today.timing.test.tsx` holds 100 ms, on ten years, for opening the screen and for keeping a promise.
+
+### A person
+
+`src/screens/people/PersonPage.tsx`: the card, and the tab Between you. The rhythm is changed on the
+card, and the form says where the next contact lands before it is saved. `ConversationList` reads 50
+conversations at a time, for the lines in view only. `PersonPage.timing.test.tsx` scrolls through 4 000
+of them and holds a frame at 16 ms.
 
 ## The gallery
 

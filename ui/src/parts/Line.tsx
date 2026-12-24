@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router";
 import "./Line.css";
 
@@ -37,4 +37,9 @@ export function LineLink({ children, ...link }: Omit<LinkProps, "className">) {
       {children}
     </Link>
   );
+}
+
+/** The same for a line that becomes a form where it stands. */
+export function LineButton(props: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className">) {
+  return <button type="button" {...props} className="line-link" data-line-link="" />;
 }
