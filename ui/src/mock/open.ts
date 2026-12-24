@@ -7,15 +7,15 @@ import { MockServer } from "./MockServer";
 import { StandIn } from "./StandIn";
 
 /**
- * The mock mode: a generated address book of a first year, one of ten years at `/?large`, the known
- * one of the tests at `/?known`, or an empty one at `/?new`.
+ * The mock mode: a generated address book of a first year, one of ten years at `/?large`, an empty
+ * one at `/?new`, or the known one of the tests at `/?known`, whose time stands still.
  */
 export async function openMock(): Promise<Opening> {
   const { search } = window.location;
   if (search === "?known") {
-    const standIn = await StandIn.start(await compile(module), { now: NOW, fixed: true });
-    fillKnown(standIn);
-    return new Opening(new MockServer(standIn), module);
+    const known = await StandIn.start(await compile(module), { now: NOW, fixed: true });
+    fillKnown(known);
+    return new Opening(new MockServer(known), module);
   }
   const sample = search === "?large" ? "large" : "small";
   const standIn = await StandIn.start(await compile(module), {

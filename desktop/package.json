@@ -15,6 +15,7 @@
     "dev": "node scripts/dev.mjs",
     "smoke": "node scripts/dev.mjs --smoke",
     "package": "node scripts/package.mjs",
+    "pictures": "node scripts/pictures.mjs",
     "lint": "biome check .",
     "format": "biome check --write .",
     "typecheck": "tsc --noEmit",
