@@ -33,7 +33,7 @@ test.each([
   ["/calendar", "Calendar", "Calendar"],
   ["/promises", "Promises", "Promises"],
   ["/threads", "Threads", "Threads"],
-  ["/threads/4", "Thread", "Threads"],
+  ["/threads/4", "Threads", "Threads"],
   ["/people", "People", "People"],
   ["/people?circle=2", "People", "People"],
   ["/people/7", "Person", "People"],

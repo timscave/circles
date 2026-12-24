@@ -139,6 +139,10 @@ screen, Back closes it, and the screen keeps its own part of the address. What a
 too, as `over.with=12` or `over.edit=40` for the record it changes: the `About` of `useOver.ts`.
 `<LinkButton {...linkTo("log", { with: [12] })}>` is a button that opens one, and `open(name, about)` does it
 from a key. Their components are in `frame/over/`. N on the page of a person or a thread starts from them.
+A form that is opened about something else starts again.
+
+**A tab of a screen** is in the address too, as `/threads?tab=closed`, so Back from a page returns to it.
+Changing the tab replaces the address: Back leaves the screen and does not walk the tabs.
 
 **Before the address book is there** the frame is drawn and the place of the screen is empty, with no
 spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
@@ -179,7 +183,7 @@ from the formatter, and a `RingState` from the rules.
 - **Forms.** `SidePanel` and `Dialog` stand on the browser's own `<dialog>`: the rest of the page
   cannot be used, Tab stays inside, Esc closes, and the focus goes back to where it was. Ctrl Enter
   sends the form and Enter in a field does not. The focus starts in the field with `autoFocus`, else in
-  the first one, else on Cancel.
+  the first one, else on Cancel. A `FormPart` that is added takes the focus.
 - **Fields that suggest.** `SuggestField` and `TokensField` show the `options` they are given for the
   typed text: whoever draws them does the search. `onNew` adds the last line, for an unknown name.
 - **Fields of the address book.** A form does not search by itself: `PeopleOf`, `ThreadOf` and

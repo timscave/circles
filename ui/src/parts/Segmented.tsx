@@ -42,12 +42,18 @@ export function Segmented<Id extends string>(props: SegmentedProps<Id>) {
   return <Segments {...props} />;
 }
 
+interface ToggleFieldProps<Id extends string>
+  extends SegmentedProps<Id>,
+    Pick<FieldProps, "optional" | "error"> {
+  /** The part of the form it is alone in shows its label already. */
+  readonly bare?: boolean;
+}
+
 /** The same in a form: how they talked, what an agent may do. */
-export function ToggleField<Id extends string>(
-  props: SegmentedProps<Id> & Pick<FieldProps, "optional" | "error">,
-) {
-  const { label, optional, error } = props;
+export function ToggleField<Id extends string>(props: ToggleFieldProps<Id>) {
+  const { label, optional, error, bare } = props;
   const labelId = useId();
+  if (bare) return <Segments {...props} inField />;
   return (
     <Labelled label={label} optional={optional} error={error} labelId={labelId}>
       <Segments {...props} inField />

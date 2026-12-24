@@ -2864,6 +2864,11 @@
               "null"
             ]
           },
+          "new_organization": {
+            "default": false,
+            "description": "The organization is another one than those with a name like it.",
+            "type": "boolean"
+          },
           "organization": {
             "anyOf": [
               {
@@ -6506,6 +6511,11 @@
               "null"
             ]
           },
+          "new_organization": {
+            "default": false,
+            "description": "The organization is another one than those with a name like it.",
+            "type": "boolean"
+          },
           "organization": {
             "anyOf": [
               {
@@ -6516,7 +6526,7 @@
               }
             ],
             "default": null,
-            "description": "The organization it concerns, by id or name."
+            "description": "The organization it concerns, by id or name. A name that is not there yet adds it."
           },
           "patch": {
             "default": false,

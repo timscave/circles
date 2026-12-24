@@ -45,8 +45,8 @@ Someone, an organization, a circle or a thread is named by its number or by its 
 accents do not count, and a part of the name is enough when it fits one. When it fits several, the
 answer is a refusal with the code `ambiguous` and the candidates, and nothing is guessed.
 
-An organization that is named in a role is linked when it is there. A name that only looks like one
-that is there is asked about first. Any other name adds the organization.
+An organization that is named in a role or in a thread is linked when it is there. A name that only
+looks like one that is there is asked about first. Any other name adds the organization.
 
 ## Adding one
 

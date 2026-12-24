@@ -49,6 +49,7 @@ function Panel({ onClose }: { readonly onClose: () => void }) {
       {hasPart ? (
         <FormPart title="A rhythm while it is open" onRemove={() => setPart(false)}>
           <ToggleField
+            bare
             label="Contact"
             value={week}
             onChange={setWeek}

@@ -468,6 +468,8 @@ export interface EditThreadInput {
   readonly about?: string | null;
   /** 7, 14 or 30 days, or null for none. */
   readonly every?: number | null;
+  /** The organization is another one than those with a name like it. */
+  readonly new_organization?: boolean;
   readonly organization?: Ref | null;
   readonly thread: Ref;
   readonly title?: string | null;
@@ -1220,7 +1222,9 @@ export interface StartThreadInput {
   readonly about?: string;
   /** Contact its people every 7, 14 or 30 days while it is open. */
   readonly every?: number | null;
-  /** The organization it concerns, by id or name. */
+  /** The organization is another one than those with a name like it. */
+  readonly new_organization?: boolean;
+  /** The organization it concerns, by id or name. A name that is not there yet adds it. */
   readonly organization?: Ref | null;
   /** What he is trying to land. */
   readonly title: string;
