@@ -3,6 +3,7 @@
 
 use std::io::{BufRead, BufReader};
 use std::sync::Arc;
+use std::time::Duration;
 
 use circles_api::Api;
 use circles_commands::sample::{Size, generate};
@@ -11,14 +12,18 @@ use serde_json::Value;
 use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
 use tokio::sync::oneshot;
+use tokio::task::JoinHandle;
 
 pub const TOKEN: &str = "the-token-of-this-launch";
+/// After how long without anyone `Server::unused` ends.
+pub const UNUSED: Duration = Duration::from_secs(1);
 
 pub struct Server {
     pub commands: Arc<Commands>,
     pub url: String,
     agent: ureq::Agent,
     stop: Option<oneshot::Sender<()>>,
+    pub unused: JoinHandle<()>,
     runtime: Runtime,
     _folder: tempfile::TempDir,
 }
@@ -38,6 +43,7 @@ impl Server {
         let api = Api::new(Arc::clone(&commands), TOKEN.to_owned());
         let listener = runtime.block_on(TcpListener::bind("127.0.0.1:0")).unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
+        let unused = runtime.spawn(api.unused_for(UNUSED));
         let (stop, stopped) = oneshot::channel();
         runtime.spawn(api.serve(listener, async {
             let _ = stopped.await;
@@ -48,6 +54,7 @@ impl Server {
             url,
             agent: config.build().into(),
             stop: Some(stop),
+            unused,
             runtime,
             _folder: folder,
         }

@@ -147,7 +147,7 @@ describe("a request to the server", () => {
     const gone = { ...server.info, url: "http://127.0.0.1:1" };
     const lost = await ask("/v1/snapshot", {}, async () => gone);
     expect(lost.status).toBe(503);
-    expect(await lost.json()).toMatchObject({ code: "server_unreachable", candidates: [] });
+    expect(await lost.json()).toMatchObject({ code: "server_unreachable" });
     expect(unreachable).toHaveBeenCalledOnce();
   });
 });
@@ -156,17 +156,19 @@ describe("the event stream", () => {
   const open = async () => (await (await ask("/v1/streams")).json()).streams;
 
   it("arrives event by event, and closes on the server when the page closes it", async () => {
-    const response = await ask("/v1/events", { headers: { "last-event-id": "7" } });
+    const response = await ask("/v1/stream", { headers: { "last-event-id": "run-7" } });
     expect(response.headers.get("content-type")).toBe("text/event-stream");
     const reader = (response.body as ReadableStream<Uint8Array>).getReader();
-    const seen: string[] = [];
-    while (seen.length < 3) {
+    for (const version of [8, 9, 10]) {
       const { value } = await reader.read();
-      seen.push(Buffer.from(value ?? []).toString());
+      const [event, id, data = ""] = Buffer.from(value ?? [])
+        .toString()
+        .trim()
+        .split("\n");
+      expect(event).toBe("event: change");
+      expect(id).toMatch(new RegExp(`^id: \\w+-${version}$`));
+      expect(JSON.parse(data.replace("data: ", "")).version).toBe(version);
     }
-    expect(seen).toEqual(
-      [8, 9, 10].map((id) => `event: change\nid: ${id}\ndata: {"version": ${id}}\n\n`),
-    );
     expect(await open()).toBe(1);
     await reader.cancel();
     await expect.poll(open, { timeout: 5000 }).toBe(0);
@@ -174,7 +176,7 @@ describe("the event stream", () => {
 
   it("closes when its request is given up", async () => {
     const giveUp = new AbortController();
-    await ask("/v1/events", { signal: giveUp.signal });
+    await ask("/v1/stream", { signal: giveUp.signal });
     expect(await open()).toBe(1);
     giveUp.abort();
     await expect.poll(open, { timeout: 5000 }).toBe(0);

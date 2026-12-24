@@ -49,7 +49,8 @@ both before your first change.**
 | `CIRCLES_REQUIRE_TIME_BUDGETS=1 cargo test --release --test timing -- --nocapture` | The time budgets, held strictly, with what was measured |
 | `npm run dev` in `ui/` | The page while you work on it, and the gallery of its parts at `#/gallery` |
 | `npm run dev --prefix desktop` | The app from the source tree, its data in `.dev-home/`; `-- --fake` for stand-ins of the server and the page |
-| `npm run smoke --prefix desktop -- --fake` | Opens the shell without a screen and checks it (CI's `e2e`) |
+| `npm run smoke --prefix desktop` | Opens the app without a screen and checks it (CI's `e2e`); `-- --fake` with the stand-ins |
+| `npm run package --prefix desktop` | The AppImage and the .deb, in `desktop/out/` ([`desktop.md`](docs/architecture/desktop.md)) |
 
 A new crate under `crates/` is picked up with no change to the scripts. New commands are listed here
 by the issues that create them.

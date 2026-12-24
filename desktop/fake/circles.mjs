@@ -42,15 +42,19 @@ try {
 if (existsSync(join(data, "slow"))) await sleep(500);
 
 const token = randomBytes(24).toString("hex");
+/** Which run of the server this is, at the front of every `at`. */
+const run = randomBytes(8).toString("hex");
 let streams = 0;
 
 function events(request, response) {
   streams += 1;
-  let id = Number(request.headers["last-event-id"] ?? 0);
+  const after = new URL(request.url, "http://localhost").searchParams.get("after");
+  let version = Number((request.headers["last-event-id"] ?? after ?? "").split("-")[1] ?? 0);
   response.writeHead(200, { "content-type": "text/event-stream" });
   const send = () => {
-    id += 1;
-    response.write(`event: change\nid: ${id}\ndata: {"version": ${id}}\n\n`);
+    version += 1;
+    const data = { version, did: "Changed.", agent: null, patch: {} };
+    response.write(`event: change\nid: ${run}-${version}\ndata: ${JSON.stringify(data)}\n\n`);
   };
   send();
   const timer = setInterval(send, 100);
@@ -67,14 +71,13 @@ const server = createServer(async (request, response) => {
     response.end(JSON.stringify(body));
   };
   if (pathname === "/v1/health") return json(200, { app: "circles", version, pid: process.pid });
-  if (request.headers.authorization !== `Bearer ${token}`) return json(401, { code: "no_token" });
-  if (pathname === "/v1/events") return events(request, response);
-  if (pathname === "/v1/snapshot") {
-    return json(200, { version: 1, snapshot: {} });
-  }
+  if (request.headers.authorization !== `Bearer ${token}`)
+    return json(401, { code: "unauthorized" });
+  if (pathname === "/v1/stream") return events(request, response);
+  if (pathname === "/v1/snapshot") return json(200, { at: `${run}-1`, now: null, book: {} });
   if (pathname === "/v1/streams") return json(200, { streams });
   if (pathname === "/v1/nothing") return response.writeHead(204).end();
-  if (pathname === "/v1/export") {
+  if (pathname === "/v1/admin/export") {
     return json(
       200,
       { exported: true },

@@ -1,6 +1,15 @@
 /** Where the address book, the `circles` binary and the page are. */
-import { existsSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import {
+  accessSync,
+  constants,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  renameSync,
+  statSync,
+  utimesSync,
+} from "node:fs";
+import { dirname, isAbsolute, join } from "node:path";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -25,6 +34,33 @@ export function serverBinary(env: Env, install: Install, exists = existsSync): s
   if (env.CIRCLES_BINARY) return env.CIRCLES_BINARY;
   const release = join(install.app, "../target/release/circles");
   return exists(release) ? release : join(install.app, "../target/debug/circles");
+}
+
+/**
+ * The binary to run. The files of an AppImage are there only while its app runs, and a server may stay
+ * after it, so there it is a copy, made again when the AppImage is another one.
+ */
+export function lastingBinary(env: Env, install: Install, copy: string): string {
+  const binary = serverBinary(env, install);
+  if (!install.packaged || !env.APPIMAGE) return binary;
+  try {
+    const { size, mtime } = statSync(binary);
+    const there = statSync(copy, { throwIfNoEntry: false });
+    if (there?.size !== size || there.mtime.getTime() !== mtime.getTime()) {
+      mkdirSync(dirname(copy), { recursive: true });
+      const making = `${copy}.making`;
+      copyFileSync(binary, making);
+      utimesSync(making, mtime, mtime);
+      // A server that runs keeps the one it was started from.
+      renameSync(making, copy);
+    }
+    // Nothing runs from a home that is mounted `noexec`.
+    accessSync(copy, constants.X_OK);
+    return copy;
+  } catch (error) {
+    console.error(`circles-desktop: the server runs from inside the AppImage: ${error}`);
+    return binary;
+  }
 }
 
 export function pageDir(env: Env, install: Install): string {

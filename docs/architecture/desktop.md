@@ -28,6 +28,25 @@ that was already running is left alone. When the app itself was killed, its serv
 that server's token is in `server-record`, so the next launch knows it as its own and stops it on
 quitting.
 
+**Where the time goes.** From the launch to the first drawing of the page, which has no data yet, on a
+computer with other work to do:
+
+| Part | An empty address book | Ten years |
+|---|---|---|
+| Electron starts, before any code of ours | 223 ms | 221 ms |
+| The shell, until the page is asked for | 63 ms | 63 ms |
+| The page, until it is drawn | 212 ms | 240 ms |
+| **First drawing** | **498 ms** | **524 ms** |
+| The server answers, at the same time as the above | 326 ms | 520 ms |
+| The snapshot, once the server answers | 12 ms | 234 ms |
+
+These are medians of five starts. On the same computer when it was busier, everything took up to three
+times as long. The budget is 1.5 s with Today drawn, so what is left is for the snapshot and the page's
+own work. The snapshot of ten years is 7.9 MB, and passing it on in one piece was no faster.
+
+An AppImage takes about 0.7 s more, because its files are read out of a compressed image: 1070 ms to the
+first drawing on a quiet computer, where the same app unpacked takes 333 ms. That is #75.
+
 ## What the shell asks of the server
 
 | What | How |
@@ -97,8 +116,31 @@ It is shown once the page has drawn, or after 3 seconds, and it has the colour o
 ## The packages
 
 `npm run package` makes an AppImage and a .deb for x64. Both hold the binary in
-`resources/bin/circles` and the page in `resources/ui`. The .deb also puts `circles` on the PATH. The
-AppImage does not. Building them with the real binary in CI and opening them on a clean Ubuntu is #35.
+`resources/bin/circles` and the page in `resources/ui`. `package.yml` builds both on the oldest Ubuntu
+that GitHub has, since the binary needs the glibc of the machine that built it, and opens them on a
+clean Ubuntu 24.04 without a network. It runs when `desktop/`, `crates/circles` or the workflow itself
+changes, and on a release tag.
+
+**The binary of an AppImage.** An AppImage mounts its files while the app runs and takes them away when
+it ends. A server may stay after that: one whose app was killed, or one that `circles mcp` started. So
+the AppImage copies its binary to `~/.config/Circles/bin/circles` and runs that one. The copy is made
+again when the size or the date of the binary is another. Should it fail, the binary in the image runs.
+
+**Where an agent finds `circles`:**
+
+| Package | Path |
+|---|---|
+| .deb | `circles`, which is on the PATH: `/usr/bin/circles` leads to the binary in `/opt/Circles` |
+| AppImage | `~/.config/Circles/bin/circles`, once the app was opened. It is the same path after an update. |
+
+**One version.** `Cargo.toml`, `ui/package.json` and `desktop/package.json` have the same one, and a
+test in `desktop/test` compares them. The last one names the packages.
+
+**In the menu.** The .deb installs `circles-desktop.desktop`: the name Circles, the icon in every size,
+and the categories Office and ContactManagement, which GNOME, KDE and the launchers of Hyprland read.
+The window has the same identity, `circles-desktop`, so it gets the icon and the name of the entry. An
+AppImage holds the same entry, but puts nothing in the menu by itself: a program such as Gear Lever
+does.
 
 The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
 
@@ -108,7 +150,9 @@ The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
 |---|---|
 | `npm run dev` | Builds the server, the page and the shell, and opens the app with its data in `.dev-home/` |
 | `npm run dev -- --fake` | The same with the stand-ins of `fake/` for the server and the page |
-| `npm run smoke -- --fake` | Opens the app without drawing on a screen, looks at it from outside and closes it |
+| `npm run smoke` | Opens the app without drawing on a screen, looks at it from outside and closes it. `-- --fake` as above |
+| `npm run package` | The AppImage and the .deb, in `out/` |
+| `scripts/package-smoke.sh` | Opens both in a container, with the same checks. Needs docker |
 
 | Variable | What |
 |---|---|
@@ -123,6 +167,9 @@ A package reads only the last one.
 - `desktop/test` opens no window: the life of the connection as a state machine, finding, starting,
   replacing and stopping real processes, the protocol, the token across any split of a stream, the
   links, the window's place.
-- `npm run smoke -- --fake` runs in CI on a virtual display (`e2e.yml`): the page is confined and
-  cannot read the token, links are handed on, streams, downloads, the second launch, the window's
-  place, the restart and the Try again page, against `desktop/fake`.
+- `npm run smoke` runs in CI on a virtual display (`e2e.yml`), with the real server and page and with the
+  stand-ins, and `package.yml` runs it on both packages. It covers: the page is confined and has no
+  token, links are handed on, the second launch, the window's place, the restart and the Try again
+  page, a server left by an app that was killed, one that was running already, one of an older version,
+  and a data directory that is taken. The stand-ins add what only they can show: the token hidden in an
+  answer, and events passed on one by one. The real server adds its own stream.

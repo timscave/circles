@@ -5,12 +5,12 @@ mod common;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use circles_commands::{ALL, Caller};
 use circles_core::{Book, Change};
 use circles_ops::Method;
-use common::{Server, TOKEN};
+use common::{Server, TOKEN, UNUSED};
 use serde_json::{Value, json};
 
 const DOCUMENT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/openapi.json");
@@ -340,6 +340,22 @@ fn a_client_of_another_run_starts_again() {
         let events: Vec<_> = server.follow(after).collect();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].name, "restart");
+    }
+}
+
+#[test]
+fn a_server_is_used_while_someone_follows_it_and_not_by_a_look_at_its_health() {
+    let server = Server::small();
+    let following = server.follow(&server.at());
+    thread::sleep(UNUSED * 2);
+    assert!(!server.unused.is_finished(), "someone follows");
+    drop(following);
+
+    let start = Instant::now();
+    while !server.unused.is_finished() {
+        assert!(start.elapsed() < Duration::from_secs(30), "it never ends");
+        server.get("/v1/health");
+        thread::sleep(UNUSED / 20);
     }
 }
 

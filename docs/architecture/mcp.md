@@ -17,7 +17,8 @@
 ```
 
 `--key` takes it too, but then other programs of the computer can see it. The .deb puts `circles` on the
-PATH; with the AppImage, give the path of the binary instead.
+PATH. With the AppImage the command is `~/.config/Circles/bin/circles`, written out in full: the app
+puts it there when it is opened ([`desktop.md`](desktop.md#the-packages)).
 
 The token of the owner is refused: nothing an agent does is ever taken for his own.
 
