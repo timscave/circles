@@ -1,0 +1,120 @@
+.line:has(.conversation-when) {
+  padding-block: 10px;
+}
+.conversation-when {
+  display: grid;
+  width: 89px;
+  font-size: 12.5px;
+}
+.conversation-when b {
+  font-weight: 500;
+}
+.conversation-when > span {
+  color: var(--slate);
+}
+.conversation-with {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 150px;
+  max-width: 240px;
+}
+.conversation-said {
+  font-size: 14.5px;
+}
+.unsaid,
+.via {
+  color: var(--slate);
+}
+.via {
+  font-size: 12.5px;
+}
+.promise-what {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.promise-what.closed {
+  color: var(--slate);
+  font-weight: 400;
+}
+.promise-what.let-go {
+  text-decoration: line-through var(--underline);
+}
+.promise-people {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  color: var(--slate);
+  font-size: 13px;
+}
+.line:has(.promise-who) {
+  gap: 10px;
+  padding-block: 10px;
+}
+.promise-who {
+  display: block;
+  color: var(--slate);
+  font-size: 13px;
+}
+.due {
+  color: var(--slate);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.due:is(.dated, .late, .today) {
+  color: var(--ink);
+  font-weight: 500;
+}
+.due.late {
+  color: var(--late);
+}
+.due.today {
+  color: var(--blue-t);
+}
+.due-delay {
+  display: grid;
+  gap: 1px;
+  white-space: nowrap;
+}
+.due-delay > .due {
+  font-size: 12px;
+}
+.delay {
+  font-size: 13px;
+  font-weight: 500;
+}
+.delay:is(.late, .today) {
+  font-weight: 600;
+}
+.delay.late {
+  color: var(--late);
+}
+.delay.today {
+  color: var(--blue-t);
+}
+.more-lines {
+  width: 100%;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
+  color: var(--blue-t);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+}
+.more-lines:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.next-words {
+  color: var(--slate);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.next-words:is(.late, .today) {
+  color: var(--late);
+  font-weight: 500;
+}
+.next-words.today {
+  color: var(--blue-t);
+}

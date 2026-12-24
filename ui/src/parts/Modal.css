@@ -1,0 +1,42 @@
+.modal {
+  position: fixed;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.modal::backdrop {
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+/* On the right edge. The screen it was opened from stays in view. */
+.modal-panel {
+  inset: 0 0 0 auto;
+  width: var(--panel);
+  height: 100%;
+  margin: 0;
+  border-left: 2px solid var(--ink);
+  box-shadow: -18px 0 44px color-mix(in srgb, var(--ink) 17%, transparent);
+}
+.modal-panel::backdrop {
+  background: none;
+}
+.modal-dialog {
+  width: 520px;
+  max-height: calc(100vh - 80px);
+  margin: auto;
+  border-radius: 12px;
+  overflow-y: auto;
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+/* The search, in the upper part of the window. */
+.modal-box {
+  top: 74px;
+  width: 664px;
+  max-height: calc(100vh - 148px);
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow-y: auto;
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--ink) 30%, transparent);
+}

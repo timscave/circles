@@ -1,0 +1,13 @@
+/* The list of months, its arrow and the year, in one box. */
+.field-month > select {
+  flex: none;
+  padding: 0 0 0 11px;
+}
+.field-month > .icon {
+  position: static;
+  margin-left: 4px;
+}
+/* While there is none. */
+.field-month > select:has(option[value=""]:checked) {
+  color: var(--hint);
+}

@@ -1,0 +1,104 @@
+.card {
+  --rule: var(--rule-tint);
+  --field-height: 34px;
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 16px;
+  width: var(--card);
+  padding: 20px 20px 8px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+.card-head {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.card-head h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.card-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+  color: var(--slate);
+  font-size: 14px;
+}
+.card-dates {
+  border-top: 1px solid var(--rule);
+}
+.card-dates > div {
+  padding: 8px 0 9px;
+}
+.card-dates > div + div {
+  border-top: 1px solid var(--rule);
+}
+.card-dates dt {
+  color: var(--slate);
+  font-size: 12.5px;
+}
+.card-dates dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 30px;
+  align-items: center;
+  gap: 1px 10px;
+  margin-top: 1px;
+}
+.card-dates b {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.card-dates em {
+  margin-left: 2px;
+  color: var(--slate);
+  font-size: 13px;
+  font-style: normal;
+}
+.card-dates em.today {
+  color: var(--blue-t);
+}
+.card-dates em.late {
+  color: var(--late);
+}
+.card-dates .card-date-form {
+  display: block;
+  margin: 0;
+}
+.card-date-note {
+  grid-column: 1 / -1;
+  margin-top: -2px;
+  color: var(--slate);
+  font-size: 13px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 16px;
+}
+.facts > div {
+  display: contents;
+}
+.facts dt,
+.facts dd {
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+}
+.facts dd {
+  overflow-wrap: anywhere;
+}
+.facts dt {
+  padding-top: 9px;
+  color: var(--slate);
+  font-size: 13px;
+}
+.facts .fact-form {
+  grid-column: 1 / -1;
+  padding: 0;
+}

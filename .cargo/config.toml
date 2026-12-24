@@ -1,0 +1,4 @@
+# The rules in the page look for words in every text there is: with SIMD that takes half the time.
+# Every browser of the last years has it, and Electron does.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

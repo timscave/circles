@@ -1,0 +1,22 @@
+.how-and-when {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+}
+.kept {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kept > legend {
+  padding: 0;
+}
+.form-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kept > legend + .checkbox {
+  border-top: 1px solid var(--rule);
+}

@@ -1,0 +1,107 @@
+.line {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 9px 0;
+  border-top: 1px solid var(--rule);
+}
+.line-body {
+  flex: 1;
+  min-width: 0;
+}
+.line-lead,
+.line-tail {
+  flex: none;
+}
+.line-tail {
+  text-align: right;
+}
+/* A box stands on the first line of the text. */
+.line-lead > .box {
+  margin-top: 3px;
+}
+.line-page {
+  gap: 13px;
+  padding: 11px 0 12px;
+}
+.line-cell {
+  align-items: center;
+  padding: 7px 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--rule);
+}
+/* The tint, behind the line and wider than it. */
+.line::before {
+  content: "";
+  position: absolute;
+  inset: -1px -12px 0;
+  z-index: -1;
+  border-radius: 6px;
+}
+.line-page::before {
+  inset: 0 -16px 0 -32px;
+  border-radius: 0;
+}
+/* The line with the pointer, or with the focus of the keys: a click leaves the focus where the pointer
+   was, and nothing to be seen. `:has(:focus-visible)` alone lets go of the line between two of its buttons. */
+.line:has(.line-link, .line-actions):is(
+  :hover,
+  :focus-within:not(:has(:focus:not(:focus-visible)))
+)::before {
+  background: var(--tint);
+}
+.line-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.line-link:focus-visible {
+  outline: 0;
+}
+.line-link:focus-visible::after {
+  inset: 0 -4px;
+  border-radius: 4px;
+  outline: 2px solid var(--blue);
+}
+/* What can be pressed in the line stands over its link. */
+.line :is(button, input, a):not(.line-link) {
+  position: relative;
+  z-index: 1;
+}
+.line-actions {
+  display: flex;
+  gap: 6px;
+  visibility: hidden;
+}
+.line:is(:hover, :focus-within:not(:has(:focus:not(:focus-visible)))) > .line-actions {
+  visibility: visible;
+}
+.line-actions .button {
+  font-weight: 500;
+}
+.line-page > .line-actions {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+}
+.line-inset > .line-actions,
+.line-cell > .line-actions {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.line-inset > .line-actions .button {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.line:not(.line-page):has(.line-actions):is(
+    :hover,
+    :focus-within:not(:has(:focus:not(:focus-visible)))
+  )
+  > .line-tail {
+  visibility: hidden;
+}

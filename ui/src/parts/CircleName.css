@@ -1,0 +1,28 @@
+.circle-square {
+  display: inline-block;
+  flex: none;
+  background: var(--c);
+}
+.circle-square-7 {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+.circle-square-9 {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.circle-square-14 {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.circle-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}

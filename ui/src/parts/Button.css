@@ -1,0 +1,94 @@
+.icon {
+  display: block;
+  flex: none;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.button:hover {
+  border-color: var(--ink);
+}
+.button:disabled {
+  opacity: 0.5;
+}
+.button.small {
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+.button-main,
+.button-danger {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+.button-main:hover {
+  background: var(--ink-2);
+}
+.button-danger {
+  border-color: var(--late);
+  background: var(--late);
+}
+.button-quiet,
+.button-delete {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--slate);
+  font-size: 13px;
+  font-weight: 400;
+}
+.button-quiet {
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 3px;
+}
+.button-delete {
+  color: var(--late);
+}
+.button-quiet:hover {
+  color: var(--ink);
+}
+.button-delete:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.button-add {
+  padding: 5px 11px;
+  border: 1px dashed var(--underline);
+  background: none;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--slate);
+}
+.icon-button:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+.text-link {
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 3px;
+}
+.text-link:hover {
+  text-decoration-color: currentColor;
+}

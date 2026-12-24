@@ -1,0 +1,43 @@
+/* Circles: the colours and the type. No other file names a colour. */
+:root{
+  --ink:#1E2430;        /* text, the sidebar, the main button */
+  --ink-2:#2D3546;      /* the selected item in the sidebar */
+  --paper:#FBF8F3;      /* the page */
+  --white:#FFFFFF;      /* a field, and the figure on blue */
+  --tint:#F3EEE4;       /* a person's card, a line under the pointer */
+  --lit:#EFE8DA;        /* the line the arrows are on, in a list of suggestions */
+  --found:#F6E3A1;      /* the words found, in the search */
+  --rule:#E2DCD1;       /* lines between rows */
+  --rule-tint:#D8D0C1;  /* the same on the tint */
+  --edge:#CFC8BA;       /* around a button and a field */
+  --underline:#BDB5A6;  /* under a link, and around what can be added */
+  --slate:#596070;      /* secondary text */
+  --hint:#676C78;       /* the text of an empty field, "optional" */
+  --blue:#2F6BF0;       /* due today, the dot in the mark */
+  --blue-t:#1F55D0;     /* blue used as text */
+  --late:#B4371C;       /* rust: late, and Delete */
+  --side-t:#ECE8DF;     /* text on the sidebar */
+  --side-m:#9BA3B3;     /* muted text on the sidebar */
+  --side-l:#3A4255;     /* lines on the sidebar */
+  --ring-track:#E0D9CC; /* the empty part of a ring */
+  --ring-late:#E7BFB2;  /* the first lap of a ring that is late */
+  --org-mark:#E9E3D6;   /* the square mark of an organization */
+
+  /* The eight colours of a circle, each with the tint behind the initials of its people. */
+  --circle-blue:#3B5BC0;    --circle-blue-tint:#E0E5F5;
+  --circle-teal:#0C787C;    --circle-teal-tint:#D8E9EA;
+  --circle-ochre:#8F6716;   --circle-ochre-tint:#EDE7DA;
+  --circle-violet:#6E56D6;  --circle-violet-tint:#E8E4F8;
+  --circle-rust:#BC4A22;    --circle-rust-tint:#F4E2DC;
+  --circle-green:#4F7A2C;   --circle-green-tint:#E3EADD;
+  --circle-rose:#B03A6B;    --circle-rose-tint:#F2DFE7;
+  --circle-slate:#596070;   --circle-slate-tint:#E4E6E8;
+
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+
+  --sidebar:236px;
+  --card:312px;         /* a person's card, and the side column of Today */
+  --panel:448px;        /* the side panel */
+  color-scheme:light;
+}

@@ -1,0 +1,16 @@
+target/
+node_modules/
+dist/
+out/
+*.local
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+.dev-home/
+test-results/
+playwright-report/
+.worktrees/
+ui/compare/
+ui/wasm/

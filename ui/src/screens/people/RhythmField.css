@@ -1,0 +1,10 @@
+.rhythm-field {
+  display: flex;
+  gap: 10px;
+}
+.rhythm-field > .labelled {
+  flex: 1;
+}
+.rhythm-field > .labelled + .labelled {
+  flex: 0 0 72px;
+}

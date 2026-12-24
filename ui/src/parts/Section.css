@@ -1,0 +1,21 @@
+.section.ruled {
+  border-top: 2px solid var(--ink);
+}
+.section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0 9px;
+}
+.section-count {
+  margin-left: 4px;
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 400;
+}
+/* In the place of its lines, in a sentence. */
+.section-empty {
+  padding: 1px 0 12px;
+  color: var(--slate);
+}

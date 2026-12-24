@@ -1,0 +1,33 @@
+/* An element with `data-colour` draws in the colour of a circle, as `--c` on `--c-tint`. */
+[data-colour="blue"] {
+  --c: var(--circle-blue);
+  --c-tint: var(--circle-blue-tint);
+}
+[data-colour="teal"] {
+  --c: var(--circle-teal);
+  --c-tint: var(--circle-teal-tint);
+}
+[data-colour="ochre"] {
+  --c: var(--circle-ochre);
+  --c-tint: var(--circle-ochre-tint);
+}
+[data-colour="violet"] {
+  --c: var(--circle-violet);
+  --c-tint: var(--circle-violet-tint);
+}
+[data-colour="rust"] {
+  --c: var(--circle-rust);
+  --c-tint: var(--circle-rust-tint);
+}
+[data-colour="green"] {
+  --c: var(--circle-green);
+  --c-tint: var(--circle-green-tint);
+}
+[data-colour="rose"] {
+  --c: var(--circle-rose);
+  --c-tint: var(--circle-rose-tint);
+}
+[data-colour="slate"] {
+  --c: var(--circle-slate);
+  --c-tint: var(--circle-slate-tint);
+}
