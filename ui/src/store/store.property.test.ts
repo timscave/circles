@@ -278,9 +278,10 @@ test("after any writes and any network, the page holds what the server holds", a
     { numRuns: Number(process.env.CIRCLES_RUNS ?? 200) },
   );
   console.info(JSON.stringify(tally));
-  // It says nothing if nothing happened in it.
+  // It says nothing if nothing happened in it. The bounds are far under what chance gives: 200 runs
+  // have 18 to 40 writes that the server refuses.
   expect(tally.done).toBeGreaterThan(tally.runs);
-  expect(tally.refusedThere).toBeGreaterThan(tally.runs / 10);
+  expect(tally.refusedThere).toBeGreaterThan(tally.runs / 40);
   expect(tally.behind).toBeGreaterThan(tally.runs);
   // Seconds on a free machine. The limit is there to stop one that hangs, on a busy machine too.
 }, 120_000);
