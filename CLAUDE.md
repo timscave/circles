@@ -1,0 +1,46 @@
+# Circles
+
+A personal CRM for one person. It keeps him close to the people who matter to his work and his life:
+who to contact, what was last said, what he and each person owe each other. A Rust server holds the
+address book; a React page in an Electron window, an MCP server and a command line are its clients.
+The design is in [`docs/plan.md`](docs/plan.md) and the workflow in [`AGENTS.md`](AGENTS.md). **Read
+both before your first change.**
+
+## The layers, and what each may not know
+
+| Layer | Owns | Must not know |
+|---|---|---|
+| `crates/circles-core` | the rules: dates, rhythm, promises, events, Today, organizations, the calendar, the formatter, the address book in memory | files, the clock, SQL, HTTP |
+| `crates/circles-ops` | what each operation asks for, checks, changes, answers and says, from the address book in memory | files, the clock, SQL, HTTP |
+| `crates/circles-store` | the SQLite file, migrations, the list of changes, the agents' keys | HTTP, the words shown to a person |
+| `crates/circles-commands` | the registry: every operation once, who may call it, dry runs, retries | HTTP, MCP |
+| `crates/circles-wasm` | the rules in the page: the confirmed address book, the writes that wait, the shown one | files, the clock, HTTP |
+| `crates/circles-api` | routes made from the registry, the event stream, the tokens, OpenAPI, the embedded page | what an operation means |
+| `crates/circles-mcp` | MCP tools made from the registry, calling the routes | the store |
+| `crates/circles` | the binary: `serve`, `mcp`, the admin commands | the rules |
+| `ui/` | the React page and its store | the disk, Electron, whether the server is on this machine |
+| `desktop/` | Electron: start the server, the `circles://` protocol, the window | anything about people |
+
+## Rules that matter most
+
+- **Every date, delay and ring comes from `circles-core`.** No other layer works one out.
+- **The HTTP API is the only way to the data.** Only the admin commands that must work with no server
+  open the file, under the server's lock.
+- **Everything belongs to a person.** A conversation, a promise, a thread and an event each have at
+  least one.
+- **What an agent does carries its name**, and shows on Today until it is checked.
+- **Parity:** one definition of an operation makes its route and its MCP tool.
+- **Fast is tested.** The time budgets in `docs/plan.md` are held by tests in CI.
+- **Offline:** nothing at run time needs the network.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `scripts/checks.sh` | The fast tier: the pre-push check and CI's `CI passed` |
+| `scripts/install-hooks.sh` | Installs the pre-push hook that runs it |
+| `scripts/secrets.sh` | gitleaks over the history (needs `gitleaks`) |
+| `cargo test --workspace` | The Rust tests; the toolchain is pinned in `rust-toolchain.toml` |
+
+A new crate under `crates/` is picked up with no change to the scripts. New commands are listed here
+by the issues that create them.
