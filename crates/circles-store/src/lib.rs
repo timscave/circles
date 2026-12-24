@@ -71,13 +71,14 @@ impl Store {
     /// Writes one change in the file and in memory: every record or none.
     ///
     /// `based_on` is the version the caller had seen. The write is refused when a record it touches
-    /// has changed since.
+    /// has changed since. `entry` is asked for once the book is as the write leaves it, with its
+    /// version: what is answered to a write is kept with it.
     pub fn commit(
         &mut self,
         book: &mut Book,
-        entry: &Entry,
         changes: &[Change],
         based_on: Option<u64>,
+        entry: impl FnOnce(&Book, u64) -> Entry,
     ) -> Result<u64> {
         if let Some(based_on) = based_on {
             let stale = log::touched_since(&self.connection, changes, based_on)?;
@@ -87,7 +88,8 @@ impl Store {
         }
         book.apply(changes)?;
         let version = book.version + 1;
-        match self.write(version, entry, changes) {
+        let entry = entry(book, version);
+        match self.write(version, &entry, changes) {
             Ok(()) => {
                 book.version = version;
                 Ok(version)

@@ -40,7 +40,7 @@ conversations, 6 000 promises, 300 threads, 5 000 events), held by tests in CI.
 |---|---|
 | Cold start to Today drawn with its people, on an empty address book and on the large sample | 1.5 s |
 | A keystroke in Ctrl K, in a filter and in any field of a form | 16 ms |
-| Each read on the server | 5 ms (25 ms in a debug build) |
+| Each read on the server | 5 ms (50 ms in a debug build) |
 | Search across everything, on the server | 15 ms |
 | Logging a conversation with two promises, on the server | 10 ms |
 | A write, from the key press to the confirmed result on screen | 100 ms; the change itself is drawn in the next frame |

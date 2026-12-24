@@ -270,6 +270,20 @@ impl Book {
         }
     }
 
+    /// Looks at the book as these changes would leave it, and leaves it as it was.
+    pub fn trial<T>(
+        &mut self,
+        changes: &[Change],
+        look: impl FnOnce(&Self) -> T,
+    ) -> Result<T, Broken> {
+        let last_id = self.last_id;
+        self.apply(changes)?;
+        let seen = look(self);
+        self.take_back(changes);
+        self.last_id = last_id;
+        Ok(seen)
+    }
+
     /// Whether another record names this one.
     fn is_named(&self, id: Id) -> bool {
         fn pairs(set: &std::collections::BTreeSet<(Id, Id)>, id: Id) -> bool {
@@ -346,6 +360,11 @@ impl Book {
         thread: Id,
     ) -> impl DoubleEndedIterator<Item = &Conversation> {
         dated(&self.index.thread_conversations, thread).filter_map(|id| self.conversation(id))
+    }
+
+    /// The numbers of the conversations, the latest first.
+    pub fn latest_conversation_ids(&self) -> impl Iterator<Item = Id> {
+        self.index.conversations.iter().rev().map(|&(_, id)| id)
     }
 
     /// Every conversation, the latest first.

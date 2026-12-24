@@ -1,0 +1,350 @@
+[
+  {
+    "kind": "read",
+    "name": "get_today",
+    "route": "GET /v1/today",
+    "tool": "get_today"
+  },
+  {
+    "kind": "read",
+    "name": "list_people",
+    "route": "GET /v1/people",
+    "tool": "list_people"
+  },
+  {
+    "kind": "read",
+    "name": "get_person",
+    "route": "GET /v1/people/{person}",
+    "tool": "get_person"
+  },
+  {
+    "kind": "read",
+    "name": "list_conversations",
+    "route": "GET /v1/conversations",
+    "tool": "list_conversations"
+  },
+  {
+    "kind": "read",
+    "name": "get_conversation",
+    "route": "GET /v1/conversations/{conversation}",
+    "tool": "get_conversation"
+  },
+  {
+    "kind": "read",
+    "name": "list_organizations",
+    "route": "GET /v1/organizations",
+    "tool": "list_organizations"
+  },
+  {
+    "kind": "read",
+    "name": "get_organization",
+    "route": "GET /v1/organizations/{organization}",
+    "tool": "get_organization"
+  },
+  {
+    "kind": "read",
+    "name": "list_promises",
+    "route": "GET /v1/promises",
+    "tool": "list_promises"
+  },
+  {
+    "kind": "read",
+    "name": "list_threads",
+    "route": "GET /v1/threads",
+    "tool": "list_threads"
+  },
+  {
+    "kind": "read",
+    "name": "get_thread",
+    "route": "GET /v1/threads/{thread}",
+    "tool": "get_thread"
+  },
+  {
+    "kind": "read",
+    "name": "get_calendar",
+    "route": "GET /v1/calendar",
+    "tool": "get_calendar"
+  },
+  {
+    "kind": "read",
+    "name": "get_event",
+    "route": "GET /v1/events/{event}",
+    "tool": "get_event"
+  },
+  {
+    "kind": "read",
+    "name": "search",
+    "route": "GET /v1/search",
+    "tool": "search"
+  },
+  {
+    "kind": "read",
+    "name": "find_names",
+    "route": "GET /v1/names",
+    "tool": "find_names"
+  },
+  {
+    "kind": "read",
+    "name": "list_circles",
+    "route": "GET /v1/circles",
+    "tool": "list_circles"
+  },
+  {
+    "kind": "read",
+    "name": "list_agents",
+    "route": "GET /v1/agents",
+    "tool": "list_agents"
+  },
+  {
+    "kind": "add",
+    "name": "add_person",
+    "route": "POST /v1/people",
+    "tool": "add_person"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_person",
+    "route": "PATCH /v1/people/{person}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "set_rhythm",
+    "route": "PUT /v1/people/{person}/rhythm",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "wait_a_week",
+    "route": "POST /v1/people/{person}/wait",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "delete_person",
+    "route": "DELETE /v1/people/{person}",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "add_role",
+    "route": "POST /v1/people/{person}/roles",
+    "tool": "add_role"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_role",
+    "route": "PATCH /v1/people/{person}/roles/{entry}",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "add_study",
+    "route": "POST /v1/people/{person}/studies",
+    "tool": "add_study"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_study",
+    "route": "PATCH /v1/people/{person}/studies/{entry}",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "add_fact",
+    "route": "POST /v1/facts",
+    "tool": "add_fact"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_fact",
+    "route": "PATCH /v1/facts/{entry}",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "remove_entry",
+    "route": "DELETE /v1/entries/{entry}",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "set_birthday",
+    "route": "PUT /v1/people/{person}/birthday",
+    "tool": "set_birthday"
+  },
+  {
+    "kind": "add",
+    "name": "add_organization",
+    "route": "POST /v1/organizations",
+    "tool": "add_organization"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_organization",
+    "route": "PATCH /v1/organizations/{organization}",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "delete_organization",
+    "route": "DELETE /v1/organizations/{organization}",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "log_conversation",
+    "route": "POST /v1/conversations",
+    "tool": "log_conversation"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_conversation",
+    "route": "PATCH /v1/conversations/{conversation}",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "remove_conversation",
+    "route": "DELETE /v1/conversations/{conversation}",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "add_promise",
+    "route": "POST /v1/promises",
+    "tool": "add_promise"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_promise",
+    "route": "PATCH /v1/promises/{promise}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "keep_promise",
+    "route": "POST /v1/promises/{promise}/keep",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "let_go_promise",
+    "route": "POST /v1/promises/{promise}/let-go",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "reopen_promise",
+    "route": "POST /v1/promises/{promise}/reopen",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "remove_promise",
+    "route": "DELETE /v1/promises/{promise}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "start_thread",
+    "route": "POST /v1/threads",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "edit_thread",
+    "route": "PATCH /v1/threads/{thread}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "close_thread",
+    "route": "POST /v1/threads/{thread}/close",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "reopen_thread",
+    "route": "POST /v1/threads/{thread}/reopen",
+    "tool": null
+  },
+  {
+    "kind": "add",
+    "name": "add_event",
+    "route": "POST /v1/events",
+    "tool": "add_event"
+  },
+  {
+    "kind": "edit",
+    "name": "edit_event",
+    "route": "PATCH /v1/events/{event}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "event_did_not_happen",
+    "route": "POST /v1/events/{event}/missed",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "remove_event",
+    "route": "DELETE /v1/events/{event}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "add_circle",
+    "route": "POST /v1/circles",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "edit_circle",
+    "route": "PATCH /v1/circles/{circle}",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "delete_circle",
+    "route": "DELETE /v1/circles/{circle}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "add_agent",
+    "route": "POST /v1/agents",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "pause_agent",
+    "route": "POST /v1/agents/{agent}/pause",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "resume_agent",
+    "route": "POST /v1/agents/{agent}/resume",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "remove_agent",
+    "route": "DELETE /v1/agents/{agent}",
+    "tool": null
+  },
+  {
+    "kind": "edit",
+    "name": "mark_checked",
+    "route": "POST /v1/recorded/checked",
+    "tool": null
+  },
+  {
+    "kind": "remove",
+    "name": "remove_recorded",
+    "route": "DELETE /v1/recorded/{record}",
+    "tool": null
+  }
+]
