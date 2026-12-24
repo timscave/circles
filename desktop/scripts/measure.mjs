@@ -2,10 +2,11 @@
  * How long the page takes in a real browser, with its layout and its paint: `npm run measure`.
  *
  * It builds the page for use with the mock mode in it, opens it on ten years in a headless Chromium,
- * and prints two medians of what is done there. The work is what the thread of the page computes:
- * scripts, styles, layout and paint. The other is what he waits, from the event of the key or the
- * click until the page has painted: it has the work, the refresh of the screen 60 times in a second,
- * and what other programs take. Measure when the machine does little else: the load is printed.
+ * and prints two medians of what is done there, and what the slow ones take. The work is what the
+ * thread of the page computes until it rests: scripts, styles, layout and paint. The other is what he
+ * waits, from the event of the key or the click until the page has painted: it has the refresh of the
+ * screen 60 times in a second, and what other programs take. Measure when the machine does little
+ * else: the load is printed.
  *
  *   CIRCLES_CHROMIUM  the browser, when it is not /usr/bin/chromium
  */
@@ -81,10 +82,15 @@ async function worked() {
   return metrics.find(({ name }) => name === "ThreadTime").value * 1000;
 }
 
+/** After this long the page has nothing left to do, in ms. */
+const REST = 60;
+
 /** `act` gives how long he waited for it. */
 async function measured(act) {
   const before = await worked();
   const waited = await act();
+  // What it draws after that is work too. Typed any faster than he does, the next letter would stop it.
+  await page.waitForTimeout(REST);
   return { waited, work: (await worked()) - before };
 }
 
@@ -97,26 +103,33 @@ async function timed(type, act, title) {
   });
 }
 
-function median(all) {
+/** What `part` of them are below. */
+function below(part, all) {
   const sorted = all.toSorted((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)].toFixed(1);
+  return sorted[Math.floor(sorted.length * part)].toFixed(1);
 }
 
 /** The first ones warm the code up. */
 function say(what, all) {
   const times = all.slice(5);
   const [work, waited] = [times.map((one) => one.work), times.map((one) => one.waited)];
-  console.log(`${what}: ${median(work)} ms of work, painted after ${median(waited)} ms`);
+  console.log(
+    `${what}: ${below(0.5, work)} ms of work, painted after ${below(0.5, waited)} ms, ` +
+      `one in ten over ${below(0.9, work)} ms of work`,
+  );
 }
 
 /** Names of the address book. Each letter asks for something new: what was asked is in memory. */
-const NAMES = ["hanna be", "stefan", "viktor", "birgit", "matteo", "janina"];
+const NAMES =
+  "hanna stefan viktor birgit matteo janina oriane quentin gaspard kilian wanda ximena".split(" ");
 
 /** Types them, a real key at a time. */
 async function typed(what, field) {
   const times = [];
   for (const name of NAMES) {
     await field.fill("");
+    // What clearing it draws is not the work of the next letter.
+    await page.waitForTimeout(REST);
     for (const letter of name) times.push(await timed("keydown", () => page.keyboard.type(letter)));
   }
   say(what, times);
