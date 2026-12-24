@@ -38,7 +38,7 @@ test.each([
   ["/people?circle=2", "Workshop", "People"],
   ["/people/9", "Lea Petit", "People"],
   ["/organizations", "Organizations", "Organizations"],
-  ["/organizations/2", "Organization", "Organizations"],
+  ["/organizations/6", "Corner Bakery", "Organizations"],
   ["/settings/agents", "Settings", "Settings"],
 ])("%s opens its screen, and its place is lit", async (at, name, place) => {
   await open(at);

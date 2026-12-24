@@ -6,8 +6,8 @@ import { Section } from "../../parts/Section";
 import { Select } from "../../parts/Select";
 import { FactForm } from "../../profile/FactForm";
 import { FactLine } from "../../profile/FactLine";
-import { factRow } from "../../profile/factRow";
-import type { FactView, PersonView } from "../../store";
+import { byLabel, factRow } from "../../profile/factRow";
+import type { PersonView } from "../../store";
 import { BirthdayForm } from "./BirthdayForm";
 
 const KINDS = [
@@ -43,16 +43,6 @@ function AddPersonal({ person: { id, profile }, onClose }: AddPersonalProps) {
   );
 }
 
-/** What is good to know, under what each line is about when it says so. */
-function byLabel(facts: readonly FactView[]): readonly [string, readonly FactView[]][] {
-  const rows = new Map<string, FactView[]>();
-  for (const fact of facts) {
-    const label = fact.label || "Good to know";
-    rows.set(label, [...(rows.get(label) ?? []), fact]);
-  }
-  return [...rows];
-}
-
 /** The number of the birthday among the entries, which begin at 1. */
 const BIRTHDAY = 0;
 
@@ -80,7 +70,7 @@ export function PersonalSection({ person }: { readonly person: PersonView }) {
         inWords: true,
       }),
     ...byLabel(good_to_know).map(([label, facts]) =>
-      factRow({ ...shared, kind: "good_to_know", label, facts }),
+      factRow({ ...shared, kind: "good_to_know", label, one: "Good to know", facts }),
     ),
   ];
   const facts = rows.filter((row) => row !== false);

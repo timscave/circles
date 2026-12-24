@@ -128,18 +128,39 @@ fn add_organization(input: AddOrganizationInput, context: &Context<'_>) -> Resul
     one.website = line(&input.website, "The website")?;
     one.linkedin = line(&input.linkedin, "The LinkedIn link")?;
     one.address = line(&input.address, "The address")?;
-    if !input.note.trim().is_empty() {
-        one.facts.push(Fact {
-            entry: 1,
-            kind: FactKind::KeepInMind,
-            label: String::new(),
-            text: written(&input.note, "The note")?,
-            mark: context.mark(),
-        });
-    }
+    set_note(&mut one, &input.note, context)?;
     let did = format!("Added {}.", one.name);
     draft.add(one);
     Ok(draft.plan(did, id))
+}
+
+/// Writes the note of the form: the first thing to keep in mind.
+fn set_note(one: &mut Organization, note: &str, context: &Context<'_>) -> Result<(), Problem> {
+    let is_note = |fact: &Fact| fact.kind == FactKind::KeepInMind;
+    let there = one.facts.iter().position(is_note);
+    if note.trim().is_empty() {
+        there.map(|at| one.facts.remove(at));
+        return Ok(());
+    }
+    let text = written(note, "The note")?;
+    match there {
+        Some(at) if one.facts[at].text == text => {}
+        Some(at) => {
+            let fact = &mut one.facts[at];
+            fact.text = text;
+            if let Some(mark) = &mut fact.mark {
+                mark.checked = true;
+            }
+        }
+        None => one.facts.push(Fact {
+            entry: one.next_entry(),
+            kind: FactKind::KeepInMind,
+            label: String::new(),
+            text,
+            mark: context.mark(),
+        }),
+    }
+    Ok(())
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
@@ -162,6 +183,9 @@ pub struct EditOrganizationInput {
     pub linkedin: Option<String>,
     #[serde(default)]
     pub address: Option<String>,
+    /// The first thing to keep in mind about it. An empty text takes it off.
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 define_write! {
@@ -191,6 +215,9 @@ fn edit_organization(input: EditOrganizationInput, context: &Context<'_>) -> Res
         if let Some(text) = given {
             *field = line(text, what)?;
         }
+    }
+    if let Some(note) = &input.note {
+        set_note(&mut one, note, context)?;
     }
     if one == *before {
         return Err(nothing_to_do("Nothing to change."));

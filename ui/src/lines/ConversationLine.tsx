@@ -27,7 +27,9 @@ export function ConversationLine({ conversation, withPeople }: ConversationLineP
       }
       tail={
         withPeople && (
-          <PeopleLine people={people}>{new Intl.ListFormat("en-GB").format(names)}</PeopleLine>
+          <span className="conversation-with">
+            <PeopleLine people={people}>{new Intl.ListFormat("en-GB").format(names)}</PeopleLine>
+          </span>
         )
       }
     >

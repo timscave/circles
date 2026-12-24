@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 use super::{Page, define_read, people::facts};
 use crate::names::{self, begins_words, organization_line, role_line};
 use crate::views::{
-    ConversationView, FactView, OrganizationLine, PersonLine, PersonRef, PromiseView, ThreadRef,
-    how_text, kind_text,
+    ConversationView, FactView, OrganizationLine, Part, PersonLine, PersonRef, PromiseView,
+    ThreadRef, how_text, kind_text,
 };
 use crate::{Context, Problem, Ref, links};
 
@@ -106,6 +106,8 @@ pub struct OrganizationView {
     /// Who had one, or studied there.
     pub before: Vec<Before>,
     pub keep_in_mind: Vec<FactView>,
+    /// The same for its card while he knows nobody there: why it is here, with the people it names.
+    pub why_here: Vec<Part>,
     /// The open promises with the people there now, the soonest first.
     pub promises: Vec<PromiseView>,
     pub conversations_total: usize,
@@ -174,6 +176,14 @@ fn get_organization(
     let threads = book.organization_threads(id);
     let promises = book.organization_promises(id, context.now);
     let facts = |kind| facts(context, &one.facts, kind);
+    let keep_in_mind = facts(FactKind::KeepInMind);
+    let is_empty = book.here_now(id).next().is_none() && book.here_before(id).next().is_none();
+    let why_here = if is_empty {
+        let notes: Vec<_> = keep_in_mind.iter().map(|fact| &*fact.text).collect();
+        context.linked(&notes.join("\n"))
+    } else {
+        Vec::new()
+    };
     Ok(OrganizationView {
         line: context.organization_view(one),
         kind_text: kind_text(one.kind).to_owned(),
@@ -222,7 +232,8 @@ fn get_organization(
                 was: was(tie),
             })
             .collect(),
-        keep_in_mind: facts(FactKind::KeepInMind),
+        keep_in_mind,
+        why_here,
         promises: promises
             .into_iter()
             .map(|(due, one)| context.promise_due_on(one, due))

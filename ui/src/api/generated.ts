@@ -416,6 +416,8 @@ export interface EditOrganizationInput {
   readonly kind?: OrganizationKind | null;
   readonly linkedin?: string | null;
   readonly name?: string | null;
+  /** The first thing to keep in mind about it. An empty text takes it off. */
+  readonly note?: string | null;
   readonly organization: Ref;
   readonly sector?: string | null;
   readonly size?: string | null;
@@ -955,6 +957,8 @@ export interface OrganizationView {
   readonly via?: string | null;
   readonly website: string;
   readonly website_link?: string | null;
+  /** The same for its card while he knows nobody there: why it is here, with the people it names. */
+  readonly why_here: readonly Part[];
 }
 
 /** How a thread ended. */

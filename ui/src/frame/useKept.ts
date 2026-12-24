@@ -2,20 +2,22 @@ import { startTransition, useOptimistic } from "react";
 import { useLocation, useNavigate } from "react-router";
 
 /**
- * A text the screen keeps in its address, such as its filter: Back from a page comes to the list as he
- * left it. A field shows the letter at once, and the address follows.
+ * The texts the screen keeps in its address, such as its filter: Back from a page comes to the list as he
+ * left it. A field shows the letter at once, and the address follows. Used once to a screen: each text
+ * is written next to the others as they are shown, since the address may still be behind them.
  */
-export function useKept(name: string): readonly [string, (text: string) => void] {
+export function useKept() {
   const { search } = useLocation();
   const navigate = useNavigate();
-  const [text, show] = useOptimistic(new URLSearchParams(search).get(name) ?? "");
-  const keep = (next: string) =>
+  const [shown, show] = useOptimistic(search);
+  const kept = new URLSearchParams(shown);
+  const keep = (name: string, text: string) =>
     startTransition(async () => {
-      show(next);
-      const now = new URLSearchParams(search);
-      if (next) now.set(name, next);
-      else now.delete(name);
-      await navigate({ search: now.toString() }, { replace: true, preventScrollReset: true });
+      const next = new URLSearchParams(shown);
+      if (text) next.set(name, text);
+      else next.delete(name);
+      show(next.toString());
+      await navigate({ search: next.toString() }, { replace: true, preventScrollReset: true });
     });
-  return [text, keep];
+  return { kept: (name: string): string => kept.get(name) ?? "", keep };
 }

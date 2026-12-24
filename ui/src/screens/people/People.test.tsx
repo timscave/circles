@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { openApp } from "../../test/app";
 
@@ -47,6 +47,15 @@ it("filters by name or organization, and Back comes to the same list", async () 
 
   await user.click(screen.getByRole("link", { name: "People" }));
   await waitFor(() => expect(filter().value).toBe(""));
+});
+
+it("keeps the order when he types before the address has it", async () => {
+  const { address } = await openApp("/people");
+  await title("People");
+  fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "name" } });
+  fireEvent.change(filter(), { target: { value: "north" } });
+  await waitFor(() => expect(address()).toBe("/people?sort=name&filter=north"));
+  expect(names()).toEqual(["Ivo Lund", "Paul Stern"]);
 });
 
 it("offers to add the name that nobody has", async () => {
