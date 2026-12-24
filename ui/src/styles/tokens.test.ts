@@ -32,7 +32,7 @@ const TEXT: Readonly<Record<string, readonly string[]>> = {
   hint: ["paper", "white", "tint"],
   "blue-t": ["paper", "white", "tint", "lit"],
   late: ["paper", "white", "tint", "lit"],
-  paper: ["ink"],
+  paper: ["ink", "late"],
   white: ["blue"],
   "side-t": ["ink", "ink-2"],
   "side-m": ["ink", "ink-2"],

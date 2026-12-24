@@ -1,0 +1,76 @@
+.labelled {
+  min-width: 0;
+}
+.label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--slate);
+  font-size: 12.5px;
+}
+.compact .label,
+.card .label,
+.field-row .label {
+  margin-bottom: 4px;
+}
+.optional {
+  margin-left: 3px;
+  color: var(--hint);
+}
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--late);
+  font-size: 12.5px;
+}
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--field-height, 38px);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--white);
+}
+.field:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.field:has([aria-invalid]) {
+  border-color: var(--late);
+}
+.field :is(input, textarea) {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+.field :is(input, textarea)::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+.field > textarea {
+  field-sizing: content;
+  resize: none;
+  min-height: calc(var(--lines) * 21px + 13px);
+  padding: 6px 10px 7px;
+  line-height: 1.5;
+}
+.field-filter {
+  gap: 8px;
+  width: 250px;
+  min-height: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--hint);
+  font-size: 13.5px;
+}
+.field-filter input {
+  padding: 0;
+  color: var(--ink);
+  appearance: none;
+}
+.field-filter input::-webkit-search-cancel-button {
+  display: none;
+}

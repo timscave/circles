@@ -1,0 +1,48 @@
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import "./Modal.css";
+
+interface ModalProps {
+  readonly look: "panel" | "dialog" | "box";
+  /** Its name for a screen reader. */
+  readonly label: string;
+  /** Called by Esc. */
+  readonly onClose: () => void;
+  readonly children: ReactNode;
+}
+
+/**
+ * Over the page, which cannot be used until it closes. Tab stays inside and the focus goes back to
+ * where it was: the browser's own dialog does both. The focus starts in the field that asks for it
+ * with `autoFocus`, else in the first one, else on Cancel, so that Enter alone never deletes.
+ */
+export function Modal({ look, label, onClose, children }: ModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const open = dialog.current;
+    if (!open) return;
+    open.showModal();
+    const places = [
+      "[data-autofocus]",
+      "input:not([type=checkbox]), textarea, select",
+      "footer button",
+    ];
+    const start = places.map((place) => open.querySelector<HTMLElement>(place)).find(Boolean);
+    start?.focus();
+    return () => open.close();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      className={`modal modal-${look}`}
+      aria-label={label}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      // The browser closes it by itself on a second Esc.
+      onClose={() => dialog.current?.open === false && onClose()}
+    >
+      {children}
+    </dialog>
+  );
+}

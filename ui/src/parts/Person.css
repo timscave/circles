@@ -1,0 +1,87 @@
+.initials {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 600;
+  line-height: 1.45;
+  background: var(--c-tint, var(--org-mark));
+  color: var(--c, var(--slate));
+}
+.initials.square {
+  border-radius: 28%;
+  font-size: 11.5px;
+}
+.initials-18 {
+  width: 18px;
+  height: 18px;
+  font-size: 8px;
+}
+.initials-20 {
+  width: 20px;
+  height: 20px;
+  font-size: 8.5px;
+}
+.initials-22 {
+  width: 22px;
+  height: 22px;
+  font-size: 9.5px;
+}
+.initials-24 {
+  width: 24px;
+  height: 24px;
+  font-size: 9.5px;
+}
+.initials-26 {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+}
+.initials-30 {
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+}
+.initials-36 {
+  width: 36px;
+  height: 36px;
+  font-size: 12.5px;
+}
+.initials-42 {
+  width: 42px;
+  height: 42px;
+  font-size: 14.5px;
+}
+.initials-56 {
+  width: 56px;
+  height: 56px;
+  font-size: 19px;
+}
+.initials-64 {
+  width: 64px;
+  height: 64px;
+  font-size: 21.5px;
+}
+.person {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.person > svg {
+  position: absolute;
+  inset: 0;
+}
+.people-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--slate);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.people-line > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

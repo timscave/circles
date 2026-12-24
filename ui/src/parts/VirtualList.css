@@ -1,0 +1,10 @@
+.virtual-list {
+  --between: 28px;
+  position: relative;
+}
+.virtual-list > li {
+  position: absolute;
+  left: calc(var(--column) * (100% + var(--between)) / var(--columns));
+  width: calc((100% + var(--between)) / var(--columns) - var(--between));
+  scroll-margin: 24px 0;
+}

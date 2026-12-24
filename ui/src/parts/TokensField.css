@@ -1,0 +1,43 @@
+.tokens {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 7px;
+}
+.token {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px 3px 9px;
+  border-radius: 5px;
+  background: var(--tint);
+  font-weight: 500;
+}
+.token:has(> .initials) {
+  padding-left: 4px;
+}
+.token > button {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: -2px;
+  border-radius: 4px;
+  color: var(--slate);
+}
+.token > button:hover {
+  background: var(--lit);
+  color: var(--ink);
+}
+.field.tokens > input {
+  min-width: 90px;
+  height: 26px;
+  padding: 0 4px;
+  font-size: 13.5px;
+}
+.field.tokens > input::placeholder {
+  color: var(--slate);
+}
+.compact .tokens,
+.card .tokens {
+  padding: 3px 9px;
+}

@@ -1,5 +1,8 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
+
+// A test of a time budget measures the wall clock, so no other test file may run beside it.
+const TIMING = "**/*.timing.test.{ts,tsx}";
 
 export default defineConfig({
   plugins: [react()],
@@ -12,5 +15,25 @@ export default defineConfig({
     setupFiles: ["src/test/setup.ts"],
     // These measure no time: the limit only stops one that hangs, and a busy machine is slow.
     testTimeout: 30_000,
+    // One group after the other: every other file in parallel, then the timing ones.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "tests",
+          exclude: [...configDefaults.exclude, TIMING],
+          sequence: { groupOrder: 0 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "timing",
+          include: [TIMING],
+          fileParallelism: false,
+          sequence: { groupOrder: 1 },
+        },
+      },
+    ],
   },
 });
