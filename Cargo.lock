@@ -102,6 +102,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "circles-ops"
+version = "0.0.0"
+dependencies = [
+ "circles-core",
+ "proptest",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "core_detect"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
