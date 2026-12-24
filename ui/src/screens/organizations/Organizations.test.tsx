@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { openApp } from "../../test/app";
 
@@ -34,8 +34,9 @@ it("filters by name or city, and puts them in the order he picks", async () => {
   screen.getByText("2 of 3 organizations");
 
   await user.click(screen.getByRole("link", { name: "Hill School" }));
-  await waitFor(() => expect(address()).toMatch(/^\/organizations\/\d+$/));
-  await router.navigate(-1);
+  await screen.findByRole("heading", { level: 1, name: "Hill School" });
+  expect(address()).toMatch(/^\/organizations\/\d+$/);
+  await act(() => router.navigate(-1));
   await title();
   expect(names()).toEqual(["Corner Bakery", "Hill School"]);
 });
