@@ -364,6 +364,11 @@ export interface DeletePersonInput {
   readonly person: Ref;
 }
 
+export interface EditAgentInput {
+  readonly agent: number;
+  readonly may: Access;
+}
+
 export interface EditCircleInput {
   readonly circle: Ref;
   readonly colour?: Colour | null;
@@ -1239,6 +1244,8 @@ export interface Status {
   readonly counts: Counts;
   /** The file of the address book. */
   readonly file: string;
+  /** The program that has it open, by its whole path: what an agent runs with `mcp`. */
+  readonly program: string;
   /** How many changes were made to it. */
   readonly version: number;
 }
@@ -1412,6 +1419,7 @@ export interface Writes {
   delete_circle: DeleteCircleInput;
   delete_organization: DeleteOrganizationInput;
   delete_person: DeletePersonInput;
+  edit_agent: EditAgentInput;
   edit_circle: EditCircleInput;
   edit_conversation: EditConversationInput;
   edit_event: EditEventInput;
@@ -1460,6 +1468,7 @@ export const ROUTES: Readonly<
   delete_circle: { method: "DELETE", path: "/v1/circles/{circle}" },
   delete_organization: { method: "DELETE", path: "/v1/organizations/{organization}" },
   delete_person: { method: "DELETE", path: "/v1/people/{person}" },
+  edit_agent: { method: "PATCH", path: "/v1/agents/{agent}" },
   edit_circle: { method: "PATCH", path: "/v1/circles/{circle}" },
   edit_conversation: { method: "PATCH", path: "/v1/conversations/{conversation}" },
   edit_event: { method: "PATCH", path: "/v1/events/{event}" },

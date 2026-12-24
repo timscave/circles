@@ -141,7 +141,7 @@ fn an_agent_does_not_change_a_birthday() {
 }
 
 #[test]
-fn an_agent_is_paused_resumed_and_removed() {
+fn an_agent_is_paused_resumed_changed_and_removed() {
     let mut desk = desk();
     let scribe = desk.as_agent();
     desk.as_him();
@@ -149,6 +149,10 @@ fn an_agent_is_paused_resumed_and_removed() {
     desk.tell("pause_agent", it.clone());
     assert_eq!(desk.code("pause_agent", it.clone()), Code::Refused);
     desk.tell("resume_agent", it.clone());
+    let less = json!({ "agent": scribe, "may": "read_only" });
+    let told = desk.tell("edit_agent", less.clone());
+    assert_eq!(told.did, "Scribe only reads now.");
+    assert_eq!(desk.code("edit_agent", less), Code::Refused);
     let same = json!({ "name": "scribe", "may": "read_only" });
     assert_eq!(desk.code("add_agent", same.clone()), Code::Exists);
     desk.tell("remove_agent", it.clone());

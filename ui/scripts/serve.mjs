@@ -26,7 +26,8 @@ function pass(from, to) {
     new URL(from.originalUrl, server.url),
     { method: from.method, headers: { ...headers, authorization: `Bearer ${server.token}` } },
     (answer) => {
-      to.writeHead(answer.statusCode, answer.headers);
+      // At once: the page counts as connected when its stream has begun, before anything comes on it.
+      to.writeHead(answer.statusCode, answer.headers).flushHeaders();
       answer.on("error", () => to.destroy());
       answer.pipe(to);
     },

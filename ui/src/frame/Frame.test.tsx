@@ -43,7 +43,8 @@ test.each([
 ])("%s opens its screen, and its place is lit", async (at, name, place) => {
   await open(at);
   await title(name);
-  const lit = screen.getAllByRole("link").filter((link) => link.ariaCurrent === "page");
+  const places = within(document.querySelector(".sidebar") as HTMLElement).getAllByRole("link");
+  const lit = places.filter((link) => link.ariaCurrent === "page");
   expect(lit.map((link) => link.textContent?.replace(/\d+$/, "").trim())).toEqual([place]);
 });
 

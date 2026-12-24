@@ -1,5 +1,6 @@
 /** What the screens use. Nothing else of this folder is for them. */
 export type * from "../api/generated";
+export { EXPORT, useFile } from "./file";
 export {
   type Preview,
   useAsk,

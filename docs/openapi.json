@@ -1900,6 +1900,60 @@
         "title": "DeletePersonInput",
         "type": "object"
       },
+      "EditAgentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "agent": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "based_on": {
+            "default": null,
+            "description": "The version you had seen. The write is refused when what it touches has changed since.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Say what it would do and change nothing.",
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "default": null,
+            "description": "A text you choose, for a write you may send again. The same key a second time answers with\nthe first result and changes nothing.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "may": {
+            "$ref": "#/components/schemas/Access"
+          },
+          "patch": {
+            "default": false,
+            "description": "Answer with the records it changed too, for a client that holds the address book.",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": null,
+            "description": "Why, in a few words. It is kept with the change.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "agent",
+          "may"
+        ],
+        "title": "EditAgentInput",
+        "type": "object"
+      },
       "EditCircleInput": {
         "additionalProperties": false,
         "properties": {
@@ -6583,6 +6637,10 @@
             "description": "The file of the address book.",
             "type": "string"
           },
+          "program": {
+            "description": "The program that has it open, by its whole path: what an agent runs with `mcp`.",
+            "type": "string"
+          },
           "version": {
             "description": "How many changes were made to it.",
             "format": "uint64",
@@ -6592,6 +6650,7 @@
         },
         "required": [
           "file",
+          "program",
           "version",
           "counts",
           "backups"
@@ -7454,6 +7513,51 @@
           "$ref": "#/components/schemas/RemoveAgentInput"
         },
         "x-kind": "remove"
+      },
+      "patch": {
+        "description": "Changes what an agent may do. Its key stays the same.",
+        "operationId": "edit_agent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditAgentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteResult"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "Edit an agent",
+        "x-agents": false,
+        "x-input": {
+          "$ref": "#/components/schemas/EditAgentInput"
+        },
+        "x-kind": "edit"
       }
     },
     "/v1/agents/{agent}/pause": {

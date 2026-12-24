@@ -16,6 +16,8 @@ interface FormProps {
   readonly disabled?: boolean;
   /** The button deletes something. */
   readonly danger?: boolean;
+  /** There is nothing left to cancel: only the button that closes it. */
+  readonly isLast?: boolean;
   /** Left of the buttons: what saving does, such as where the next contact lands. */
   readonly note?: ReactNode;
   /** What went wrong, with what to do next. */
@@ -24,7 +26,8 @@ interface FormProps {
 }
 
 function Form(props: FormProps) {
-  const { title, onClose, onSubmit, submit, disabled, danger, note, error, children } = props;
+  const { title, onClose, onSubmit, submit, disabled, danger, isLast } = props;
+  const { note, error, children } = props;
 
   const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     if (event.key !== "Enter" || event.defaultPrevented) return;
@@ -59,7 +62,7 @@ function Form(props: FormProps) {
       )}
       <footer>
         <div className="form-note mono">{note}</div>
-        <Button onClick={onClose}>Cancel</Button>
+        {!isLast && <Button onClick={onClose}>Cancel</Button>}
         <Button type="submit" look={danger ? "danger" : "main"} disabled={disabled}>
           {submit}
         </Button>

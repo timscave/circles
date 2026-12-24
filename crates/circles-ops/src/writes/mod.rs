@@ -64,6 +64,7 @@ pub static ALL: &[Write] = &[
     circles::EDIT_CIRCLE,
     circles::DELETE_CIRCLE,
     agents::ADD_AGENT,
+    agents::EDIT_AGENT,
     agents::PAUSE_AGENT,
     agents::RESUME_AGENT,
     agents::REMOVE_AGENT,
