@@ -1,0 +1,128 @@
+# The desktop shell
+
+`desktop/`: an Electron window onto the server (D1, D2, D4). It starts `circles serve`, shows the page
+and knows nothing about people.
+
+## Starting
+
+The main process looks for the server and opens the window at the same time. The page's files come
+from the shell, so the page draws before the server is ready, and its first requests wait for it.
+There is no sign-in: the window opens on the page.
+
+1. `server.json` in the data directory names a server. If its process is there and `/v1/health`
+   answers for that process, that server is used.
+2. Otherwise the shell runs `circles serve --data-dir <directory>` and looks for its `server.json`
+   every 15 ms.
+3. Exit code 3 means that another server holds the directory: back to 1.
+
+After 30 seconds it gives up and says so.
+
+**A server from before an update.** An agent may have left a server of the old version running when
+the app was updated. The shell compares the version in `server.json` with what its own binary answers
+to `--version`. An older server is stopped, whoever started it, and one of this version takes its
+place. This happens once in a launch, so that the shell never fights with something that starts the
+old one again. A newer server is used as it is: an old binary may not read its file.
+
+A server the shell started is stopped when the app quits: SIGTERM, then SIGKILL after 5 seconds. One
+that was already running is left alone. When the app itself was killed, its server stays. The hash of
+that server's token is in `server-record`, so the next launch knows it as its own and stops it on
+quitting.
+
+## What the shell asks of the server
+
+| What | How |
+|---|---|
+| Starting | `circles serve --data-dir <directory>`, in the foreground, as the process that was started. It makes the directory when there is none, takes any free port on `127.0.0.1` and asks nothing. |
+| The data directory | `--data-dir`, or `CIRCLES_DATA_DIR`, or `$XDG_DATA_HOME/circles` when that is an absolute path, or `~/.local/share/circles`. An empty variable counts as not set. |
+| `server.json` | In the data directory, mode 0600, written whole (under another name, then renamed) once the server takes requests, and removed when it stops: `{"pid": 4242, "port": 41873, "url": "http://127.0.0.1:41873", "token": "…", "version": "0.1.0"}`. The shell reads all of them but `port`. `url` has no `/` at its end. The token is new at each launch. |
+| `GET /v1/health` | 200 and `{"app": "circles", "version": "0.1.0", "pid": 4242}`, without a token and within 2 seconds. `pid` is the one in `server.json`. The only route under `/v1` that needs no token. |
+| Every other route under `/v1` | `Authorization: Bearer <token>`, and 401 without it. |
+| Stopping | On SIGTERM it ends the event streams, finishes the requests it has and exits within 5 seconds. |
+| Exit codes | 3 when another process has the data directory. Any other one means that it did not start. |
+| Words | A failure is explained on stderr, which the shell keeps in `serve.log`. The token is never written there. |
+| `circles --version` | `circles 0.1.0` and nothing else, with exit code 0. |
+
+**A server nobody uses.** `circles mcp` starts one in the background when there is none, with
+`circles serve --quit-when-unused`. That server stops by itself after ten minutes in which nobody
+asked it anything and nobody followed its events. The shell never passes the flag, and never stops a
+server that has it unless it is older. While the window is open the page follows the events, which
+keeps the server there. A call to `/v1/health` does not count as use. A client whose server went away
+or was replaced reads `server.json` again.
+
+## Losing the server
+
+The shell notices at once when a server it started ends, and within 2 seconds when it did not start
+it. It tries again after 250 ms and after 1 s. If the server is lost once more, a plain page over the
+window says so in one sentence, with a Try again button. The reason and the server's last words are in
+`serve.log`, which the sentence names. The app's page stays under it with what was typed. A server
+that ran for a minute gets both attempts again.
+
+Requests made in the meantime wait. One that was under way fails with the code `server_unreachable`.
+
+## `circles://app`
+
+| Address | Answer |
+|---|---|
+| `/v1/…` | The server's answer. The token is added in the main process. |
+| a file of the page | The file, with the content policy |
+| any other path without an extension | `index.html`: it is one of the page's routes |
+
+- **The token.** The page's own `Authorization` header is dropped. Should an answer hold the token, in
+  a header or in the body, it is overwritten with stars.
+- **Streams** pass through as they arrive. When the page goes away, its event stream is closed on the
+  server.
+- **The content policy** is the app's own origin and `wasm-unsafe-eval`. There are no inline scripts or
+  styles and no `data:` addresses.
+- **Links to other places** (`https:`, `mailto:` and `tel:`) open in the system's own program, from an
+  ordinary link and from `window.open`. The window stays where it is.
+- **Everything else is refused**: requests to other addresses, new windows, leaving `circles://app`,
+  and every permission but writing to the clipboard.
+
+The shell itself asks nothing of the network. The page has no Node, no preload and no Electron. To
+save an export it makes a link with `download` to an address under `/v1` or to a blob, and Electron
+asks where to keep the file.
+
+## The window
+
+One instance: a second launch brings the first window forward. The window is 1280 by 800 the first
+time. Size, place and whether it was maximised are in `window.json`. A place that no screen shows any
+more is forgotten. The menu is not drawn and has no Edit menu, so Ctrl Z and Ctrl Shift Z reach the
+page.
+
+It is shown once the page has drawn, or after 3 seconds, and it has the colour of the paper,
+`#FBF8F3`, before that. The page should give its `html` the same colour.
+
+`window.json`, `server-record` and `serve.log` are in Electron's profile, `~/.config/Circles`.
+
+## The packages
+
+`npm run package` makes an AppImage and a .deb for x64. Both hold the binary in
+`resources/bin/circles` and the page in `resources/ui`. The .deb also puts `circles` on the PATH. The
+AppImage does not. Building them with the real binary in CI and opening them on a clean Ubuntu is #35.
+
+The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
+
+## In development
+
+| Command, in `desktop/` | What |
+|---|---|
+| `npm run dev` | Builds the server, the page and the shell, and opens the app with its data in `.dev-home/` |
+| `npm run dev -- --fake` | The same with the stand-ins of `fake/` for the server and the page |
+| `npm run smoke -- --fake` | Opens the app without drawing on a screen, looks at it from outside and closes it |
+
+| Variable | What |
+|---|---|
+| `CIRCLES_BINARY` | The server. Without it: `target/release/circles`, then `target/debug/circles`. |
+| `CIRCLES_UI` | The built page. Without it: `ui/dist`. |
+| `CIRCLES_DATA_DIR` | The data directory, as for the server |
+
+A package reads only the last one.
+
+## Tests
+
+- `desktop/test` opens no window: the life of the connection as a state machine, finding, starting,
+  replacing and stopping real processes, the protocol, the token across any split of a stream, the
+  links, the window's place.
+- `npm run smoke -- --fake` runs in CI on a virtual display (`e2e.yml`): the page is confined and
+  cannot read the token, links are handed on, streams, downloads, the second launch, the window's
+  place, the restart and the Try again page, against `desktop/fake`.
