@@ -67,6 +67,41 @@ fn today_says_who_and_what_to_bring_up() {
 }
 
 #[test]
+fn who_he_met_today_is_due_today_until_he_says_how_it_went() {
+    let mut desk = full();
+    let lunch =
+        json!({ "what": "Lunch", "with": ["Tom Weiss"], "on": "2026-12-22", "at": "12:00" });
+    desk.tell("add_event", lunch);
+    let today = desk.ask("get_today", json!({}));
+    assert_eq!(today["to_meet"][0]["event"]["ended"], "Ended 12:30");
+    assert_eq!(
+        today["to_meet"][0]["people"][0]["ring"],
+        json!({ "state": "today", "share": 1.0 })
+    );
+}
+
+#[test]
+fn today_says_whom_he_promised_where_several_people_come() {
+    let mut desk = full();
+    let whenever =
+        json!({ "what": "Send the name of the school", "owes": "you", "with": ["Léa Petit"] });
+    desk.tell("add_promise", whenever);
+    let line = |today: &Value, list: &str| today[list][0]["promises"][0]["line"].clone();
+    let today = desk.ask("get_today", json!({}));
+    assert_eq!(
+        line(&today, "to_contact"),
+        "You promised: send the name of the school"
+    );
+    let lunch = json!({ "what": "Lunch", "with": ["Léa Petit", "Nora Blum"], "on": "2026-12-22" });
+    desk.tell("add_event", lunch);
+    let today = desk.ask("get_today", json!({}));
+    assert_eq!(
+        line(&today, "to_meet"),
+        "You promised Léa: send the name of the school"
+    );
+}
+
+#[test]
 fn a_card_holds_what_a_glance_needs() {
     let desk = full();
     let lea = desk.ask("get_person", json!({ "person": "lea petit" }));

@@ -175,7 +175,8 @@ from the formatter, and a `RingState` from the rules.
   the lines in view, measures them, and keeps what is read in place. A `LineLink` in the line makes all
   of it lead somewhere. Up, Down, Home and End walk the lines, Enter opens one, and Tab goes through the
   box and the buttons of one line and then past the list. The buttons show under the pointer and while
-  the focus is in the line. `roving.ts` holds the keys of both lists.
+  the focus is in the line. `roving.ts` holds the keys of both lists. When the line with the focus goes
+  away, as a promise that was kept does, the one that takes its place has the focus.
 - **Forms.** `SidePanel` and `Dialog` stand on the browser's own `<dialog>`: the rest of the page
   cannot be used, Tab stays inside, Esc closes, and the focus goes back to where it was. Ctrl Enter
   sends the form and Enter in a field does not. The focus starts in the field with `autoFocus`, else in
@@ -190,6 +191,25 @@ from the formatter, and a `RingState` from the rules.
 
 `parts.timing.test.tsx` holds the 16 ms of a keystroke. Timing tests run after the others and one at a
 time. `npx vitest run --project timing --reporter=default` prints what they measured.
+
+## The screens
+
+A screen asks the store with `useRead`, and gets the answer at once. A new answer keeps the parts of the
+one before that did not change (`shared` in `store/Answers.ts`), so a part of a screen in `memo`, and a
+line of a `VirtualList`, is drawn again only when it is another one.
+
+### Today
+
+`screens/today/` draws `get_today`, and is in the first file of the page. Who is to be contacted comes
+50 at a time, the most late first, with a button for more, and only the lines in view are drawn. A part
+with nothing in it is not there. With nobody to meet or to contact, one sentence says so. The side
+column stays in view, and scrolls by itself when it is taller than the window.
+
+What an agent recorded is edited where it belongs: a conversation, an event and a promise in their
+form, a person and an organization on their page. "Mark all as checked" checks what is on the screen,
+and not what an agent records at that moment. "Remove" asks for a second press.
+
+`Today.timing.test.tsx` holds 100 ms, on ten years, for opening the screen and for keeping a promise.
 
 ## The gallery
 

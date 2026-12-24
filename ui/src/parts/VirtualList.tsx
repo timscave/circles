@@ -69,6 +69,7 @@ export function VirtualList<Item>(props: VirtualListProps<Item>) {
   /** The line in the tab order. It is always drawn, so scrolling away never loses the focus. */
   const [stop, setStop] = useState(0);
   const [moved, setMoved] = useState(0);
+  const hasFocus = useRef(false);
 
   const rows = Math.ceil(items.length / columns);
   const tops = useMemo(() => {
@@ -174,8 +175,13 @@ export function VirtualList<Item>(props: VirtualListProps<Item>) {
     return drawn ? linksIn(drawn)[0] : undefined;
   };
 
+  // What had the focus may have gone away: then the line that took its place has it.
   useLayoutEffect(() => {
-    if (list.current) keepOneTabStop(linksIn(list.current), linkAt(at));
+    if (!list.current) return;
+    keepOneTabStop(linksIn(list.current), linkAt(at));
+    if (hasFocus.current && document.activeElement === document.body) {
+      linkAt(at)?.focus({ preventScroll: true });
+    }
   });
 
   // After a key moved, the line it moved to is drawn and takes the focus.
@@ -211,6 +217,7 @@ export function VirtualList<Item>(props: VirtualListProps<Item>) {
   const onFocus = (event: FocusEvent) => {
     const index = indexOf(event.target);
     if (index !== undefined) setStop(index);
+    hasFocus.current = true;
   };
 
   const style = { height: tops[rows], "--columns": columns } as CSSProperties;
@@ -222,6 +229,9 @@ export function VirtualList<Item>(props: VirtualListProps<Item>) {
       style={style}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
+      onBlur={() => {
+        hasFocus.current = false;
+      }}
     >
       {lines}
     </ul>

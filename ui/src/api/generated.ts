@@ -813,7 +813,7 @@ export interface Meeting {
   readonly last?: ConversationView | null;
   readonly people: readonly PersonLine[];
   /** What he promised them for when they next talk. */
-  readonly promises: readonly PromiseView[];
+  readonly promises: readonly ToBringUp[];
   readonly threads: readonly ThreadRef[];
 }
 
@@ -1308,6 +1308,33 @@ export interface ThreadView {
 /** A time of the day, as 15:00. */
 export type Time = string;
 
+/** A promise he made, on the line of whom he is about to talk to. */
+export interface ToBringUp {
+  /** `by 24 Dec`, `when you next talk`. */
+  readonly by: string;
+  /** `kept 18 Dec`, `let go 9 Dec`. */
+  readonly closed?: string | null;
+  readonly closed_on?: Date | null;
+  /** `in 2 days`, `3 days late`. Nothing when no day can be told, or once it is closed. */
+  readonly delay?: string | null;
+  /** The day he gave it. Nothing for "when you next talk". */
+  readonly due?: Date | null;
+  /** The day it is due as things stand: its own, or the next contact. */
+  readonly falls_on?: Date | null;
+  readonly id: number;
+  readonly late: boolean;
+  /** `You promised: bring the score`, and `You promised Nora: bring the score` where several people come. */
+  readonly line: string;
+  readonly owes: Owes;
+  readonly people: readonly PersonRef[];
+  readonly state: PromiseState;
+  readonly thread?: ThreadRef | null;
+  readonly via?: string | null;
+  readonly what: string;
+  /** `You promised Karim`, `Karim promised`, `Samir promised you`. */
+  readonly who: string;
+}
+
 /** Someone on a line of a list. */
 export interface ToContact {
   /** The colour of the first circle. Nothing for someone in none. */
@@ -1318,7 +1345,7 @@ export interface ToContact {
   readonly last?: ConversationView | null;
   readonly name: string;
   readonly next?: NextView | null;
-  readonly promises: readonly PromiseView[];
+  readonly promises: readonly ToBringUp[];
   readonly ring?: RingView | null;
   /** `VP Engineering, Norvia`. */
   readonly role: string;

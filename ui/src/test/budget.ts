@@ -18,9 +18,13 @@ export function withinBudget(what: string, budget: number, measure: () => number
   if (best > bound) throw new Error(`${what} took ${best.toFixed(2)} ms, more than ${bound} ms`);
 }
 
-/** The median of what each step takes, without the first five, which warm the code up. */
-export function medianOf(steps: readonly (() => void)[]): number {
+/**
+ * The median of what each step takes, without the first five, which warm the code up. What `ready`
+ * does before each one is not measured.
+ */
+export function medianOf(steps: readonly (() => void)[], ready?: () => void): number {
   const times = steps.map((step) => {
+    ready?.();
     const before = performance.now();
     step();
     return performance.now() - before;

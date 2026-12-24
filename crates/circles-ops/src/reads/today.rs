@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 use super::{Page, define_read};
 use crate::names::{organization_line, role_line};
 use crate::views::{
-    ConversationView, EventView, OrganizationRef, PersonLine, PersonRef, PromiseView, ThreadRef,
+    ConversationView, EventView, OrganizationRef, PersonLine, PersonRef, PromiseView, RingView,
+    ThreadRef,
 };
 use crate::writes::new_people;
 use crate::{Context, Problem};
@@ -53,7 +54,7 @@ pub struct Meeting {
     /// The last conversation with any of them.
     pub last: Option<ConversationView>,
     /// What he promised them for when they next talk.
-    pub promises: Vec<PromiseView>,
+    pub promises: Vec<ToBringUp>,
     pub threads: Vec<ThreadRef>,
 }
 
@@ -62,8 +63,18 @@ pub struct ToContact {
     #[serde(flatten)]
     pub line: PersonLine,
     pub last: Option<ConversationView>,
-    pub promises: Vec<PromiseView>,
+    pub promises: Vec<ToBringUp>,
     pub threads: Vec<ThreadRef>,
+}
+
+/// A promise he made, on the line of whom he is about to talk to.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct ToBringUp {
+    #[serde(flatten)]
+    pub promise: PromiseView,
+    /// `You promised: bring the score`, and `You promised Nora: bring the score` where several
+    /// people come.
+    pub line: String,
 }
 
 /// An event or a birthday later this week.
@@ -115,7 +126,16 @@ fn get_today(input: GetTodayInput, context: &Context<'_>) -> Result<TodayView, P
         let mut promises: Vec<_> = ids.iter().flat_map(|&id| book.to_bring_up(id)).collect();
         promises.sort_by_key(|one| InOrder(one.id));
         promises.dedup_by_key(|one| one.id);
-        let views = promises.into_iter().map(|one| context.promise_view(one));
+        let views = promises.into_iter().map(|one| {
+            let promise = context.promise_view(one);
+            let whom = if ids.len() > 1 {
+                promise.who.as_str()
+            } else {
+                "You promised"
+            };
+            let line = format!("{whom}: {}", inside(&one.what));
+            ToBringUp { promise, line }
+        });
         views.collect::<Vec<_>>()
     };
     Ok(TodayView {
@@ -145,7 +165,16 @@ fn get_today(input: GetTodayInput, context: &Context<'_>) -> Result<TodayView, P
                 }
                 Meeting {
                     event: context.event_view(event),
-                    people: people.map(|one| context.person_line(one)).collect(),
+                    people: people
+                        .map(|one| {
+                            let mut line = context.person_line(one);
+                            if event.on == context.today() {
+                                // They stay due today until he says how it went.
+                                line.ring = line.ring.map(|_| RingView::TODAY);
+                            }
+                            line
+                        })
+                        .collect(),
                     last: last
                         .max_by_key(|one| (one.on, InOrder(one.id)))
                         .map(|one| context.conversation_view(one)),

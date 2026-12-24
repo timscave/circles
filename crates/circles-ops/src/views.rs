@@ -28,6 +28,13 @@ pub struct RingView {
     pub share: f64,
 }
 
+impl RingView {
+    pub(crate) const TODAY: Self = Self {
+        state: RingState::Today,
+        share: 1.0,
+    };
+}
+
 /// Someone, in the least room: enough to draw the initials and to say the name.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct PersonRef {
@@ -266,7 +273,7 @@ pub(crate) fn how_text(how: How) -> &'static str {
 fn ring_view(ring: Ring) -> RingView {
     let (state, share) = match ring {
         Ring::Ahead(share) => (RingState::Ahead, share),
-        Ring::Today => (RingState::Today, 1.0),
+        Ring::Today => return RingView::TODAY,
         Ring::Late(share) => (RingState::Late, share),
     };
     RingView { state, share }

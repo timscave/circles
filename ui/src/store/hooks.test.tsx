@@ -114,9 +114,8 @@ test("the frame shows the count, the circles and the notice, and Today the peopl
   expect(counts?.beside_today).toBeGreaterThan(1);
   expect(screen.getByRole("link", { name: `Today ${counts?.beside_today}` })).toBeDefined();
   expect(screen.getByText(day ?? "")).toBeDefined();
-  expect(
-    screen.getByText(new RegExp(`^${counts?.to_contact} (person|people) to contact`)),
-  ).toBeDefined();
+  const figures = document.querySelector(".page-header-figures")?.textContent;
+  expect(figures).toContain(`${counts?.to_contact} to contact`);
   act(() => {
     store.run("add_circle", { name: "Choir", every: 7 });
   });
