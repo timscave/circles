@@ -177,6 +177,14 @@ pub(crate) fn after(sql: &Connection, since: u64, most: u32) -> Result<Option<Ve
     logged(sql, &query, [number(since), number(latest)]).map(Some)
 }
 
+/// The last writes, the newest first.
+pub(crate) fn last(sql: &Connection, most: u32) -> Result<Vec<(u64, Entry)>> {
+    let query = format!("SELECT {ENTRY} FROM changes ORDER BY version DESC LIMIT ?1");
+    let mut statement = sql.prepare_cached(&query)?;
+    let entries = statement.query_map([most], entry)?;
+    Ok(entries.collect::<rusqlite::Result<_>>()?)
+}
+
 /// The writes that touched a record, the oldest first.
 pub(crate) fn history(sql: &Connection, record: Id) -> Result<Vec<Logged>> {
     let query = format!(

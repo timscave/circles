@@ -16,8 +16,10 @@ use crate::refusal::Refusal;
 /// What is read of a request that is refused.
 const REFUSED: usize = 64 * 1024;
 
-/// What a client that holds the whole address book asks for. An agent asks for what it needs.
-const OWN: [&str; 2] = ["/v1/snapshot", "/v1/stream"];
+/// What a client that holds the whole address book asks for, and what looks after the file.
+fn is_own(path: &str) -> bool {
+    path == "/v1/snapshot" || path == "/v1/stream" || path.starts_with("/v1/admin")
+}
 
 /// Refuses a request once its body is read, so that its connection can carry the next one: the
 /// server closes one that has a body nobody read, and says so to nobody.
@@ -65,13 +67,13 @@ pub(crate) async fn check(
     if path != "/v1" && !path.starts_with("/v1/") {
         return next.run(request).await;
     }
-    let is_own = OWN.contains(&path);
+    let is_own = is_own(path);
     let caller = match caller(&state, request.headers()).await {
         Ok(caller) => caller,
         Err(refused) => return refuse(request, refused).await,
     };
     if is_own && caller != Caller::Owner {
-        let refused = Problem::new(Code::Forbidden, "An agent cannot follow everything.")
+        let refused = Problem::new(Code::Forbidden, "An agent cannot ask for this.")
             .next("Ask for what you need: GET /v1/openapi.json has every route.");
         return refuse(request, refused).await;
     }

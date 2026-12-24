@@ -39,6 +39,16 @@ concerned before and after, and, when asked with `patch`, the records it changed
 removed agent may do nothing. The key of an agent is shown once, in the answer to `add_agent`, and
 only its hash is kept.
 
+## The copies
+
+`Commands::back_up_when_due` makes the copy of the last night when there is none: at 03:00 while the
+server runs, or half a minute after the next start. A copy is written under another name, opened, and
+checked like `circles check` does before it gets its own: `backups/circles-<date>-<time>.db`, beside the
+file. The last 30 stay. An address book with nobody in it gets none. No write waits for a copy.
+
+`circles_commands::admin` has what only the owner does to the file: the state, the check, the log, the
+copies and the export.
+
 ## The clock
 
 `Clock` is the only place that asks what time it is. `Clock::fixed` stands still, for tests, samples

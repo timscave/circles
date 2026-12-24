@@ -147,10 +147,9 @@ fn what_a_tool_records_shows_on_today_under_the_name_of_the_agent() {
     session.call("log_conversation", talk).unwrap();
 
     let recorded = serving.get("/v1/today")["recorded"].clone();
-    assert_eq!(recorded.as_array().unwrap().len(), 2, "{recorded}");
-    for one in recorded.as_array().unwrap() {
-        assert_eq!(one["agent"], "Helper");
-    }
+    assert_eq!(recorded.as_array().unwrap().len(), 1, "{recorded}");
+    assert_eq!(recorded[0]["agent"], "Helper");
+    assert_eq!(recorded[0]["news"][0], "New person");
     let read = session
         .call("get_person", json!({ "person": made["record"] }))
         .unwrap();

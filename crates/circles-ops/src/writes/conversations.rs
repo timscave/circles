@@ -1,5 +1,6 @@
 use circles_core::{
     Closed, Conversation, Date, Event, EventState, Fact, FactKind, How, Id, Owes, Person, Promise,
+    fold,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -109,11 +110,19 @@ fn whose(
     context: &Context<'_>,
     named: Option<&Ref>,
     people: &[Id],
+    added: &[(String, Id)],
     what: &str,
 ) -> Result<Id, Problem> {
     match (named, people) {
         (Some(one), _) => {
-            let id = names::person(context.book, one)?.id;
+            let new = match one {
+                Ref::Name(name) => added.iter().find(|(new, _)| fold(new) == fold(name)),
+                Ref::Id(_) => None,
+            };
+            let id = match new {
+                Some(&(_, id)) => id,
+                None => names::person(context.book, one)?.id,
+            };
             if people.contains(&id) {
                 Ok(id)
             } else {
@@ -136,9 +145,11 @@ fn log_conversation(input: LogConversationInput, context: &Context<'_>) -> Resul
     let mut draft = Draft::new(context);
     let mut people = names::people(book, &input.with)?;
     let mut notes = Vec::new();
+    let mut added = Vec::new();
     for name in &input.new_people {
         let person = new_person(&mut draft, name, false)?;
         notes.push(format!("Added {}.", person.name));
+        added.push((person.name.clone(), person.id));
         people.push(draft.add(person));
     }
     somebody(&people, "A conversation")?;
@@ -170,7 +181,7 @@ fn log_conversation(input: LogConversationInput, context: &Context<'_>) -> Resul
         mark: context.mark(),
     });
     for promise in &input.promises {
-        let person = whose(context, promise.person.as_ref(), &people, "promise")?;
+        let person = whose(context, promise.person.as_ref(), &people, &added, "promise")?;
         let promise = Promise {
             id: draft.id(),
             what: written(&promise.what, "The promise")?,
@@ -186,7 +197,7 @@ fn log_conversation(input: LogConversationInput, context: &Context<'_>) -> Resul
         draft.add(promise);
     }
     for fact in &input.keep_in_mind {
-        let person = whose(context, fact.person.as_ref(), &people, "fact")?;
+        let person = whose(context, fact.person.as_ref(), &people, &added, "fact")?;
         let text = written(&fact.text, "What to keep in mind")?;
         let mark = context.mark();
         draft.edit::<Person>(person, |person| {

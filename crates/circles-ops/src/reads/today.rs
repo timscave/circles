@@ -7,6 +7,7 @@ use crate::names::{organization_line, role_line};
 use crate::views::{
     ConversationView, EventView, OrganizationRef, PersonLine, PersonRef, PromiseView, ThreadRef,
 };
+use crate::writes::new_people;
 use crate::{Context, Problem};
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, JsonSchema)]
@@ -198,13 +199,19 @@ fn get_today(input: GetTodayInput, context: &Context<'_>) -> Result<TodayView, P
 }
 
 /// What agents recorded and he has not checked, the latest first. A promise made in a conversation
-/// that is there too comes with it.
+/// that is there too comes with it, and so does someone who was added with it.
 pub(crate) fn recorded(context: &Context<'_>) -> Vec<Recorded> {
     let book = context.book;
     let mut all: Vec<_> = book
         .unchecked()
         .filter_map(|(entity, id)| match entity {
-            Entity::Person => recorded_person(context, book.person(id)?),
+            Entity::Person => {
+                let mut with = book.person_conversations(id);
+                if with.any(|one| new_people(context, one).any(|person| person.id == id)) {
+                    return None;
+                }
+                recorded_person(context, book.person(id)?)
+            }
             Entity::Organization => {
                 let one = book.organization(id)?;
                 let mark = *one
@@ -231,11 +238,18 @@ pub(crate) fn recorded(context: &Context<'_>) -> Vec<Recorded> {
             }
             Entity::Conversation => {
                 let one = book.conversation(id)?;
+                let mut news: Vec<_> = new_people(context, one)
+                    .map(|person| match one.people.len() {
+                        1 => "New person".to_owned(),
+                        _ => format!("New person: {}", person.name),
+                    })
+                    .collect();
+                news.extend(promise_news(context, id));
                 Some(Recorded {
                     title: context.full_names(&one.people),
                     people: context.people_refs(&one.people),
                     text: one.said.clone(),
-                    news: promise_news(context, id),
+                    news,
                     ..line(context, entity, id, one.mark?)
                 })
             }

@@ -72,6 +72,40 @@ fn removing_what_was_recorded_puts_everything_back() {
 }
 
 #[test]
+fn someone_added_with_a_conversation_is_one_line_with_it() {
+    let mut desk = desk();
+    let lea = desk.client("Lea Petit");
+    let scribe = desk.as_agent();
+    let before = desk.records();
+    let talk = desk.id(
+        "log_conversation",
+        json!({ "with": [lea], "new_people": ["Nora Blum", "Ivo Lund"], "how": "call",
+                "promises": [{ "what": "Send the plan", "owes": "you", "person": "Nora Blum" }] }),
+    );
+    desk.as_him();
+    let today = desk.ask("get_today", json!({}));
+    let recorded = today["recorded"].as_array().unwrap();
+    assert_eq!(recorded.len(), 1, "{recorded:?}");
+    assert_eq!(recorded[0]["news"][0], "New person: Nora Blum");
+    desk.tell("remove_recorded", json!({ "record": talk }));
+    assert_eq!(desk.records(), before);
+
+    desk.agent = Some(scribe);
+    let sofie = desk.id(
+        "add_person",
+        json!({ "name": "Sofie Holm", "conversation": { "how": "call", "said": "Met." } }),
+    );
+    desk.as_him();
+    let today = desk.ask("get_today", json!({}));
+    let line = &today["recorded"][0];
+    assert_eq!(line["entity"], "conversation");
+    assert_eq!(line["news"], json!(["New person"]));
+    desk.tell("mark_checked", json!({ "records": [line["id"]] }));
+    assert_eq!(desk.book.unchecked().count(), 0);
+    assert!(desk.book.person(sofie).is_some());
+}
+
+#[test]
 fn his_edit_checks_what_he_edited() {
     let mut desk = desk();
     let lea = desk.client("Lea Petit");

@@ -4,11 +4,17 @@ use std::fs::{File, OpenOptions, TryLockError};
 use std::io::Write;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use circles_api::client::{Address, answers};
 use circles_ops::{Code, Problem};
 
 use crate::stop::{Stop, failed};
+
+/// How long a server that is starting may take to answer.
+pub(crate) const STARTING: Duration = Duration::from_secs(10);
+/// How often it is looked for.
+pub(crate) const LOOK: Duration = Duration::from_millis(20);
 
 pub(crate) struct Place(PathBuf);
 
@@ -46,6 +52,14 @@ impl Place {
 
     pub(crate) fn book(&self) -> PathBuf {
         self.0.join("circles.db")
+    }
+
+    pub(crate) fn settings(&self) -> PathBuf {
+        self.0.join("circles.toml")
+    }
+
+    pub(crate) fn backups(&self) -> PathBuf {
+        self.0.join("backups")
     }
 
     fn address_file(&self) -> PathBuf {
@@ -126,12 +140,14 @@ impl Place {
 
     /// Takes the address book, or says who has it.
     pub(crate) fn lock(&self) -> Result<Lock, Stop> {
-        self.try_lock()?.ok_or_else(|| {
-            let who = self.address().map_or_else(
-                || "Another circles has".to_owned(),
-                |address| format!("A server has, process {}, at {},", address.pid, address.url),
-            );
-            Stop::InUse(format!("{who} the address book in {}.", self.0.display()))
-        })
+        self.try_lock()?.ok_or_else(|| self.in_use())
+    }
+
+    pub(crate) fn in_use(&self) -> Stop {
+        let who = self.address().map_or_else(
+            || "Another circles has".to_owned(),
+            |address| format!("A server has, process {}, at {},", address.pid, address.url),
+        );
+        Stop::InUse(format!("{who} the address book in {}.", self.0.display()))
     }
 }

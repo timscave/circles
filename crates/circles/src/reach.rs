@@ -3,19 +3,14 @@
 use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use circles_api::client::{Address, Client};
 use circles_mcp::Reach;
 use circles_ops::{Code, Problem};
 
-use crate::place::Place;
+use crate::place::{LOOK, Place, STARTING};
 use crate::stop::{Stop, exit, failed};
-
-/// How long a server that is starting may take to answer.
-const STARTING: Duration = Duration::from_secs(10);
-/// How often it is looked for.
-const LOOK: Duration = Duration::from_millis(20);
 
 /// Starts a server that outlives this process.
 fn start(place: &Place) -> Result<Child, Problem> {

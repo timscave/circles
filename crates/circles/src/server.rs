@@ -13,6 +13,7 @@ use tokio::signal::unix::{SignalKind, signal};
 use tokio::sync::oneshot;
 
 use crate::place::Place;
+use crate::settings;
 use crate::stop::{Stop, failed};
 
 /// How long a server that was started for an agent stays without anyone asking.
@@ -21,7 +22,7 @@ const UNUSED: Duration = Duration::from_secs(600);
 const LAST: Duration = Duration::from_secs(4);
 
 /// The computer's clock, or one that stands still at `CIRCLES_NOW`.
-fn clock() -> Result<Clock, Problem> {
+pub(crate) fn clock() -> Result<Clock, Problem> {
     let Some(now) = std::env::var_os("CIRCLES_NOW").filter(|now| !now.is_empty()) else {
         return Ok(Clock::system());
     };
@@ -45,9 +46,19 @@ fn asked_to_stop() -> std::io::Result<impl Future<Output = ()> + Send> {
     })
 }
 
-/// Port 0 is any that is free.
-pub(crate) fn serve(place: &Place, port: u16, quit_when_unused: bool) -> Result<(), Stop> {
-    let clock = clock()?;
+/// The address book of a place whose lock this process has.
+pub(crate) fn open(place: &Place) -> Result<Commands, Problem> {
+    let nightly = settings::read(place)?.nightly;
+    let commands = Commands::open(&place.book(), clock()?)?.with_copies(nightly);
+    commands.start()?;
+    Ok(commands)
+}
+
+/// Without a port it takes the one of the settings. 0 is any that is free.
+pub(crate) fn serve(place: &Place, port: Option<u16>, quit_when_unused: bool) -> Result<(), Stop> {
+    // What is wrong is said before anything is made.
+    clock()?;
+    let port = port.map_or_else(|| Ok(settings::read(place)?.port), Ok::<_, Problem>)?;
     place.make()?;
     let lock = place.lock()?;
     // Of a server that was killed.
@@ -62,8 +73,7 @@ pub(crate) fn serve(place: &Place, port: u16, quit_when_unused: bool) -> Result<
         .block_on(async { asked_to_stop() })
         .map_err(|error| failed("The signals cannot be followed", error))?;
 
-    let commands = Arc::new(Commands::open(&place.book(), clock)?);
-    commands.start()?;
+    let commands = Arc::new(open(place)?);
     let token = new_token();
     // An address only this computer reaches.
     let at = |error| failed(format!("Port {port} cannot be used"), error);

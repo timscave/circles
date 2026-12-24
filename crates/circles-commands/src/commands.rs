@@ -9,6 +9,7 @@ use circles_store::{Entry, Logged, Once, Report, Store, StoreError};
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::backups::{Copying, Nightly};
 use crate::registry::{Run, operation};
 use crate::token::hash;
 use crate::{Clock, Envelope, WriteResult, new_key};
@@ -59,6 +60,7 @@ pub struct Commands {
     store: Mutex<Store>,
     book: RwLock<Book>,
     follower: OnceLock<Follower>,
+    pub(crate) copying: Copying,
 }
 
 /// The circles of a new address book. He changes them in Settings.
@@ -74,7 +76,7 @@ const FIRST_CIRCLES: [(&str, Colour, Option<u16>); 6] = [
 /// The most changes a client catches up on one by one.
 const MOST_MISSED: u32 = 500;
 
-fn problem(error: StoreError) -> Problem {
+pub(crate) fn problem(error: StoreError) -> Problem {
     Problem::new(Code::Internal, error.to_string())
 }
 
@@ -108,7 +110,14 @@ impl Commands {
             store: Mutex::new(store),
             book: RwLock::new(book),
             follower: OnceLock::new(),
+            copying: Copying::default(),
         })
+    }
+
+    /// Says when the copies are made and how many stay.
+    pub fn with_copies(mut self, nightly: Nightly) -> Self {
+        self.copying.nightly = nightly;
+        self
     }
 
     pub fn path(&self) -> &Path {
@@ -137,6 +146,11 @@ impl Commands {
     pub fn check(&self) -> Result<Report, Problem> {
         let store = self.store();
         self.look(|book| store.check(book)).map_err(problem)
+    }
+
+    /// The last changes, the newest first.
+    pub(crate) fn log(&self, most: u32) -> Result<Vec<(u64, Entry)>, Problem> {
+        self.store().last(most).map_err(problem)
     }
 
     /// Who has this key. None for one that is not known, or whose agent was removed.
