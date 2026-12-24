@@ -8,6 +8,7 @@ use crate::views::{ConversationView, EventView, PersonRef, PromiseView};
 use crate::{Context, Problem};
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GetCalendarInput {
     /// `month`, `two_weeks`, `week`, or `list` for only the days that hold something.
     #[serde(default)]
@@ -126,6 +127,7 @@ fn get_calendar(input: GetCalendarInput, context: &Context<'_>) -> Result<Calend
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GetEventInput {
     pub event: Id,
 }

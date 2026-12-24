@@ -101,6 +101,7 @@ fn a_write_based_on_an_old_version_is_refused_when_what_it_touches_changed() {
     desk.call("edit_person", edit(&tom["record"]));
     let refused = desk.refused("edit_person", edit(&lea["record"]), Caller::Owner);
     assert_eq!(refused.code, Code::Stale);
+    assert!(refused.message.contains("Lea Petit"), "{refused}");
 }
 
 #[test]

@@ -18,6 +18,7 @@ pub enum ThreadTab {
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ListThreadsInput {
     #[serde(default)]
     pub tab: ThreadTab,
@@ -127,6 +128,7 @@ fn list_threads(input: ListThreadsInput, context: &Context<'_>) -> Result<Thread
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GetThreadInput {
     /// By id or title.
     pub thread: Ref,

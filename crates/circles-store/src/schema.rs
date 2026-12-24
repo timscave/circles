@@ -76,6 +76,7 @@ fn migrate(connection: &mut Connection, path: &Path, migrations: &[&str]) -> Res
         if copy.exists() {
             std::fs::remove_file(&copy)?;
         }
+        crate::private(&copy)?;
         connection.execute("VACUUM INTO ?1", [copy.to_string_lossy()])?;
     }
     let transaction = connection.transaction()?;

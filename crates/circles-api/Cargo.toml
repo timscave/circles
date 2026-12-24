@@ -1,0 +1,30 @@
+[package]
+name = "circles-api"
+description = "The HTTP API and the event stream"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum.workspace = true
+circles-commands.workspace = true
+circles-core.workspace = true
+circles-ops.workspace = true
+futures-util = { version = "0.3", default-features = false }
+rust-embed = { version = "8.14", features = ["mime-guess"] }
+schemars.workspace = true
+serde.workspace = true
+serde_html_form = "0.4"
+serde_json.workspace = true
+subtle = "2.6"
+tokio = { workspace = true, features = ["net", "rt-multi-thread", "sync", "time"] }
+ureq.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

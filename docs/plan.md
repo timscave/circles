@@ -45,6 +45,7 @@ conversations, 6 000 promises, 300 threads, 5 000 events), held by tests in CI.
 | Logging a conversation with two promises, on the server | 10 ms |
 | A write, from the key press to the confirmed result on screen | 100 ms; the change itself is drawn in the next frame |
 | Opening the file and answering the first request | 250 ms |
+| The whole address book, sent to a window that opens | 50 ms |
 | People, a person's conversations, Kept promises, Organizations | only the lines in view are drawn |
 
 A timing test passes when one of three tries is within its budget. On a machine that is busy it uses

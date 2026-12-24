@@ -3,6 +3,9 @@
 //!
 //! One [`Store`] writes, and the [`Book`] in memory answers every read.
 
+use std::fs::OpenOptions;
+use std::io::ErrorKind;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 use circles_core::{Book, Change, Id, Snapshot};
@@ -28,6 +31,7 @@ impl Store {
     /// Opens the file, makes it when there is none, and brings it to the current version. Gives
     /// the address book that is in it.
     pub fn open(path: &Path) -> Result<(Self, Book)> {
+        private(path)?;
         let store = Self {
             connection: schema::open_writer(path)?,
             path: path.to_owned(),
@@ -150,8 +154,23 @@ impl Store {
     }
 }
 
+/// Makes an empty file that only its owner reads, when there is none. SQLite fills it, and gives the
+/// files beside it the same mode.
+pub(crate) fn private(path: &Path) -> Result<()> {
+    let made = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path);
+    match made {
+        Err(error) if error.kind() != ErrorKind::AlreadyExists => Err(error.into()),
+        _ => Ok(()),
+    }
+}
+
 /// Copies an address book, whole and consistent, while it is in use.
 pub fn copy_file(path: &Path, to: &Path) -> Result<()> {
+    private(to)?;
     schema::open_reader(path)?.execute("VACUUM INTO ?1", [to.to_string_lossy()])?;
     Ok(())
 }

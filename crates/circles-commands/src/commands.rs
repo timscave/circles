@@ -65,12 +65,23 @@ pub struct Commands {
 const MOST_MISSED: u32 = 500;
 
 fn problem(error: StoreError) -> Problem {
-    match error {
-        StoreError::Stale(_) => {
-            Problem::new(Code::Stale, "It changed in the meantime.").next("Look at it again first.")
-        }
-        other => Problem::new(Code::Internal, other.to_string()),
-    }
+    Problem::new(Code::Internal, error.to_string())
+}
+
+/// Says what was done last to a record that a write had seen before that.
+fn stale(store: &Store, records: &[Id]) -> Result<Problem, Problem> {
+    let last = match records.first() {
+        Some(&record) => store.history(record).map_err(problem)?.pop(),
+        None => None,
+    };
+    let last = last.map_or_else(
+        || "It changed.".to_owned(),
+        |last| last.entry.did.trim_end_matches('.').to_owned() + ".",
+    );
+    Ok(
+        Problem::new(Code::Stale, format!("It changed in the meantime: {last}"))
+            .next("Look at it again first."),
+    )
 }
 
 fn to_value(answer: &impl Serialize) -> Result<Value, Problem> {
@@ -247,7 +258,12 @@ impl Commands {
                     }
                 },
             )
-            .map_err(problem)?;
+            .map_err(|error| match error {
+                StoreError::Stale(records) => {
+                    stale(&store, &records).unwrap_or_else(|problem| problem)
+                }
+                other => problem(other),
+            })?;
         drop(book);
         let mut answer = answered.expect("a write that was made has its answer");
         match name {
