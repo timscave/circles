@@ -66,6 +66,8 @@
   font-weight: 500;
 }
 .talk-promise > .box {
+  width: 13px;
+  height: 13px;
   margin-top: 3px;
 }
 .talk-after {
@@ -168,6 +170,12 @@
 
 .due-this-week .line {
   padding: 11px 0;
+}
+.due-this-week .due {
+  font-size: 12px;
+}
+.due-this-week .due.dated {
+  font-weight: 400;
 }
 .today-side .section > header .button {
   border-color: var(--ink);

@@ -42,6 +42,10 @@
   color: var(--slate);
   font-size: 13px;
 }
+.line:has(.promise-who) {
+  gap: 10px;
+  padding-block: 10px;
+}
 .promise-who {
   display: block;
   color: var(--slate);
@@ -49,7 +53,7 @@
 }
 .due {
   color: var(--slate);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .due:is(.dated, .late, .today) {
@@ -66,6 +70,9 @@
   display: grid;
   gap: 1px;
   white-space: nowrap;
+}
+.due-delay > .due {
+  font-size: 12px;
 }
 .delay {
   font-size: 13px;
