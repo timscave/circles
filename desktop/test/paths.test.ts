@@ -1,7 +1,18 @@
-import { existsSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
-import { dataDir, pageDir, serverBinary, windowIcon } from "../src/paths.ts";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { dataDir, lastingBinary, pageDir, serverBinary, windowIcon } from "../src/paths.ts";
 
 const checkout = { packaged: false, resources: "/r", app: "/src/desktop" };
 const installed = { packaged: true, resources: "/opt/Circles/resources", app: "/a.asar" };
@@ -29,6 +40,62 @@ describe("the binary and the page", () => {
     expect(serverBinary({}, checkout, () => false)).toBe("/src/target/debug/circles");
     expect(pageDir({ CIRCLES_UI: "/u" }, checkout)).toBe("/u");
     expect(pageDir({}, checkout)).toBe("/src/ui/dist");
+  });
+});
+
+describe("the binary of an AppImage", () => {
+  const env = { APPIMAGE: "/home/lea/Circles.AppImage" };
+  let root: string;
+  let mounted: string;
+  let copy: string;
+  const image = () => ({ ...installed, resources: join(root, "mounted") });
+  const holds = (text: string, at: Date) => {
+    writeFileSync(mounted, text, { mode: 0o755 });
+    utimesSync(mounted, at, at);
+  };
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "circles-binary-"));
+    mounted = join(root, "mounted/bin/circles");
+    copy = join(root, "profile/bin/circles");
+    mkdirSync(join(root, "mounted/bin"), { recursive: true });
+    holds("one", new Date("2026-12-01T10:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("runs from a copy that stays when the image goes", () => {
+    expect(lastingBinary(env, image(), copy)).toBe(copy);
+    expect(readFileSync(copy, "utf8")).toBe("one");
+    expect(statSync(copy).mode & 0o111).toBe(0o111);
+    expect(readdirSync(join(root, "profile/bin"))).toEqual(["circles"]);
+  });
+
+  it("is copied again only when the image has another one", () => {
+    lastingBinary(env, image(), copy);
+    const first = statSync(copy).ino;
+    lastingBinary(env, image(), copy);
+    expect(statSync(copy).ino).toBe(first);
+
+    holds("two", new Date("2026-12-02T10:00:00Z"));
+    lastingBinary(env, image(), copy);
+    expect(readFileSync(copy, "utf8")).toBe("two");
+  });
+
+  it("runs from the image when no copy can be made", () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    writeFileSync(join(root, "profile"), "in the way");
+    expect(lastingBinary(env, image(), copy)).toBe(mounted);
+    expect(said).toHaveBeenCalledOnce();
+  });
+
+  it("is the installed one in a .deb and in development", () => {
+    expect(lastingBinary({}, image(), copy)).toBe(mounted);
+    expect(lastingBinary({ ...env, CIRCLES_BINARY: "/b" }, checkout, copy)).toBe("/b");
+    expect(existsSync(copy)).toBe(false);
   });
 });
 

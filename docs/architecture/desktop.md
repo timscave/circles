@@ -97,8 +97,31 @@ It is shown once the page has drawn, or after 3 seconds, and it has the colour o
 ## The packages
 
 `npm run package` makes an AppImage and a .deb for x64. Both hold the binary in
-`resources/bin/circles` and the page in `resources/ui`. The .deb also puts `circles` on the PATH. The
-AppImage does not. Building them with the real binary in CI and opening them on a clean Ubuntu is #35.
+`resources/bin/circles` and the page in `resources/ui`. `package.yml` builds both on the oldest Ubuntu
+that GitHub has, since the binary needs the glibc of the machine that built it, and opens them on a
+clean Ubuntu 24.04 without a network. It runs when `desktop/`, `crates/circles` or the workflow itself
+changes, and on a release tag.
+
+**The binary of an AppImage.** An AppImage mounts its files while the app runs and takes them away when
+it ends. A server may stay after that: one whose app was killed, or one that `circles mcp` started. So
+the AppImage copies its binary to `~/.config/Circles/bin/circles` and runs that one. The copy is made
+again when the size or the date of the binary is another. Should it fail, the binary in the image runs.
+
+**Where an agent finds `circles`:**
+
+| Package | Path |
+|---|---|
+| .deb | `circles`, which is on the PATH: `/usr/bin/circles` leads to the binary in `/opt/Circles` |
+| AppImage | `~/.config/Circles/bin/circles`, once the app was opened. It is the same path after an update. |
+
+**One version.** `Cargo.toml`, `ui/package.json` and `desktop/package.json` have the same one, and a
+test in `desktop/test` compares them. The last one names the packages.
+
+**In the menu.** The .deb installs `circles-desktop.desktop`: the name Circles, the icon in every size,
+and the categories Office and ContactManagement, which GNOME, KDE and the launchers of Hyprland read.
+The window has the same identity, `circles-desktop`, so it gets the icon and the name of the entry. An
+AppImage holds the same entry, but puts nothing in the menu by itself: a program such as Gear Lever
+does.
 
 The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
 

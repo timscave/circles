@@ -1,13 +1,16 @@
 /*
  * Opens the app and looks at it from outside: exits with 0, or says what went wrong. dev.mjs runs it
- * on the source tree.
+ * on the source tree, package-smoke.sh on a package.
  *
+ *   CIRCLES_APP            the executable of a package, instead of the source tree
+ *   CIRCLES_BINARY         the server; without it, the copy that an AppImage makes
  *   CIRCLES_SMOKE_DISPLAY  set to use the display there is; without it nothing is drawn on a screen
- *   --fake              the app has the stand-ins of fake/, and the shell is tested against them
+ *   --fake                 the app has the stand-ins of fake/, which show what reaches the server
  */
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { once } from "node:events";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -16,18 +19,23 @@ import { _electron } from "playwright-core";
 
 const desktop = resolve(import.meta.dirname, "..");
 const fake = process.argv.includes("--fake");
-const executablePath = createRequire(import.meta.url)("electron");
+const packaged = process.env.CIRCLES_APP;
+const executablePath = packaged ?? createRequire(import.meta.url)("electron");
 
 const temporary = mkdtempSync(join(tmpdir(), "circles-smoke-"));
 const data = join(temporary, "data");
+const lock = join(data, "circles.lock");
 const profile = join(temporary, "profile");
 const env = { ...process.env, CIRCLES_DATA_DIR: data };
 const args = [
-  desktop,
+  ...(packaged ? [] : [desktop]),
   `--user-data-dir=${profile}`,
-  ...(process.env.CIRCLES_SMOKE_DISPLAY ? [] : ["--ozone-platform=headless"]),
+  ...(process.env.CIRCLES_SMOKE_DISPLAY
+    ? []
+    : ["--ozone-platform=headless", "--ozone-override-screen-size=1600,1000"]),
 ];
 
+const binary = () => process.env.CIRCLES_BINARY ?? join(profile, "bin/circles");
 const serverInfo = () => JSON.parse(readFileSync(join(data, "server.json"), "utf8"));
 
 function alive(pid) {
@@ -75,7 +83,6 @@ const size = (app) =>
 const status = (page, path) =>
   page.evaluate((address) => fetch(address).then((response) => response.status), path);
 
-/** Holds for the real server and page too. */
 async function opens() {
   const { app, page, complaints, took } = await open();
   assert.equal(page.url().startsWith("circles://app/"), true, `the window is on ${page.url()}`);
@@ -97,6 +104,13 @@ async function opens() {
   assert.deepEqual(seen.node, ["undefined", "undefined"]);
   const { pid, token, url } = serverInfo();
   assert.equal(seen.kept.includes(token), false, "the page has the token");
+  for (const path of ["/v1/snapshot", "/v1/health", "/v1/openapi.json", "/v1/nowhere"]) {
+    const answer = await page.evaluate(async (address) => {
+      const response = await fetch(address);
+      return JSON.stringify([...response.headers]) + (await response.text());
+    }, path);
+    assert.equal(answer.includes(token), false, `${path} gives the page the token`);
+  }
 
   const outside = await page.evaluate(
     (address) =>
@@ -114,9 +128,10 @@ async function opens() {
   console.log(`smoke: opened, drew its page in ${took} ms and closed`);
 }
 
-/** The window, what the page may not do, and what comes through from the server. */
+/** The window, and what the page may not do. */
 async function shell() {
   const { app, page } = await open();
+  const address = page.url();
 
   const window = await app.evaluate(({ BrowserWindow, screen }) => {
     const [only, ...more] = BrowserWindow.getAllWindows();
@@ -137,26 +152,6 @@ async function shell() {
     size: wanted,
     menu: false,
     paper: "#FBF8F3",
-  });
-
-  const echoed = await page.evaluate(async () => {
-    const response = await fetch("/v1/echo");
-    return JSON.stringify([...response.headers]) + (await response.text());
-  });
-  assert.match(echoed, /Bearer \*+/);
-  assert.equal(echoed.includes(serverInfo().token), false, "the page can read the token");
-
-  // Events come one by one, not in a lump.
-  await page.waitForFunction(() => window.arrivals.length >= 5);
-  const spread = await page.evaluate(() => window.arrivals.at(-1) - window.arrivals[0]);
-  assert(spread > 250, `five events came within ${spread} ms`);
-
-  // A page that goes away closes its stream.
-  await page.reload();
-  await page.waitForFunction(() => window.arrivals?.length > 0);
-  await until("the old stream to close", async () => {
-    const { streams } = await page.evaluate(() => fetch("/v1/streams").then((r) => r.json()));
-    return streams === 1;
   });
 
   await page.evaluate(() => {
@@ -196,30 +191,12 @@ async function shell() {
     );
   }
   assert.deepEqual(await app.evaluate(() => globalThis.opened), outside);
-  assert.equal(page.url(), "circles://app/");
+  assert.equal(page.url(), address);
   assert.equal(
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length),
     1,
     "a window was opened",
   );
-
-  // An export: a link to the server's answer, and a file the page made.
-  const saved = join(temporary, "saved");
-  await app.evaluate(({ session }, path) => {
-    session.defaultSession.on("will-download", (_event, item) => {
-      item.setSavePath(`${path}-${item.getFilename()}`);
-    });
-  }, saved);
-  await page.evaluate(() => {
-    const save = (href, name) =>
-      Object.assign(document.createElement("a"), { href, download: name });
-    save("/v1/export", "").click();
-    save(URL.createObjectURL(new Blob(["made here"])), "made.txt").click();
-  });
-  const file = (name) => () =>
-    existsSync(`${saved}-${name}`) && readFileSync(`${saved}-${name}`, "utf8");
-  assert.equal(await until("the export", file("circles.json")), '{"exported":true}');
-  assert.equal(await until("the page's file", file("made.txt")), "made here");
 
   // A second launch ends at once and brings the first window back.
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].hide());
@@ -235,9 +212,77 @@ async function shell() {
   const again = await open();
   assert.deepEqual(await size(again.app), [1150, 700]);
   await quit(again.app);
-  console.log(
-    "smoke: the page is confined, links open elsewhere, events stream, exports are saved, one instance runs",
-  );
+  console.log("smoke: the page is confined, links open elsewhere, one instance runs");
+}
+
+/** What comes through from the server, as only a stand-in can show it. */
+async function passes() {
+  const { app, page } = await open();
+  const echoed = await page.evaluate(async () => {
+    const response = await fetch("/v1/echo");
+    return JSON.stringify([...response.headers]) + (await response.text());
+  });
+  assert.match(echoed, /Bearer \*+/);
+  assert.equal(echoed.includes(serverInfo().token), false, "the page can read the token");
+
+  // Events come one by one, not in a lump.
+  await page.waitForFunction(() => window.arrivals.length >= 5);
+  const spread = await page.evaluate(() => window.arrivals.at(-1) - window.arrivals[0]);
+  assert(spread > 250, `five events came within ${spread} ms`);
+
+  // A page that goes away closes its stream.
+  await page.reload();
+  await page.waitForFunction(() => window.arrivals?.length > 0);
+  await until("the old stream to close", async () => {
+    const { streams } = await page.evaluate(() => fetch("/v1/streams").then((r) => r.json()));
+    return streams === 1;
+  });
+
+  // An export: a link to the server's answer, and a file the page made.
+  const saved = join(temporary, "saved");
+  await app.evaluate(({ session }, path) => {
+    session.defaultSession.on("will-download", (_event, item) => {
+      item.setSavePath(`${path}-${item.getFilename()}`);
+    });
+  }, saved);
+  await page.evaluate(() => {
+    const save = (href, name) =>
+      Object.assign(document.createElement("a"), { href, download: name });
+    save("/v1/admin/export", "").click();
+    save(URL.createObjectURL(new Blob(["made here"])), "made.txt").click();
+  });
+  const file = (name) => () =>
+    existsSync(`${saved}-${name}`) && readFileSync(`${saved}-${name}`, "utf8");
+  assert.equal(await until("the export", file("circles.json")), '{"exported":true}');
+  assert.equal(await until("the page's file", file("made.txt")), "made here");
+
+  await quit(app);
+  console.log("smoke: the token stays out of the answers, events stream, exports are saved");
+}
+
+/** The changes of the real server, and what a page that follows them hears when it is another one. */
+async function follows() {
+  const { app, page } = await open();
+  await page.evaluate(async () => {
+    const { at } = await (await fetch("/v1/snapshot")).json();
+    window.heard = [];
+    const events = new EventSource(`/v1/stream?after=${at}`);
+    for (const name of ["change", "restart"]) {
+      events.addEventListener(name, ({ data }) => window.heard.push(name + data));
+    }
+    await fetch("/v1/people", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "Lea Petit" }),
+    });
+  });
+  const heard = (what) => page.waitForFunction((it) => window.heard.at(-1)?.startsWith(it), what);
+  await heard("change");
+  assert.match(await page.evaluate(() => window.heard.join()), /Lea Petit/);
+  process.kill(serverInfo().pid, "SIGKILL");
+  await heard("restart");
+  await quit(app);
+  console.log("smoke: a page hears each change, and that the server is another one");
 }
 
 /** The text of the page laid over the app's, or null, also while that page is only being drawn. */
@@ -266,26 +311,33 @@ async function survives() {
   assert.notEqual(serverInfo().pid, first);
   assert.equal(await covering(app), null);
 
-  writeFileSync(join(data, "broken"), "");
+  // No server can start while the lock is a folder.
+  rmSync(lock);
+  mkdirSync(lock);
   process.kill(serverInfo().pid, "SIGKILL");
   const said = await until("the page that says so", () => covering(app));
   assert.match(said, /^Circles could not open your address book, .*serve\.log\.\s+Try again$/);
   const log = readFileSync(join(profile, "serve.log"), "utf8");
-  assert.match(log, /broken on purpose/);
+  assert.match(log, /circles\.lock/);
   assert.match(log, /circles-desktop: The server stopped/);
 
-  rmSync(join(data, "broken"));
+  rmSync(lock, { recursive: true });
   await tryAgain(app);
   await until("the page to be uncovered", async () => (await covering(app)) === null);
   assert.equal(await status(page, "/v1/snapshot"), 200);
   assert.equal(await page.evaluate(() => window.typed), "kept");
 
   // An app that is killed leaves its server. The next one uses it, and stops it.
-  const { pid } = serverInfo();
+  const { pid, url, token } = serverInfo();
+  const image = await app.evaluate(() => process.env.APPIMAGE && process.env.APPDIR);
   const gone = app.waitForEvent("close");
   app.process().kill("SIGKILL");
   await gone;
-  assert.equal(alive(pid), true);
+  if (image) {
+    await until("the AppImage to be unmounted", () => !existsSync(join(image, "AppRun")));
+  }
+  const headers = { authorization: `Bearer ${token}` };
+  assert.equal((await fetch(`${url}/v1/snapshot`, { headers })).status, 200);
   const next = await open();
   assert.equal(serverInfo().pid, pid);
   await quit(next.app);
@@ -324,25 +376,65 @@ async function crashes() {
 }
 
 async function shares() {
-  const other = spawn(process.env.CIRCLES_BINARY, ["serve", "--data-dir", data], {
-    stdio: "ignore",
-  });
+  // As `circles mcp` starts one.
+  const serve = ["serve", "--quit-when-unused", "--data-dir", data];
+  const other = spawn(binary(), serve, { stdio: "ignore" });
   await until("a server of its own", () => existsSync(join(data, "server.json")));
   const { app } = await open();
   assert.equal(serverInfo().pid, other.pid);
   await quit(app);
   assert.equal(alive(other.pid), true, "a server the app did not start was stopped");
+  const ended = once(other, "exit");
   other.kill();
+  await ended;
   console.log("smoke: a server that was there is used and left running");
+}
+
+/** Another process has the data directory, and no server answers yet. */
+async function waits() {
+  const holder = spawn("flock", ["--no-fork", lock, "sleep", "60"], { stdio: "ignore" });
+  const { app, page } = await open();
+  await until("the server to say who is in the way", () =>
+    /has the address book/.test(readFileSync(join(profile, "serve.log"), "utf8")),
+  );
+  assert.equal(existsSync(join(data, "server.json")), false);
+  const answered = status(page, "/v1/snapshot");
+  holder.kill();
+  assert.equal(await answered, 200);
+  await quit(app);
+  console.log("smoke: a data directory that is taken is waited for");
+}
+
+async function replaces() {
+  // The stand-in keeps its lock in another way.
+  rmSync(lock);
+  const older = spawn(
+    process.execPath,
+    [join(desktop, "fake/circles.mjs"), "serve", "--data-dir", data],
+    { stdio: "ignore", env: { ...process.env, CIRCLES_FAKE_VERSION: "0.0.0-0" } },
+  );
+  await until("the older server", () => existsSync(join(data, "server.json")));
+  const { app, page } = await open();
+  assert.equal(await status(page, "/v1/snapshot"), 200);
+  assert.equal(older.exitCode, 0);
+  const said = spawnSync(binary(), ["--version"], { encoding: "utf8" }).stdout;
+  assert.equal(said, `circles ${serverInfo().version}\n`);
+  await quit(app);
+  console.log("smoke: a server from before an update is replaced");
 }
 
 try {
   await opens();
+  await shell();
+  await survives();
+  await crashes();
+  await shares();
   if (fake) {
-    await shell();
-    await survives();
-    await crashes();
-    await shares();
+    await passes();
+  } else {
+    await follows();
+    await waits();
+    await replaces();
   }
 } catch (error) {
   console.error(error);

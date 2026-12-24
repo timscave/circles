@@ -1,0 +1,62 @@
+# The AppImage and the .deb: built with the release server and the page, opened on a clean Ubuntu with
+# no network, and kept as artifacts. Only when something they are made from by hand changes, on a
+# release tag, and by hand. A release changes the version in desktop/package.json, so its pull request
+# runs this too.
+name: package
+
+on:
+  pull_request:
+    branches: [develop, main, "release/**", "hotfix/**"]
+    paths: &paths
+      - desktop/**
+      - crates/circles/**
+      - .github/workflows/package.yml
+  push:
+    branches: [develop] # keeps the build that the next pull request starts from
+    tags: ["v*"]
+    paths: *paths
+  workflow_dispatch:
+
+concurrency:
+  group: package-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: AppImage and .deb
+    # The oldest runner: the binary runs on its glibc and later ones.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the pinned Rust toolchain
+        run: rustup toolchain install # reads rust-toolchain.toml
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+
+      - name: Build the packages
+        run: npm run package --prefix desktop
+
+      - name: Open them on a clean Ubuntu 24.04
+        run: desktop/scripts/package-smoke.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: |
+            desktop/out/*.AppImage
+            desktop/out/*.deb
+          if-no-files-found: error
+          retention-days: 14

@@ -14,7 +14,7 @@ import {
 import { Connection, type State } from "./connection.ts";
 import { isOutside } from "./links.ts";
 import { menu } from "./menu.ts";
-import { dataDir, type Install, pageDir, serverBinary, windowIcon } from "./paths.ts";
+import { dataDir, type Install, lastingBinary, pageDir, windowIcon } from "./paths.ts";
 import { APP_URL, handle, isApp } from "./protocol.ts";
 import { ensureServer, healthy } from "./server.ts";
 import { PAPER, RETRY_URL, statusPage } from "./status-page.ts";
@@ -44,7 +44,7 @@ const serverLog = () => userFile("serve.log");
 const connection = new Connection({
   connect: async () =>
     ensureServer({
-      binary: serverBinary(process.env, install),
+      binary: lastingBinary(process.env, install, userFile("bin/circles")),
       data: dataDir(process.env),
       log: serverLog(),
       record: userFile("server-record"),

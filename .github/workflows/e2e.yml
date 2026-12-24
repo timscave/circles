@@ -1,5 +1,6 @@
-# Opens the app from the source tree on a virtual display: the shell against its stand-ins
-# (desktop/fake). The app with the real server and page joins with #35.
+# Opens the app from the source tree on a virtual display: once against its stand-ins (desktop/fake),
+# which show what the shell passes on, and once with the real server and page. The packages are opened
+# by package.yml.
 name: e2e
 
 on:
@@ -19,9 +20,13 @@ permissions:
 
 jobs:
   e2e:
-    name: e2e
+    name: e2e (${{ matrix.with }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        with: [stand-ins, real server]
     env:
       CIRCLES_SMOKE_DISPLAY: "1"
     steps:
@@ -29,11 +34,18 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up the pinned Rust toolchain
+        if: matrix.with == 'real server'
+        run: rustup toolchain install # reads rust-toolchain.toml
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: matrix.with == 'real server'
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: "*/package-lock.json"
 
       - name: Make a display and Chromium's sandbox available
         run: |
@@ -44,5 +56,5 @@ jobs:
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
 
-      - name: Smoke test of the shell
-        run: xvfb-run -a npm run smoke --prefix desktop -- --fake
+      - name: Smoke test
+        run: xvfb-run -a npm run smoke --prefix desktop -- ${{ matrix.with == 'stand-ins' && '--fake' || '' }}

@@ -99,8 +99,6 @@ function unreachable(): Response {
       code: "server_unreachable",
       message: "The server cannot be reached.",
       next: "Wait a moment and try again.",
-      candidates: [],
-      changes: [],
     },
     { status: 503 },
   );
