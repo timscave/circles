@@ -3,9 +3,9 @@ import { Navigate, useLocation } from "react-router";
 import { personAt } from "../../frame/addresses";
 import { useKept } from "../../frame/useKept";
 import { useOver } from "../../frame/useOver";
+import { NextWords } from "../../lines/NextWords";
 import { Breadcrumb } from "../../parts/Breadcrumb";
 import { Button, LinkButton } from "../../parts/Button";
-import { classes } from "../../parts/classes";
 import { EmptyState } from "../../parts/EmptyState";
 import { Line, LineLink } from "../../parts/Line";
 import { PageHeader } from "../../parts/PageHeader";
@@ -13,7 +13,7 @@ import { Person } from "../../parts/Person";
 import { SortMenu } from "../../parts/Select";
 import { FilterField } from "../../parts/TextField";
 import { VirtualList } from "../../parts/VirtualList";
-import { type NextView, type PeopleList, type PersonLine, useRead } from "../../store";
+import { type PeopleList, type PersonLine, useRead } from "../../store";
 import { CircleRhythm } from "./CircleRhythm";
 import "./People.css";
 
@@ -35,9 +35,9 @@ export function People() {
 
 function Everyone() {
   const { linkTo } = useOver();
-  const [filter, setFilter] = useKept("filter");
-  const [kept, setSort] = useKept("sort");
-  const sort = ORDERS.find(({ id }) => id === kept)?.id ?? "last_conversation";
+  const { kept, keep } = useKept();
+  const filter = kept("filter");
+  const sort = ORDERS.find(({ id }) => id === kept("sort"))?.id ?? "last_conversation";
   const { data } = useRead("list_people", { filter, sort, limit: ALL });
   if (!data) return null;
 
@@ -60,8 +60,12 @@ function Everyone() {
   return (
     <>
       <PageHeader title="People" note={countOf(data)}>
-        <FilterField label="Filter by name or organization" value={filter} onChange={setFilter} />
-        <SortMenu options={ORDERS} value={sort} onChange={setSort} />
+        <FilterField
+          label="Filter by name or organization"
+          value={filter}
+          onChange={(text) => keep("filter", text)}
+        />
+        <SortMenu options={ORDERS} value={sort} onChange={(order) => keep("sort", order)} />
         <LinkButton look="main" icon="plus" {...linkTo("person")}>
           Add a person
         </LinkButton>
@@ -150,14 +154,11 @@ function Grid({ people }: Pick<PeopleList, "people">) {
   );
 }
 
-const toneOf = ({ late, delay }: NextView) =>
-  late > 0 ? "late" : delay === "today" ? "today" : undefined;
-
 const cell = ({ id, name, role, initials, colour, ring, next }: PersonLine) => (
   <Line
     look="cell"
     lead={<Person initials={initials} colour={colour} ring={ring ?? null} size={36} />}
-    tail={next && <span className={classes("person-next mono", toneOf(next))}>{next.short}</span>}
+    tail={next && <NextWords next={next} />}
   >
     <LineLink to={personAt(id)}>
       <b className="person-name">{name}</b>

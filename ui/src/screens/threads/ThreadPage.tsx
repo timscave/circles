@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { organizationAt, personAt } from "../../frame/addresses";
 import { useOver } from "../../frame/useOver";
 import { ConversationLine } from "../../lines/ConversationLine";
+import { NextWords } from "../../lines/NextWords";
 import { PromiseLine } from "../../lines/PromiseLine";
 import { Breadcrumb } from "../../parts/Breadcrumb";
 import { Button, LinkButton } from "../../parts/Button";
@@ -144,12 +145,11 @@ function ThreadCard({ thread }: { readonly thread: ThreadView }) {
 /** Someone in it, and how far their next contact is. */
 function Someone({ person }: { readonly person: PersonLine }) {
   const { id, name, role, initials, colour, ring, next } = person;
-  const tone = next?.late ? "late" : next?.delay === "today" && "today";
   return (
     <Line
       look="cell"
       lead={<Person initials={initials} colour={colour} ring={ring ?? null} size={36} />}
-      tail={next && <span className={classes("thread-next mono", tone)}>{next.short}</span>}
+      tail={next && <NextWords next={next} />}
     >
       <LineLink to={personAt(id)}>
         <b>{name}</b>

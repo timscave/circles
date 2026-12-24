@@ -19,6 +19,16 @@ interface FactRowProps {
   readonly place: OpenPlace;
 }
 
+/** What is good to know, under what each line is about when it says so. */
+export function byLabel(facts: readonly FactView[]): readonly [string, readonly FactView[]][] {
+  const rows = new Map<string, FactView[]>();
+  for (const fact of facts) {
+    const label = fact.label || "Good to know";
+    rows.set(label, [...(rows.get(label) ?? []), fact]);
+  }
+  return [...rows];
+}
+
 /** The facts of one kind as a row of `Facts`. The one that is pressed becomes a form under the others. */
 export function factRow(props: FactRowProps): Fact {
   const { owner, kind, label, one = label, facts, inWords = false, place } = props;

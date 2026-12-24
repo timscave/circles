@@ -22,10 +22,14 @@ interface FactFormProps {
 }
 
 /** One text of a profile, in place. */
-export function FactForm({ owner, kind, label, fact, onClose, children }: FactFormProps) {
+export function FactForm(props: FactFormProps) {
+  const { owner, kind, label, fact, onClose, children } = props;
+  // What the line is about, as in "How they buy".
+  const hasLabel = kind === "good_to_know";
   const run = useWrite();
   const seen = useOpened();
   const [typed, setTyped] = useState(fact?.text ?? "");
+  const [topic, setTopic] = useState(fact?.label ?? "");
   const [problem, setProblem] = useState<Problem>();
   const text = typed.trim();
 
@@ -34,10 +38,11 @@ export function FactForm({ owner, kind, label, fact, onClose, children }: FactFo
   const end = (sent: { problem?: Problem | undefined }) =>
     sent.problem ? setProblem(sent.problem) : onClose();
   const save = () => {
-    if (text === fact?.text) return onClose();
+    if (text === fact?.text && topic === (fact.label ?? "")) return onClose();
+    const input = { ...owner, text, ...(hasLabel && { label: topic }) };
     const sent = fact
-      ? run("edit_fact", { ...owner, entry: fact.entry, text }, { basedOn: seen, quiet: true })
-      : run("add_fact", { ...owner, kind, text }, { quiet: true });
+      ? run("edit_fact", { ...input, entry: fact.entry }, { basedOn: seen, quiet: true })
+      : run("add_fact", { ...input, kind }, { quiet: true });
     end(sent);
   };
   return (
@@ -57,7 +62,15 @@ export function FactForm({ owner, kind, label, fact, onClose, children }: FactFo
       }
     >
       {children}
-      <Field autoFocus label={label} value={typed} onChange={setTyped} />
+      {hasLabel && (
+        <TextField label="What it is about" optional value={topic} onChange={setTopic} />
+      )}
+      <Field
+        autoFocus={!hasLabel || fact !== undefined}
+        label={label}
+        value={typed}
+        onChange={setTyped}
+      />
     </InPlaceForm>
   );
 }

@@ -164,6 +164,31 @@ fn an_organization_shows_what_was_said_there() {
 }
 
 #[test]
+fn an_organization_where_he_knows_nobody_says_why_it_is_here() {
+    let mut desk = full();
+    let tom = desk.book.people_named("Tom Weiss").next().unwrap().id;
+    let note = "Tom Weiss says they look for a miller.";
+    desk.tell(
+        "add_organization",
+        json!({ "name": "Old Mill", "note": note }),
+    );
+    let one = |desk: &Desk| desk.ask("get_organization", json!({ "organization": "Old Mill" }));
+    assert_eq!(
+        one(&desk)["why_here"],
+        json!([
+            { "text": "Tom Weiss", "person": tom },
+            { "text": " says they look for a miller." },
+        ])
+    );
+    desk.tell(
+        "add_role",
+        json!({ "person": tom, "title": "Miller", "organization": "Old Mill" }),
+    );
+    assert_eq!(one(&desk)["why_here"], json!([]));
+    assert_eq!(one(&desk)["keep_in_mind"][0]["text"], note);
+}
+
+#[test]
 fn search_ignores_accents_and_looks_everywhere() {
     let desk = full();
     let kinds = |text: &str| -> Vec<String> {

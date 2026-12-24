@@ -3,7 +3,7 @@ mod common;
 
 use circles_core::{Date, FactKind, OwnRhythm, Place};
 use circles_ops::Code;
-use common::desk;
+use common::{Desk, desk};
 use proptest::prelude::*;
 use serde_json::json;
 
@@ -234,6 +234,28 @@ fn a_name_that_looks_like_an_organization_is_asked_about() {
         desk.code("add_organization", json!({ "name": "NORTHWIND MILLS" })),
         Code::Exists
     );
+}
+
+#[test]
+fn the_note_of_an_organization_is_the_first_thing_to_keep_in_mind() {
+    let mut desk = desk();
+    let mills = desk.id("add_organization", json!({ "name": "Northwind Mills" }));
+    let edit = |note| json!({ "organization": mills, "note": note });
+    let notes = |desk: &Desk| -> Vec<String> {
+        let facts = &desk.book.organization(mills).unwrap().facts;
+        facts.iter().map(|fact| fact.text.clone()).collect()
+    };
+    desk.tell("edit_organization", edit("They look for a miller."));
+    let more = json!({ "organization": mills, "kind": "keep_in_mind", "text": "Closed in May." });
+    desk.tell("add_fact", more);
+    desk.tell("edit_organization", edit("They found one."));
+    assert_eq!(notes(&desk), ["They found one.", "Closed in May."]);
+    assert_eq!(
+        desk.code("edit_organization", edit("They found one.")),
+        Code::Refused
+    );
+    desk.tell("edit_organization", edit(""));
+    assert_eq!(notes(&desk), ["Closed in May."]);
 }
 
 #[test]

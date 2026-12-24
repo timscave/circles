@@ -2407,6 +2407,14 @@
               "null"
             ]
           },
+          "note": {
+            "default": null,
+            "description": "The first thing to keep in mind about it. An empty text takes it off.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "organization": {
             "$ref": "#/components/schemas/Ref"
           },
@@ -4972,6 +4980,13 @@
               "string",
               "null"
             ]
+          },
+          "why_here": {
+            "description": "The same for its card while he knows nobody there: why it is here, with the people it names.",
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -4994,6 +5009,7 @@
           "here",
           "before",
           "keep_in_mind",
+          "why_here",
           "promises",
           "conversations_total",
           "conversations",

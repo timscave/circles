@@ -14,7 +14,7 @@ those come from `circles-core`, which runs in the page as WebAssembly.
 | `src/styles/` | the colours and the type, the fonts, the base styles |
 | `src/frame/` | the sidebar, the keys, the addresses, and what opens over a screen |
 | `src/screens/<name>/` | the screens |
-| `src/lines/` | a conversation and a promise as a line, the same on every screen |
+| `src/lines/` | what the lines of several screens share: a conversation, a promise, the days left |
 | `src/fields/` | the fields of the forms that ask the store: people, a thread, an organization, a promise |
 | `src/parts/` | the parts every screen is made of |
 | `src/profile/` | the texts of a profile, of a person or of an organization |
@@ -164,9 +164,9 @@ stands, and which of them share the width.
 spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
 sentence says so, with Try again.
 
-**What a screen keeps.** `useKept("filter")` holds a text in the address of the screen: the filter and
-the order of People. Back from a page then comes to the list as he left it. A letter is drawn at once
-and the address follows it.
+**What a screen keeps.** `useKept` holds texts in the address of the screen: the filter and the order of
+People and of Organizations. Back from a page then comes to the list as he left it. A letter is drawn at
+once and the address follows it, so the next change starts from what is shown.
 
 **A screen that fails** is replaced by a sentence and a button to load it again. The sidebar and the
 keys go on working. A form that fails does the same to the screen under it.
@@ -274,6 +274,18 @@ name. `AboutText`, `FactForm` and `factRow` are in `src/profile/`, since an orga
 then `set_rhythm` when the rhythm is another one. It asks the rules about the rhythm beforehand, so
 nothing is saved by halves. Delete asks in a dialog, which says what goes and what stays in the words
 `delete_person` answers to a preview.
+
+## Organizations
+
+`src/screens/organizations/`: the list, and the page with its card and three tabs. The tab is in the
+address, as `?tab=conversations` or `?tab=about`.
+
+- `frame/over/AddOrganization.tsx` adds one and edits one: name, kind, sector, city, website and a note.
+  The note is the first thing to keep in mind. The size, LinkedIn and the address are changed on the card,
+  the rest in the tabs, each where it stands.
+- While he knows nobody there, the card says why it is here: `why_here`, where the rules made the names of
+  his people into parts that lead to them. `profile/NamedText.tsx` draws such a text.
+- `frame/over/DeleteOrganization.tsx` says what goes and what stays before it deletes one.
 
 ## The gallery
 

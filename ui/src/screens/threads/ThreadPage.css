@@ -95,20 +95,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.thread-next {
-  color: var(--slate);
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-.thread-next:is(.late, .today) {
-  font-weight: 500;
-}
-.thread-next.late {
-  color: var(--late);
-}
-.thread-next.today {
-  color: var(--blue-t);
-}
 .thread-columns .card .button-quiet {
   display: flex;
   padding: 9px 0 0;
