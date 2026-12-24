@@ -22,7 +22,8 @@ pub use organizations::Tie;
 pub use records::{
     Access, Agent, Change, Channel, Circle, Closed, Colour, Conversation, Delta, Ending, Entity,
     Event, EventHow, Fact, FactKind, How, Id, InOrder, Mark, Organization, OrganizationKind,
-    Outcome, Owes, OwnRhythm, Person, Place, Promise, Record, Role, Study, Thread, Wait,
+    Outcome, Owes, OwnRhythm, Person, Place, Promise, Record, Role, Study, Thread, UNSAVED_ENTRIES,
+    Wait,
 };
 pub use standing::{
     ASKED_FOR, EVENT_MINUTES, EventState, Next, Rhythm, Ring, Source, Standing, WAIT,

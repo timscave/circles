@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 
 use circles_core::{
     Book, Broken, Change, Delta, Entity, Id, InOrder, Moment, Organization, Person, Snapshot,
+    UNSAVED_ENTRIES,
 };
 use circles_ops::{Code, Context, Plan, Problem, WriteResult, next_days};
 use serde::{Deserialize, Serialize};
@@ -82,9 +83,7 @@ fn made(changes: &[Change]) -> Vec<(Entity, Id)> {
     made
 }
 
-/// The entries a write makes on a profile are numbered from here, far above those of the server: an
-/// agent may add one at the same time, and it takes the very number this one was about to have.
-const ENTRIES: Id = 1_000_000_000;
+/// The new entries of a write have numbers of their own too, these apart from those of the next.
 const ENTRIES_APART: Id = 1_000;
 
 /// The numbers of the entries a change puts on a profile, in the order they were made.
@@ -122,7 +121,7 @@ impl Names {
             Value::Object(fields) => return self.put_each(fields.values_mut(), version),
             _ => None,
         };
-        let ours = |id: &Id| *id <= -APART || (value.is_number() && *id >= ENTRIES);
+        let ours = |id: &Id| *id <= -APART || (value.is_number() && *id >= UNSAVED_ENTRIES.into());
         let Some(named) = named.filter(ours) else {
             return true;
         };
@@ -341,7 +340,8 @@ impl Page {
     fn plan_own(&self, call: &Call, number: Id) -> Result<Plan, Problem> {
         let mut plan = self.plan(call, first(number))?;
         let new = plan.changes.iter_mut().flat_map(new_entries);
-        for (entry, number) in new.zip(ENTRIES + number * ENTRIES_APART..) {
+        let from = Id::from(UNSAVED_ENTRIES) + number * ENTRIES_APART;
+        for (entry, number) in new.zip(from..) {
             *entry = number.try_into().unwrap_or(*entry);
         }
         Ok(plan)

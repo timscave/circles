@@ -174,6 +174,23 @@ impl Role {
     }
 }
 
+/// The page numbers the entries it has not saved yet from here on, far above those of the server:
+/// an agent may add one at the same time, and it takes the very number this one was about to have.
+pub const UNSAVED_ENTRIES: u32 = 1_000_000_000;
+
+/// The number after the last one that was given. Those of the page were not.
+fn after_last(last: Option<u32>, entries: impl Iterator<Item = u32>) -> u32 {
+    let given = entries.filter(|&entry| entry < UNSAVED_ENTRIES);
+    given.fold(last.unwrap_or(0), u32::max) + 1
+}
+
+/// The next number of a profile never goes down.
+fn keep_last(last: &mut Option<u32>, before: u32, now: u32) {
+    if now < before {
+        *last = Some(before - 1);
+    }
+}
+
 /// What someone studied, and where.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Study {
@@ -249,6 +266,9 @@ pub struct Person {
     pub studies: Vec<Study>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub facts: Vec<Fact>,
+    /// The highest number an entry had, once that entry is removed. It is never given again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_entry: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub birthday: Option<Birthday>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -274,6 +294,7 @@ impl Person {
             roles: Vec::new(),
             studies: Vec::new(),
             facts: Vec::new(),
+            last_entry: None,
             birthday: None,
             birthday_mark: None,
             mark: None,
@@ -302,7 +323,7 @@ impl Person {
         let roles = self.roles.iter().map(|one| one.entry);
         let studies = self.studies.iter().map(|one| one.entry);
         let facts = self.facts.iter().map(|one| one.entry);
-        roles.chain(studies).chain(facts).max().unwrap_or(0) + 1
+        after_last(self.last_entry, roles.chain(studies).chain(facts))
     }
 
     /// Every organization a role or a study names.
@@ -360,6 +381,9 @@ pub struct Organization {
     /// About it, what to keep in mind, and what is good to know.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub facts: Vec<Fact>,
+    /// The highest number an entry had, once that entry is removed. It is never given again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_entry: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mark: Option<Mark>,
 }
@@ -378,6 +402,7 @@ impl Organization {
             linkedin: String::new(),
             address: String::new(),
             facts: Vec::new(),
+            last_entry: None,
             mark: None,
         }
     }
@@ -388,7 +413,7 @@ impl Organization {
     }
 
     pub fn next_entry(&self) -> u32 {
-        self.facts.iter().map(|one| one.entry).max().unwrap_or(0) + 1
+        after_last(self.last_entry, self.facts.iter().map(|one| one.entry))
     }
 
     pub fn marks(&self) -> impl Iterator<Item = &Mark> {
@@ -594,6 +619,23 @@ macro_rules! records {
 
             pub fn changes_nothing(&self) -> bool {
                 match self { $(Self::$name(delta) => delta.before == delta.after),* }
+            }
+
+            /// A profile that loses its last entry keeps the number of it.
+            #[must_use]
+            pub fn keeping_last_entry(mut self) -> Self {
+                match &mut self {
+                    Self::Person(Delta { before: Some(before), after: Some(after) }) => {
+                        let (before, now) = (before.next_entry(), after.next_entry());
+                        keep_last(&mut after.last_entry, before, now);
+                    }
+                    Self::Organization(Delta { before: Some(before), after: Some(after) }) => {
+                        let (before, now) = (before.next_entry(), after.next_entry());
+                        keep_last(&mut after.last_entry, before, now);
+                    }
+                    _ => {}
+                }
+                self
             }
         }
 

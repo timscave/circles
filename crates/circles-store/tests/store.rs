@@ -242,7 +242,11 @@ fn a_key_opens_until_it_is_dropped() {
 #[test]
 fn a_copy_holds_what_was_committed() {
     let mut kept = new();
-    kept.write(&[Change::new(person(1, "Lea Petit"))]).unwrap();
+    let lea = Person {
+        last_entry: Some(4),
+        ..person(1, "Lea Petit")
+    };
+    kept.write(&[Change::new(lea)]).unwrap();
     let copy = kept.path.with_file_name("copy.db");
     copy_file(&kept.path, &copy).unwrap();
     assert_eq!(Store::open(&copy).unwrap().1, kept.book);

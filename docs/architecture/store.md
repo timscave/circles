@@ -16,7 +16,9 @@ A record is one row of JSON because the program reads them all at the start and 
 to look inside one. How a record was *before* a write is what the write before it left, so it is
 kept once.
 
-A number belongs to one record for ever, whatever its kind, also after the record is gone.
+A number belongs to one record for ever, whatever its kind, also after the record is gone. The same
+holds for the entries of a profile: one that loses its last entry keeps the number of it in
+`last_entry`, and the next one goes on from there.
 
 ## A write
 

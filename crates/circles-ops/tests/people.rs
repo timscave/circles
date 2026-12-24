@@ -1,10 +1,13 @@
 //! People, their profiles, rhythms and organizations.
 mod common;
 
-use circles_core::{Date, FactKind, OwnRhythm, Place};
+use std::collections::BTreeSet;
+
+use circles_core::{Book, Date, FactKind, Id, OwnRhythm, Place, Snapshot};
 use circles_ops::Code;
-use common::desk;
+use common::{Desk, desk};
 use proptest::prelude::*;
+use proptest::sample::Index;
 use serde_json::json;
 
 #[test]
@@ -342,4 +345,82 @@ proptest! {
             prop_assert_eq!(desk.book.organizations().len(), 1);
         }
     }
+}
+
+/// How a step changes the lines of a profile.
+#[derive(Clone, Copy, Debug)]
+enum Lines {
+    Add,
+    /// A role on the card, or none.
+    Role(bool),
+    Remove(Index),
+    RemoveRecorded,
+}
+
+fn lines() -> impl Strategy<Value = Lines> {
+    prop_oneof![
+        4 => Just(Lines::Add),
+        2 => any::<bool>().prop_map(Lines::Role),
+        4 => any::<Index>().prop_map(Lines::Remove),
+        1 => Just(Lines::RemoveRecorded),
+    ]
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig { cases: 128, ..ProptestConfig::default() })]
+
+    #[test]
+    fn the_number_of_a_removed_line_is_never_given_again(
+        steps in prop::collection::vec((any::<bool>(), any::<bool>(), lines()), 1..40),
+    ) {
+        let mut desk = desk();
+        let scribe = desk.as_agent();
+        desk.as_him();
+        let lea = desk.client("Lea Petit");
+        let mill = desk.id("add_organization", json!({ "name": "Northwind Mills" }));
+        let mut given = BTreeSet::new();
+        for (at, (of_lea, by_agent, step)) in steps.into_iter().enumerate() {
+            let (whose, id) = if of_lea { ("person", lea) } else { ("organization", mill) };
+            let there = entries(&desk, id);
+            let (name, input) = match step {
+                Lines::Add => (
+                    "add_fact",
+                    json!({ whose: id, "kind": "good_to_know", "text": format!("Line {at}.") }),
+                ),
+                Lines::Role(one) => (
+                    "edit_person",
+                    json!({ "person": lea, "role": if one { "Buyer" } else { "" } }),
+                ),
+                Lines::Remove(_) if there.is_empty() => continue,
+                Lines::Remove(one) => ("remove_entry", json!({ whose: id, "entry": one.get(&there) })),
+                Lines::RemoveRecorded => ("remove_recorded", json!({ "record": id })),
+            };
+            desk.agent = (by_agent && matches!(step, Lines::Add)).then_some(scribe);
+            let before = [entries(&desk, lea), entries(&desk, mill)];
+            // A card with no role to take away, or nothing an agent recorded.
+            if desk.try_tell(name, input).is_err() {
+                continue;
+            }
+            for (id, before) in [lea, mill].into_iter().zip(before) {
+                for entry in entries(&desk, id) {
+                    let new = !before.contains(&entry);
+                    prop_assert!(!new || given.insert((id, entry)), "{} is given again", entry);
+                }
+            }
+            // As it is written down and read again: by the file, a copy of it and an export.
+            let kept = serde_json::to_string(&desk.book).unwrap();
+            desk.book = Book::load(serde_json::from_str::<Snapshot>(&kept).unwrap()).unwrap();
+        }
+    }
+}
+
+/// The numbers of the lines of a profile.
+fn entries(desk: &Desk, id: Id) -> Vec<u32> {
+    let person = desk.book.person(id).into_iter().flat_map(|one| {
+        let roles = one.roles.iter().map(|one| one.entry);
+        roles.chain(one.facts.iter().map(|one| one.entry))
+    });
+    let organization = desk.book.organization(id).into_iter();
+    let facts = organization.flat_map(|one| one.facts.iter().map(|one| one.entry));
+    person.chain(facts).collect()
 }
