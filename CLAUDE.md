@@ -41,6 +41,7 @@ both before your first change.**
 | `scripts/install-hooks.sh` | Installs the pre-push hook that runs it |
 | `scripts/secrets.sh` | gitleaks over the history (needs `gitleaks`) |
 | `cargo test --workspace` | The Rust tests; the toolchain is pinned in `rust-toolchain.toml` |
+| `npm run dev` in `ui/` | The page while you work on it, and the gallery of its parts at `#/gallery` |
 
 A new crate under `crates/` is picked up with no change to the scripts. New commands are listed here
 by the issues that create them.
