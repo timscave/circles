@@ -42,6 +42,8 @@ both before your first change.**
 | `scripts/secrets.sh` | gitleaks over the history (needs `gitleaks`) |
 | `cargo test --workspace` | The Rust tests; the toolchain is pinned in `rust-toolchain.toml` |
 | `npm run dev` in `ui/` | The page while you work on it, and the gallery of its parts at `#/gallery` |
+| `npm run dev --prefix desktop` | The app from the source tree, its data in `.dev-home/`; `-- --fake` for stand-ins of the server and the page |
+| `npm run smoke --prefix desktop -- --fake` | Opens the shell without a screen and checks it (CI's `e2e`) |
 
 A new crate under `crates/` is picked up with no change to the scripts. New commands are listed here
 by the issues that create them.
