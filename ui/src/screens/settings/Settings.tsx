@@ -14,8 +14,8 @@ import "./Settings.css";
 /** His circles, the programs that record for him, and what he keeps of it all. */
 export function Settings() {
   const { tab } = useParams();
-  const { data: circles } = useRead("list_circles", {});
-  const { data: agents } = useRead("list_agents", {});
+  const circles = useRead("list_circles", {}).data?.circles ?? [];
+  const agents = useRead("list_agents", {}).data?.agents ?? [];
   const [editing, setEditing] = useState<Editing>();
   const [isAdding, setAdding] = useState(false);
   if (tab !== "circles" && tab !== "agents" && tab !== "data") {
@@ -24,12 +24,12 @@ export function Settings() {
   return (
     <>
       <PageHeader title="Settings">
-        {tab === "circles" && (
+        {tab === "circles" && circles.length > 0 && (
           <Button icon="plus" onClick={() => setEditing("new")}>
             Add a circle
           </Button>
         )}
-        {tab === "agents" && (
+        {tab === "agents" && agents.length > 0 && (
           <Button icon="plus" onClick={() => setAdding(true)}>
             Add an agent
           </Button>
@@ -39,16 +39,14 @@ export function Settings() {
         label="Settings"
         current={settingsAt(tab)}
         tabs={[
-          { name: "Circles", count: circles?.circles.length ?? 0, to: settingsAt("circles") },
-          { name: "Agents", count: agents?.agents.length ?? 0, to: settingsAt("agents") },
+          { name: "Circles", count: circles.length, to: settingsAt("circles") },
+          { name: "Agents", count: agents.length, to: settingsAt("agents") },
           { name: "Your data", to: settingsAt("data") },
         ]}
       />
       <div className="settings">
-        {tab === "circles" && (
-          <Circles circles={circles?.circles ?? []} editing={editing} onEdit={setEditing} />
-        )}
-        {tab === "agents" && <Agents agents={agents?.agents ?? []} />}
+        {tab === "circles" && <Circles circles={circles} editing={editing} onEdit={setEditing} />}
+        {tab === "agents" && <Agents agents={agents} onAdd={() => setAdding(true)} />}
         {tab === "data" && <YourData />}
       </div>
       {isAdding && <AddAgent onClose={() => setAdding(false)} />}

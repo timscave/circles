@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router";
 import { threadAt } from "../../frame/addresses";
+import { PeopleFirst } from "../../frame/PeopleFirst";
 import { useOver } from "../../frame/useOver";
 import { LinkButton } from "../../parts/Button";
 import { EmptyState } from "../../parts/EmptyState";
@@ -30,7 +31,10 @@ export function Threads() {
     return (
       <>
         <PageHeader title="Threads" />
-        <EmptyState title="You have started no thread yet." action={start}>
+        <EmptyState
+          title="You have started no thread yet."
+          action={<PeopleFirst>{start}</PeopleFirst>}
+        >
           A thread is one thing you are trying to land that takes several people.
         </EmptyState>
       </>

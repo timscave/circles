@@ -94,10 +94,13 @@ it("shows what an agent adds while it is open", async () => {
   await waitFor(() => expect(whats("Promised to you")).toEqual(["Lend his violin", POSTERS, BILL]));
 });
 
-it("says that there is none yet", async () => {
-  const { user, address } = await openPromises("/promises", "empty");
+it("says that there is none yet, and adds one once there is somebody", async () => {
+  const { user, address, server } = await openPromises("/promises", "empty");
   screen.getByText("No promise is written down yet.");
   expect(screen.queryByRole("radio")).toBeNull();
+  act(() => void server.elsewhere({ name: "add_person", input: { name: "Rosa Klein" } }));
   await user.click(screen.getByRole("link", { name: "Add a promise" }));
   expect(address()).toBe("/promises?over=promise");
+  await user.type(screen.getByLabelText("With"), "Rosa Kling");
+  screen.getByText("Nobody here is called Rosa Kling.");
 });

@@ -237,9 +237,9 @@ export function Search({ onClose }: OverProps) {
           />
           <kbd>esc</kbd>
         </div>
-        {isNothing && (
+        {(isNothing || lines.length === 0) && (
           <p className="search-none" role="status">
-            Nothing found.
+            {isNothing ? "Nothing found." : "The people you opened last will be here."}
           </p>
         )}
         <div

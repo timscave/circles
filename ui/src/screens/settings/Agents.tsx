@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "../../parts/Button";
+import { EmptyState } from "../../parts/EmptyState";
 import { Dialog } from "../../parts/Form";
 import { Menu } from "../../parts/Select";
 import { type Access, type AgentView, useWrite } from "../../store";
@@ -9,16 +10,28 @@ const MAY: readonly { readonly id: Access; readonly name: string }[] = [
   { id: "read_only", name: "Reads only" },
 ];
 
+interface AgentsProps {
+  readonly agents: readonly AgentView[];
+  readonly onAdd: () => void;
+}
+
 /** The programs that read and record for him, each with a key of its own. */
-export function Agents({ agents }: { readonly agents: readonly AgentView[] }) {
+export function Agents({ agents, onAdd }: AgentsProps) {
   const run = useWrite();
   const [removing, setRemoving] = useState<AgentView>();
   if (agents.length === 0) {
     return (
-      <p className="settings-empty">
+      <EmptyState
+        title="You have added no agent yet."
+        action={
+          <Button look="main" icon="plus" onClick={onAdd}>
+            Add an agent
+          </Button>
+        }
+      >
         An agent is a program that reads and records for you, such as an assistant on your phone.
         What it records shows on Today until you have checked it.
-      </p>
+      </EmptyState>
     );
   }
   return (
@@ -53,7 +66,7 @@ export function Agents({ agents }: { readonly agents: readonly AgentView[] }) {
       </ul>
       {removing && (
         <Dialog
-          title={`Remove ${removing.name}`}
+          title={`Remove ${removing.name}?`}
           submit="Remove"
           danger
           onClose={() => setRemoving(undefined)}
@@ -62,7 +75,8 @@ export function Agents({ agents }: { readonly agents: readonly AgentView[] }) {
             setRemoving(undefined);
           }}
         >
-          <p>Its key stops working for good. What it recorded stays, with its name.</p>
+          <p>Its key stops working for good.</p>
+          <p>What it recorded stays, with its name.</p>
         </Dialog>
       )}
     </>

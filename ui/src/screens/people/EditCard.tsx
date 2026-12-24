@@ -139,7 +139,7 @@ function DeletePerson({ person: { id, name }, onClose }: EditCardProps) {
         run("delete_person", { person: id });
       }}
     >
-      <p>This deletes their card and their profile.</p>
+      <p>Their card and their profile go.</p>
       {result?.notes.map((note) => (
         <p key={note}>{note}</p>
       ))}

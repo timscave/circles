@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { personAt } from "../../frame/addresses";
+import { PeopleFirst } from "../../frame/PeopleFirst";
 import { useOver } from "../../frame/useOver";
 import { MoreButton } from "../../lines/MoreButton";
 import { PromiseLine } from "../../lines/PromiseLine";
@@ -44,7 +45,10 @@ export function Promises() {
     return (
       <>
         <PageHeader title="Promises" />
-        <EmptyState title="No promise is written down yet." action={add}>
+        <EmptyState
+          title="No promise is written down yet."
+          action={<PeopleFirst>{add}</PeopleFirst>}
+        >
           What you owe people and what they owe you stands here, the soonest first.
         </EmptyState>
       </>

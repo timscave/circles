@@ -1,9 +1,10 @@
 .settings {
   max-width: 820px;
 }
-.settings-empty {
-  max-width: 60ch;
-  color: var(--slate);
+/* The tabs have the line. */
+.settings .empty-state {
+  padding-top: 18px;
+  border-top: 0;
 }
 .circles-head,
 .circles-line {

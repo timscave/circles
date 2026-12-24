@@ -31,7 +31,7 @@ interface PeopleOfProps {
 
 /** The people of a conversation, an event, a promise or a thread, found by name as he types. */
 export function PeopleOf(props: PeopleOfProps) {
-  const { label = "With", people, onChange, canAdd, ...rest } = props;
+  const { label = "With", people, onChange, canAdd, error, ...rest } = props;
   const [typed, setTyped] = useState("");
   const there = idsOf(people);
   const { data } = useRead("find_names", {
@@ -41,9 +41,11 @@ export function PeopleOf(props: PeopleOfProps) {
     limit: 6 + there.length,
   });
   const found = (data?.found ?? []).filter(({ id }) => !there.includes(id)).slice(0, 6);
+  const isNobody = !canAdd && data?.found.length === 0 && typed.trim() !== "";
   return (
     <PeopleField
       {...rest}
+      error={isNobody ? `Nobody here is called ${typed.trim()}.` : error}
       label={label}
       tokens={people.map((one) => ("new" in one ? { id: `new ${one.new}`, name: one.new } : one))}
       onRemove={(token) =>

@@ -14,6 +14,8 @@ interface CircleFormProps {
     readonly name: string;
     readonly colour: CircleColour;
     readonly every: number | null;
+    /** How many are in it. */
+    readonly people: number;
   };
   readonly onClose: () => void;
 }
@@ -91,7 +93,7 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
       </form>
       {isDeleting && id !== undefined && (
         <Dialog
-          title={`Delete ${start.name}`}
+          title={`Delete ${start.name}?`}
           submit="Delete"
           danger
           onClose={() => setDeleting(false)}
@@ -100,7 +102,8 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
             onClose();
           }}
         >
-          <p>Its people stay in the address book, without its rhythm.</p>
+          <p>Its rhythm goes with it.</p>
+          {start.people > 0 && <p>Its people stay, with their conversations and promises.</p>}
         </Dialog>
       )}
     </>

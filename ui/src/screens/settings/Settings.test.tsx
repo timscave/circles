@@ -45,7 +45,10 @@ it("asks once before it deletes a circle", async () => {
   const count = store.read("list_circles", {}).data?.circles.length ?? 0;
   await user.click(await screen.findByRole("button", { name: "Edit Garden" }));
   await user.click(button("Delete the circle"));
-  await user.click(button("Delete"));
+  const dialog = within(screen.getByRole("dialog", { name: "Delete Garden?" }));
+  dialog.getByText("Its rhythm goes with it.");
+  dialog.getByText("Its people stay, with their conversations and promises.");
+  await user.click(dialog.getByRole("button", { name: "Delete" }));
   expect(store.read("list_circles", {}).data?.circles).toHaveLength(count - 1);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
@@ -59,7 +62,10 @@ it("changes what an agent may do, pauses it and removes it", async () => {
   expect(within(line("Notes")).getByText(/^paused/)).toBeDefined();
   await user.click(button("Resume"));
   await user.click(button("Remove"));
-  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove" }));
+  const dialog = within(screen.getByRole("dialog", { name: "Remove Notes?" }));
+  dialog.getByText("Its key stops working for good.");
+  dialog.getByText("What it recorded stays, with its name.");
+  await user.click(dialog.getByRole("button", { name: "Remove" }));
   expect(screen.queryByRole("listitem", { name: "Notes" })).toBeNull();
 });
 
