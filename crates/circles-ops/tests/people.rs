@@ -282,7 +282,10 @@ fn deleting_someone_takes_what_was_only_with_them() {
     assert_eq!(plan.did, "Deleted Lea Petit.");
     assert_eq!(
         plan.notes,
-        ["With them went 1 conversation, 1 promise and 1 thread."]
+        [
+            "Deleted with them: 1 conversation, 1 promise and 1 thread.",
+            "Kept with the others: 1 conversation.",
+        ]
     );
     assert_eq!(plan.people, [tom]);
     assert!(desk.book.conversation(alone).is_none());

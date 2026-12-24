@@ -1,12 +1,15 @@
-import { useParams } from "react-router";
-import { circleAt, personAt } from "../../frame/addresses";
+import { useLocation, useParams } from "react-router";
+import { circleAt, personAt, profileAt } from "../../frame/addresses";
 import { useOver } from "../../frame/useOver";
-import { LinkButton, OutsideButton } from "../../parts/Button";
+import { Button, LinkButton, OutsideButton } from "../../parts/Button";
 import { CardPage } from "../../parts/CardPage";
 import { EmptyState } from "../../parts/EmptyState";
+import { useInPlace } from "../../parts/InPlace";
 import { Tabs } from "../../parts/Tabs";
 import { useRead } from "../../store";
+import { AboutTab } from "./AboutTab";
 import { BetweenYou } from "./BetweenYou";
+import { EditCard } from "./EditCard";
 import { PersonCard } from "./PersonCard";
 
 const PEOPLE = { name: "People", to: "/people" };
@@ -21,6 +24,8 @@ export function PersonPage() {
 function Page({ id }: { readonly id: number }) {
   const { data: person } = useRead("get_person", { person: id });
   const { linkTo } = useOver();
+  const { search } = useLocation();
+  const { isOpen, opener, close } = useInPlace();
   if (!person) {
     return (
       <EmptyState
@@ -29,7 +34,8 @@ function Page({ id }: { readonly id: number }) {
       />
     );
   }
-  const { name, circles, channel } = person;
+  const { name, first_name, circles, channel } = person;
+  const isAbout = new URLSearchParams(search).get("tab") === "about";
   const [circle] = circles;
   return (
     <CardPage
@@ -40,6 +46,7 @@ function Page({ id }: { readonly id: number }) {
       ]}
       actions={
         <>
+          <Button {...opener}>Edit</Button>
           {channel?.link && (
             <OutsideButton icon="open-link" href={channel.link}>
               Open {channel.name}
@@ -50,14 +57,17 @@ function Page({ id }: { readonly id: number }) {
           </LinkButton>
         </>
       }
-      card={<PersonCard person={person} />}
+      card={isOpen ? <EditCard person={person} onClose={close} /> : <PersonCard person={person} />}
     >
       <Tabs
         label="Sections"
-        tabs={[{ name: "Between you", to: personAt(id) }]}
-        current={personAt(id)}
+        tabs={[
+          { name: "Between you", to: personAt(id) },
+          { name: `About ${first_name}`, to: profileAt(id) },
+        ]}
+        current={isAbout ? profileAt(id) : personAt(id)}
       />
-      <BetweenYou person={person} />
+      {isAbout ? <AboutTab person={person} /> : <BetweenYou person={person} />}
     </CardPage>
   );
 }

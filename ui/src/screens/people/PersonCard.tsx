@@ -1,11 +1,12 @@
-import { organizationAt, personAt, threadAt } from "../../frame/addresses";
+import { personAt, threadAt } from "../../frame/addresses";
 import { Button, OutsideLink, TextLink } from "../../parts/Button";
 import { Card, CardDates, CardHead, type Fact, Facts } from "../../parts/Card";
 import { CircleName } from "../../parts/CircleName";
 import { useInPlace } from "../../parts/InPlace";
 import { Person } from "../../parts/Person";
 import { Via } from "../../profile/Via";
-import { type PersonView, type PlaceView, useDay, useWrite } from "../../store";
+import { type PersonView, useDay, useWrite } from "../../store";
+import { Place } from "./EntryLines";
 import { RhythmForm } from "./RhythmForm";
 
 /** Someone on their page: who they are, when they talked and talk next, and how to reach them. */
@@ -39,11 +40,6 @@ function Works({ person: { works } }: { readonly person: PersonView }) {
       {at && <Place at={at} />}
     </span>
   );
-}
-
-/** An organization, as a link while it is there. */
-function Place({ at: { name, organization } }: { readonly at: PlaceView }) {
-  return organization ? <TextLink to={organizationAt(organization)}>{name}</TextLink> : name;
 }
 
 function Dates({ person }: { readonly person: PersonView }) {

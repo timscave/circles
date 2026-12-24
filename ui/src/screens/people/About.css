@@ -1,0 +1,22 @@
+.entry-title {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.entry-place {
+  color: var(--slate);
+  font-size: 13.5px;
+}
+.entry-period {
+  color: var(--slate);
+  font-size: 12px;
+  line-height: 21px;
+}
+.birthday-fields {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 84px;
+  gap: 10px;
+}
+/* Under the skills or the studies. */
+.languages {
+  margin-top: 8px;
+}

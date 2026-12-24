@@ -131,7 +131,7 @@ when it is opened, except Today, which is in the first file. Links to a screen o
 | `/` | Today |
 | `/calendar`, `/promises` | Calendar, Promises |
 | `/threads`, `/threads/:id` | Threads, a thread |
-| `/people`, `/people?circle=:id`, `/people/:id` | People, those of one circle, a person |
+| `/people`, `/people?circle=:id`, `/people/:id`, `/people/:id?tab=about` | People, those of one circle, a person, their profile |
 | `/organizations`, `/organizations/:id` | Organizations, an organization |
 | `/settings/circles`, `/settings/agents`, `/settings/data` | Settings |
 
@@ -195,7 +195,7 @@ from the formatter, and a `RingState` from the rules.
 - **A page with a card** is a `CardPage`: the breadcrumb and the buttons on top, the `Card` on the left,
   and beside it tabs and sections, in a `Stack` and in `Columns`.
 - **Editing in place.** `useInPlace` says whether something is a form now, and gives the focus back to
-  what opened it. `InPlaceForm` is that form: Ctrl Enter saves it and Esc closes it. `CardForm` is the
+  what opened it. `useOneInPlace` is for the entries of a section. `InPlaceForm` is that form: Ctrl Enter saves it and Esc closes it. `CardForm` is the
   same for a whole card.
 - **Links that leave the app** are an `OutsideLink` or an `OutsideButton`, with an address the rules made.
   The shell opens it in the system's own program.
@@ -226,10 +226,20 @@ and not what an agent records at that moment. "Remove" asks for a second press.
 
 ### A person
 
-`src/screens/people/PersonPage.tsx`: the card, and the tab Between you. The rhythm is changed on the
+`src/screens/people/PersonPage.tsx`: the card, and the tabs Between you and About. The rhythm is changed on the
 card, and the form says where the next contact lands before it is saved. `ConversationList` reads 50
 conversations at a time, for the lines in view only. `PersonPage.timing.test.tsx` scrolls through 4 000
 of them and holds a frame at 16 ms.
+
+**About** (`AboutTab.tsx`) is the profile. Every entry of it is a button that becomes its form, one in a
+section at a time, and Add opens a form that first asks what it adds. What an agent added carries its
+name. `AboutText`, `FactForm` and `factRow` are in `src/profile/`, since an organization has such lines too.
+`MonthField` takes a year with or without its month, as a role began.
+
+**Edit** (`EditCard.tsx`) turns the card into fields. Save sends only what changed: first `edit_person`,
+then `set_rhythm` when the rhythm is another one. It asks the rules about the rhythm beforehand, so
+nothing is saved by halves. Delete asks in a dialog, which says what goes and what stays in the words
+`delete_person` answers to a preview.
 
 ## The gallery
 
