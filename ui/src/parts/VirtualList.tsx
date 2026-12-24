@@ -107,8 +107,11 @@ function AllLines<Item>(props: VirtualListProps<Item>) {
     const target = isPage ? window : scroller;
     target.addEventListener("scroll", look, { passive: true });
     const watch = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(look);
-    watch?.observe(scroller);
     watch?.observe(element);
+    // The list also moves when something above it opens or closes, and what is around both tells.
+    for (let at = element.parentElement; at; at = at === scroller ? null : at.parentElement) {
+      watch?.observe(at);
+    }
     return () => {
       target.removeEventListener("scroll", look);
       watch?.disconnect();
