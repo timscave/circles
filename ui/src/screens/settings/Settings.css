@@ -77,23 +77,9 @@
 .circle-form .labelled > .field {
   max-width: 300px;
 }
-.circle-form .field input:disabled {
-  background: none;
-}
-.circle-days {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.circle-days .field {
-  width: 64px;
-}
-.circle-days .field input {
-  font-weight: 600;
-  text-align: center;
-}
-.circle-days .checkbox {
-  margin-left: 18px;
+/* Its words stand over those of the other fields. */
+.circle-form .every-field > label:first-child {
+  width: 120px;
 }
 .circle-form footer {
   display: flex;

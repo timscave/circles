@@ -1,9 +1,8 @@
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { daysOf, EveryField, everyText } from "../../fields/EveryField";
 import { Button } from "../../parts/Button";
-import { Checkbox } from "../../parts/Checkbox";
 import { ColourField } from "../../parts/ColourField";
 import type { CircleColour } from "../../parts/colours";
-import { FieldBox, Labelled } from "../../parts/Field";
 import { Dialog } from "../../parts/Form";
 import { TextField } from "../../parts/TextField";
 import { useOpened, useWrite } from "../../store";
@@ -24,13 +23,11 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
   const { id } = start;
   const [name, setName] = useState(start.name);
   const [colour, setColour] = useState(start.colour);
-  const [days, setDays] = useState(String(start.every ?? 30));
-  const [hasRhythm, setRhythm] = useState(start.every !== null);
+  const [rhythm, setRhythm] = useState(() => everyText(start.every));
   const [error, setError] = useState<string>();
   const [isDeleting, setDeleting] = useState(false);
   const run = useWrite();
   const basedOn = useOpened();
-  const daysId = useId();
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -40,8 +37,8 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
   }, []);
 
   const save = () => {
-    const every = hasRhythm ? Number(days) : null;
-    if (every !== null && (!/^\d+$/.test(days.trim()) || every === 0)) {
+    const every = daysOf(rhythm);
+    if (every === undefined || every === 0) {
       setError("Say how many days, or choose no rhythm.");
       return;
     }
@@ -73,26 +70,7 @@ export function CircleForm({ start, onClose }: CircleFormProps) {
       >
         <TextField label="Name" value={name} onChange={setName} />
         <ColourField label="Colour" value={colour} onChange={setColour} />
-        <Labelled label="Contact every" htmlFor={daysId}>
-          <span className="circle-days">
-            <FieldBox>
-              <input
-                id={daysId}
-                inputMode="numeric"
-                autoComplete="off"
-                value={hasRhythm ? days : ""}
-                disabled={!hasRhythm}
-                onChange={(event) => setDays(event.target.value)}
-              />
-            </FieldBox>
-            days
-            <Checkbox
-              label="No rhythm"
-              checked={!hasRhythm}
-              onChange={(checked) => setRhythm(!checked)}
-            />
-          </span>
-        </Labelled>
+        <EveryField value={rhythm} onChange={setRhythm} />
         {error !== undefined && (
           <p className="field-error" role="alert">
             {error}
