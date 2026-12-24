@@ -1,0 +1,255 @@
+//! What the book keeps beside its records so that no list needs a walk through all of them.
+//!
+//! Every entry follows from one record alone, so a record is taken out and put back in the same
+//! way, and the whole can be made again from the records to check it.
+
+use std::collections::{BTreeSet, HashMap};
+
+use crate::{
+    Agent, Circle, Conversation, Date, Entity, Event, Fact, Id, Mark, Moment, Organization, Person,
+    Promise, Record, Thread, Time, fold,
+};
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Index {
+    /// Person, day, conversation.
+    pub person_conversations: BTreeSet<(Id, Date, Id)>,
+    /// Thread, day, conversation.
+    pub thread_conversations: BTreeSet<(Id, Date, Id)>,
+    pub event_conversations: BTreeSet<(Id, Id)>,
+    pub conversations: BTreeSet<(Date, Id)>,
+    pub person_promises: BTreeSet<(Id, Id)>,
+    pub thread_promises: BTreeSet<(Id, Id)>,
+    pub conversation_promises: BTreeSet<(Id, Id)>,
+    pub open_promises: BTreeSet<Id>,
+    /// The open ones that have a day.
+    pub dated_promises: BTreeSet<(Date, Id)>,
+    pub closed_promises: BTreeSet<(Date, Id)>,
+    pub person_threads: BTreeSet<(Id, Id)>,
+    pub organization_threads: BTreeSet<(Id, Id)>,
+    pub person_events: BTreeSet<(Id, Date, Option<Time>, Id)>,
+    pub events: BTreeSet<(Date, Option<Time>, Id)>,
+    pub thread_events: BTreeSet<(Id, Id)>,
+    /// Everyone a role or a study ties to an organization.
+    pub organization_people: BTreeSet<(Id, Id)>,
+    pub circle_people: BTreeSet<(Id, Id)>,
+    /// Month and day of the birthday, person.
+    pub birthdays: BTreeSet<(u8, u8, Id)>,
+    /// What agents recorded and he has not checked, by record.
+    pub unchecked: BTreeSet<(Entity, Id)>,
+    /// What agents recorded: agent, when, and how many of it in a record.
+    pub recorded: BTreeSet<(Id, Moment, Id)>,
+    /// Names without capitals and accents, in their order.
+    pub people_by_name: BTreeSet<(String, Id)>,
+    pub organizations_by_name: BTreeSet<(String, Id)>,
+    /// What a record says, folded, for search. The name or the title is the first line.
+    pub texts: HashMap<Id, Box<str>>,
+}
+
+fn set<T: Ord>(entries: &mut BTreeSet<T>, entry: T, on: bool) {
+    if on {
+        entries.insert(entry);
+    } else {
+        entries.remove(&entry);
+    }
+}
+
+/// A record that has entries in the index.
+pub(crate) trait Indexed: Record {
+    /// Puts its entries in, or takes them out.
+    fn index(&self, index: &mut Index, on: bool);
+}
+
+impl Index {
+    fn text(&mut self, id: Id, on: bool, text: impl FnOnce() -> String) {
+        if on {
+            self.texts.insert(id, text().into_boxed_str());
+        } else {
+            self.texts.remove(&id);
+        }
+    }
+
+    fn marks<'a>(
+        &mut self,
+        entity: Entity,
+        id: Id,
+        marks: impl Iterator<Item = &'a Mark>,
+        on: bool,
+    ) {
+        let mut unchecked = false;
+        for mark in marks {
+            unchecked |= !mark.checked;
+            set(&mut self.recorded, (mark.agent, mark.at, id), on);
+        }
+        if unchecked {
+            set(&mut self.unchecked, (entity, id), on);
+        }
+    }
+}
+
+/// Lines that are searched one by one, each folded.
+fn lines<'a>(texts: impl IntoIterator<Item = &'a str>) -> String {
+    let mut all = String::new();
+    for text in texts {
+        if !all.is_empty() {
+            all.push('\n');
+        }
+        all.push_str(&fold(text));
+    }
+    all
+}
+
+fn facts(facts: &[Fact]) -> impl Iterator<Item = &str> {
+    facts.iter().map(|fact| fact.text.as_str())
+}
+
+impl Indexed for Person {
+    fn index(&self, index: &mut Index, on: bool) {
+        for organization in self.organizations() {
+            set(&mut index.organization_people, (organization, self.id), on);
+        }
+        for &circle in &self.circles {
+            set(&mut index.circle_people, (circle, self.id), on);
+        }
+        if let Some(born) = self.birthday {
+            set(
+                &mut index.birthdays,
+                (born.month(), born.day(), self.id),
+                on,
+            );
+        }
+        index.marks(Entity::Person, self.id, self.marks(), on);
+        set(&mut index.people_by_name, (fold(&self.name), self.id), on);
+        index.text(self.id, on, || {
+            lines(
+                [self.name.as_str()]
+                    .into_iter()
+                    .chain(facts(&self.facts))
+                    .chain([self.how_met.as_str(), self.city.as_str()])
+                    .chain(self.roles.iter().map(|role| role.title.as_str()))
+                    .chain(self.studies.iter().map(|study| study.title.as_str())),
+            )
+        });
+    }
+}
+
+impl Indexed for Organization {
+    fn index(&self, index: &mut Index, on: bool) {
+        index.marks(Entity::Organization, self.id, self.marks(), on);
+        set(
+            &mut index.organizations_by_name,
+            (fold(&self.name), self.id),
+            on,
+        );
+        index.text(self.id, on, || {
+            lines(
+                [self.name.as_str(), self.sector.as_str(), self.city.as_str()]
+                    .into_iter()
+                    .chain(facts(&self.facts)),
+            )
+        });
+    }
+}
+
+impl Indexed for Circle {
+    fn index(&self, _: &mut Index, _: bool) {}
+}
+
+impl Indexed for Agent {
+    fn index(&self, _: &mut Index, _: bool) {}
+}
+
+impl Indexed for Conversation {
+    fn index(&self, index: &mut Index, on: bool) {
+        for &person in &self.people {
+            set(
+                &mut index.person_conversations,
+                (person, self.on, self.id),
+                on,
+            );
+        }
+        if let Some(thread) = self.thread {
+            set(
+                &mut index.thread_conversations,
+                (thread, self.on, self.id),
+                on,
+            );
+        }
+        if let Some(event) = self.event {
+            set(&mut index.event_conversations, (event, self.id), on);
+        }
+        set(&mut index.conversations, (self.on, self.id), on);
+        index.marks(Entity::Conversation, self.id, self.mark.iter(), on);
+        index.text(self.id, on, || fold(&self.said));
+    }
+}
+
+impl Indexed for Promise {
+    fn index(&self, index: &mut Index, on: bool) {
+        for &person in &self.people {
+            set(&mut index.person_promises, (person, self.id), on);
+        }
+        if let Some(thread) = self.thread {
+            set(&mut index.thread_promises, (thread, self.id), on);
+        }
+        if let Some(conversation) = self.conversation {
+            set(
+                &mut index.conversation_promises,
+                (conversation, self.id),
+                on,
+            );
+        }
+        match (self.closed, self.due) {
+            (Some(closed), _) => {
+                set(&mut index.closed_promises, (closed.on, self.id), on);
+                if let Some(conversation) = closed.conversation {
+                    set(
+                        &mut index.conversation_promises,
+                        (conversation, self.id),
+                        on,
+                    );
+                }
+            }
+            (None, due) => {
+                set(&mut index.open_promises, self.id, on);
+                if let Some(due) = due {
+                    set(&mut index.dated_promises, (due, self.id), on);
+                }
+            }
+        }
+        index.marks(Entity::Promise, self.id, self.mark.iter(), on);
+        index.text(self.id, on, || fold(&self.what));
+    }
+}
+
+impl Indexed for Thread {
+    fn index(&self, index: &mut Index, on: bool) {
+        for &person in &self.people {
+            set(&mut index.person_threads, (person, self.id), on);
+        }
+        if let Some(organization) = self.organization {
+            set(&mut index.organization_threads, (organization, self.id), on);
+        }
+        index.text(self.id, on, || {
+            let line = self.ended.as_ref().map_or("", |ended| &ended.line);
+            lines([self.title.as_str(), self.about.as_str(), line])
+        });
+    }
+}
+
+impl Indexed for Event {
+    fn index(&self, index: &mut Index, on: bool) {
+        for &person in &self.people {
+            set(
+                &mut index.person_events,
+                (person, self.on, self.at, self.id),
+                on,
+            );
+        }
+        if let Some(thread) = self.thread {
+            set(&mut index.thread_events, (thread, self.id), on);
+        }
+        set(&mut index.events, (self.on, self.at, self.id), on);
+        index.marks(Entity::Event, self.id, self.mark.iter(), on);
+    }
+}

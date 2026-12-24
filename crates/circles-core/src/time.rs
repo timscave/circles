@@ -16,6 +16,8 @@ pub struct Time(u16);
 
 impl Time {
     pub const MIDNIGHT: Self = Self(0);
+    /// 23:59.
+    pub const LAST: Self = Self(24 * 60 - 1);
 
     pub fn new(hour: u8, minute: u8) -> Option<Self> {
         (hour < 24 && minute < 60).then(|| Self(u16::from(hour) * 60 + u16::from(minute)))
@@ -64,6 +66,11 @@ pub struct Moment {
 }
 
 impl Moment {
+    pub const FIRST: Self = Self {
+        date: Date::FIRST,
+        time: Time::MIDNIGHT,
+    };
+
     pub fn new(date: Date, time: Time) -> Self {
         Self { date, time }
     }
