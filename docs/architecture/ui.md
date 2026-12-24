@@ -164,6 +164,14 @@ stands, and which of them share the width.
 spinner. When Circles does not answer for a second and a half, or the address book cannot be opened, a
 sentence says so, with Try again.
 
+**The first day.** A screen with nothing in it shows one sentence and the button that adds the first
+one, in `EmptyState`. The forms of a promise, an event and a thread ask with whom, so while there is
+nobody the button of their screens is Add a person (`PeopleFirst`). `firstDay.test.tsx` opens every
+screen, tab and panel on an empty address book, and goes from there to a first conversation.
+
+**Deleting** a person, an organization, a circle or an agent asks once, in a `Dialog`: "Delete …?", what
+goes, then what stays when something does.
+
 **What a screen keeps.** `useKept` holds texts in the address of the screen: the filter and the order of
 People and of Organizations. Back from a page then comes to the list as he left it. A letter is drawn at
 once and the address follows it, so the next change starts from what is shown.

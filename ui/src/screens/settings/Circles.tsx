@@ -3,6 +3,7 @@ import { Button } from "../../parts/Button";
 import { CircleSquare } from "../../parts/CircleName";
 import { classes } from "../../parts/classes";
 import { CIRCLE_COLOURS } from "../../parts/colours";
+import { EmptyState } from "../../parts/EmptyState";
 import type { CircleView } from "../../store";
 import { CircleForm } from "./CircleForm";
 
@@ -33,9 +34,16 @@ export function Circles({ circles, editing, onEdit }: CirclesProps) {
   return (
     <div className="circles">
       {circles.length === 0 && editing !== "new" && (
-        <p className="settings-empty">
+        <EmptyState
+          title="You have added no circle yet."
+          action={
+            <Button look="main" icon="plus" onClick={() => onEdit("new")}>
+              Add a circle
+            </Button>
+          }
+        >
           A circle is a group of people with a rhythm: how often you want to talk to each of them.
-        </p>
+        </EmptyState>
       )}
       {circles.length > 0 && (
         <p className="circles-head" aria-hidden="true">
@@ -51,7 +59,10 @@ export function Circles({ circles, editing, onEdit }: CirclesProps) {
           return (
             <li key={id}>
               {editing === id ? (
-                <CircleForm start={{ id, name, colour, every: every ?? null }} onClose={close} />
+                <CircleForm
+                  start={{ id, name, colour, every: every ?? null, people }}
+                  onClose={close}
+                />
               ) : (
                 <div className="circles-line">
                   <CircleSquare colour={colour} />
@@ -74,7 +85,12 @@ export function Circles({ circles, editing, onEdit }: CirclesProps) {
         {editing === "new" && (
           <li>
             <CircleForm
-              start={{ name: "", colour: CIRCLE_COLOURS.find(isFree) ?? "slate", every: 30 }}
+              start={{
+                name: "",
+                colour: CIRCLE_COLOURS.find(isFree) ?? "slate",
+                every: 30,
+                people: 0,
+              }}
               onClose={close}
             />
           </li>

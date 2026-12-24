@@ -126,8 +126,9 @@ it("closes a thread with how it ended, and opens it again", async () => {
 });
 
 it("says so when there is no thread yet, and when one is not there", async () => {
-  const { router } = await openApp("/threads", { book: "empty" });
+  const { router, server } = await openApp("/threads", { book: "empty" });
   await screen.findByText("You have started no thread yet.");
+  act(() => void server.elsewhere({ name: "add_person", input: { name: "Rosa Klein" } }));
   screen.getByRole("link", { name: "Start a thread" });
   await act(() => router.navigate("/threads/99"));
   await screen.findByRole("link", { name: "See the threads" });
