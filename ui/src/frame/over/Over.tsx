@@ -24,5 +24,6 @@ export function Over() {
   const { over, about, close } = useOver();
   if (!over) return null;
   const Part = PARTS[over];
-  return <Part about={about} onClose={close} />;
+  // About something else it is another form, which starts again.
+  return <Part key={JSON.stringify(about)} about={about} onClose={close} />;
 }

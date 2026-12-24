@@ -99,10 +99,14 @@ interface FormPartProps {
   readonly children: ReactNode;
 }
 
-/** A further part of a form, opened by a button that adds it. */
+/** Into the part that was just added. In a form that opens with it, `Modal` has the last word. */
+const enter = (part: HTMLElement | null) =>
+  part?.querySelector<HTMLElement>("input, textarea")?.focus();
+
+/** A further part of a form, opened by a button that adds it. The focus goes into it. */
 export function FormPart({ title, onRemove, children }: FormPartProps) {
   return (
-    <section className="form-part" aria-label={title}>
+    <section ref={enter} className="form-part" aria-label={title}>
       <header>
         {title}
         <Button look="quiet" aria-label={`Remove: ${title}`} onClick={onRemove}>

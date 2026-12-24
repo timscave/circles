@@ -3,7 +3,7 @@ mod common;
 
 use circles_core::EventState;
 use circles_ops::Code;
-use common::desk;
+use common::{Desk, desk};
 use serde_json::json;
 
 #[test]
@@ -199,6 +199,35 @@ fn a_thread_gives_its_rhythm_while_it_is_open() {
         desk.moves("reopen_thread", json!({ "thread": "Spring supply" })),
         "29 Dec"
     );
+}
+
+#[test]
+fn a_thread_names_an_organization_or_adds_it() {
+    let mut desk = desk();
+    let lea = desk.client("Lea Petit");
+    let start = |title: &str, organization: &str, new: bool| {
+        json!({ "title": title, "with": [lea], "organization": organization,
+                "new_organization": new })
+    };
+    let concerns = |desk: &Desk, thread| {
+        let id = desk.book.thread(thread).unwrap().organization.unwrap();
+        desk.book.organization(id).unwrap().name.clone()
+    };
+    let one = desk.id("start_thread", start("Spring supply", "Old Mill", false));
+    assert_eq!(concerns(&desk, one), "Old Mill");
+    desk.tell("start_thread", start("Summer supply", "old mill", false));
+    assert_eq!(desk.book.organizations().len(), 1);
+    let near = start("Autumn supply", "Old Mill Press", false);
+    assert_eq!(desk.code("start_thread", near), Code::Exists);
+
+    let edit = json!({ "thread": one, "organization": "Old Mill Press", "new_organization": true });
+    desk.tell("edit_thread", edit);
+    assert_eq!(concerns(&desk, one), "Old Mill Press");
+    desk.tell(
+        "edit_thread",
+        json!({ "thread": one, "organization": null }),
+    );
+    assert_eq!(desk.book.thread(one).unwrap().organization, None);
 }
 
 #[test]

@@ -15,17 +15,20 @@ interface PromiseLineProps {
   readonly to?: LinkProps["to"];
   /** Buttons under the pointer. */
   readonly actions?: ReactNode;
+  /** In a narrow column: "next talk" for "when you next talk". */
+  readonly short?: boolean;
 }
 
 /** The day it is due, in blue when that is today and in rust when it is past. */
-export function DueWords({ promise }: { readonly promise: PromiseView }) {
+export function DueWords({ promise, short }: Pick<PromiseLineProps, "promise" | "short">) {
   const { by, closed, late, delay, due } = promise;
+  if (short && !due && !closed) return <span className="due mono">next talk</span>;
   const tone = late ? "late" : delay === "today" ? "today" : due ? "dated" : undefined;
   return <span className={classes("due mono", closed ? undefined : tone)}>{closed ?? by}</span>;
 }
 
 /** One promise. Its box keeps it, and opens it again once it is closed. */
-export function PromiseLine({ promise, children, to, actions }: PromiseLineProps) {
+export function PromiseLine({ promise, children, to, actions, short }: PromiseLineProps) {
   const { id, what, state, who, via } = promise;
   const run = useWrite();
   const { linkTo } = useOver();
@@ -35,7 +38,7 @@ export function PromiseLine({ promise, children, to, actions }: PromiseLineProps
       lead={
         <PromiseBox label={what} state={state === "let_go" ? "let go" : state} onChange={keep} />
       }
-      tail={<DueWords promise={promise} />}
+      tail={<DueWords promise={promise} short={short} />}
       actions={actions}
     >
       <LineLink {...(to === undefined ? linkTo("promise", { edit: id }) : { to })}>

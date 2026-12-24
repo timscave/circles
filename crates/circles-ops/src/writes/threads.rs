@@ -2,6 +2,7 @@ use circles_core::{Ending, Id, Outcome, Thread, format};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use super::organizations::place;
 use super::{define_write, line, long, named, nothing_to_do, somebody};
 use crate::draft::Draft;
 use crate::names;
@@ -16,9 +17,12 @@ pub struct StartThreadInput {
     pub with: Vec<Ref>,
     #[serde(default)]
     pub about: String,
-    /// The organization it concerns, by id or name.
+    /// The organization it concerns, by id or name. A name that is not there yet adds it.
     #[serde(default)]
     pub organization: Option<Ref>,
+    /// The organization is another one than those with a name like it.
+    #[serde(default)]
+    pub new_organization: bool,
     /// Contact its people every 7, 14 or 30 days while it is open.
     #[serde(default)]
     pub every: Option<u16>,
@@ -45,18 +49,18 @@ fn start_thread(input: StartThreadInput, context: &Context<'_>) -> Result<Plan, 
     let book = context.book;
     let people = names::people(book, &input.with)?;
     somebody(&people, "A thread")?;
-    let organization = input.organization.as_ref();
-    let organization = organization
-        .map(|one| names::organization(book, one))
-        .transpose()?;
     let mut draft = Draft::new(context);
+    let organization = match &input.organization {
+        Some(named) => place(&mut draft, named, input.new_organization)?,
+        None => None,
+    };
     let thread = Thread {
         id: draft.id(),
         title: named(&input.title, "What you are trying to land")?,
         people: people.clone(),
         since: context.today(),
         about: long(&input.about, "What it is about")?,
-        organization: organization.map(|one| one.id),
+        organization: organization.and_then(|at| at.organization()),
         every: input.every.map(thread_rhythm).transpose()?,
         ended: None,
     };
@@ -78,6 +82,9 @@ pub struct EditThreadInput {
     pub about: Option<String>,
     #[serde(default, deserialize_with = "given")]
     pub organization: Option<Option<Ref>>,
+    /// The organization is another one than those with a name like it.
+    #[serde(default)]
+    pub new_organization: bool,
     /// 7, 14 or 30 days, or null for none.
     #[serde(default, deserialize_with = "given")]
     pub every: Option<Option<u16>>,
@@ -94,6 +101,7 @@ fn edit_thread(input: EditThreadInput, context: &Context<'_>) -> Result<Plan, Pr
     let book = context.book;
     let before = names::thread(book, &input.thread)?;
     let mut one = before.clone();
+    let mut draft = Draft::new(context);
     if let Some(title) = &input.title {
         one.title = named(title, "What you are trying to land")?;
     }
@@ -105,9 +113,11 @@ fn edit_thread(input: EditThreadInput, context: &Context<'_>) -> Result<Plan, Pr
         one.about = long(about, "What it is about")?;
     }
     if let Some(organization) = &input.organization {
-        let organization = organization.as_ref();
-        let organization = organization.map(|one| names::organization(book, one));
-        one.organization = organization.transpose()?.map(|one| one.id);
+        let at = match organization {
+            Some(named) => place(&mut draft, named, input.new_organization)?,
+            None => None,
+        };
+        one.organization = at.and_then(|at| at.organization());
     }
     if let Some(every) = input.every {
         one.every = every.map(thread_rhythm).transpose()?;
@@ -118,7 +128,6 @@ fn edit_thread(input: EditThreadInput, context: &Context<'_>) -> Result<Plan, Pr
     let people: Vec<Id> = before.people.iter().chain(&one.people).copied().collect();
     let did = format!("Edited {}.", one.title);
     let id = one.id;
-    let mut draft = Draft::new(context);
     draft.add(one);
     Ok(draft.plan(did, id).about(people))
 }
