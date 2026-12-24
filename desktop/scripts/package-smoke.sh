@@ -10,11 +10,12 @@ set -euo pipefail
 case "${1:-}" in
   '')
     desktop="$(cd "$(dirname "$0")/.." && pwd)"
-    image="public.ecr.aws/docker/library/ubuntu:24.04"
-    # A shared runner is sometimes refused for a while.
+    # A registry sometimes refuses a shared runner for a while. Both have the official image.
     for wait in 15 45 90 -; do
-      docker pull -q "$image" >/dev/null && break
-      [ "$wait" = - ] && { echo "could not pull $image" >&2; exit 1; }
+      for image in public.ecr.aws/docker/library/ubuntu:24.04 mirror.gcr.io/library/ubuntu:24.04; do
+        docker pull -q "$image" >/dev/null && break 2
+      done
+      [ "$wait" = - ] && { echo "no registry gives the image of Ubuntu" >&2; exit 1; }
       sleep "$wait"
     done
     name="circles-package-smoke-$$"

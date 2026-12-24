@@ -528,10 +528,12 @@ async function start(book, drawn) {
       }),
     drawn,
   );
+  const { pid } = JSON.parse(readFileSync(join(book, "server.json"), "utf8"));
   await browser.close();
   const ended = once(app, "exit");
   app.kill();
   await ended;
+  assert.equal(alive(pid), false, "the next start would find the server of this one");
   return seen - launched;
 }
 

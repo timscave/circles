@@ -18,8 +18,6 @@ import {
   writeSync,
 } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { getAppImageTools } from "app-builder-lib/out/toolsets/linux.js";
-import { Arch } from "electron-builder";
 import { cargoTarget, desktop, install, root, run } from "./run.mjs";
 
 let { CIRCLES_PACKAGE_BIN: binary, CIRCLES_PACKAGE_UI: page } = process.env;
@@ -64,6 +62,9 @@ for (const image of globSync(join(desktop, "out/*.AppImage"))) await uncompress(
  * (docs/architecture/desktop.md).
  */
 async function uncompress(image) {
+  // Not at the top of this file: the packages of npm may only be there since `install`.
+  const { Arch } = await import("electron-builder");
+  const { getAppImageTools } = await import("app-builder-lib/out/toolsets/linux.js");
   // The version is the one in electron-builder.yml.
   const { mksquashfs } = await getAppImageTools("1.0.3", Arch.x64);
   // The program that mounts the files is at the head of the image, before them.
