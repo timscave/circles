@@ -19,7 +19,7 @@ export function ConversationLine({ conversation, withPeople }: ConversationLineP
     <Line
       lead={
         <span className="conversation-when">
-          <LineLink {...linkTo("log", { edit: id })}>
+          <LineLink aria-label={`${day}, ${said || how_text}`} {...linkTo("log", { edit: id })}>
             <b className="mono">{day}</b>
           </LineLink>
           <span>{how_text}</span>

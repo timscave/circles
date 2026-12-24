@@ -44,7 +44,12 @@
   inset: 0 -16px 0 -32px;
   border-radius: 0;
 }
-.line:has(.line-link, .line-actions):is(:hover, :focus-within)::before {
+/* The line with the pointer, or with the focus of the keys: a click leaves the focus where the pointer
+   was, and nothing to be seen. `:has(:focus-visible)` alone lets go of the line between two of its buttons. */
+.line:has(.line-link, .line-actions):is(
+  :hover,
+  :focus-within:not(:has(:focus:not(:focus-visible)))
+)::before {
   background: var(--tint);
 }
 .line-link::after {
@@ -70,7 +75,7 @@
   gap: 6px;
   visibility: hidden;
 }
-.line:is(:hover, :focus-within) > .line-actions {
+.line:is(:hover, :focus-within:not(:has(:focus:not(:focus-visible)))) > .line-actions {
   visibility: visible;
 }
 .line-actions .button {
@@ -93,6 +98,10 @@
   border-radius: 5px;
   font-size: 13px;
 }
-.line:not(.line-page):has(.line-actions):is(:hover, :focus-within) > .line-tail {
+.line:not(.line-page):has(.line-actions):is(
+    :hover,
+    :focus-within:not(:has(:focus:not(:focus-visible)))
+  )
+  > .line-tail {
   visibility: hidden;
 }

@@ -123,10 +123,19 @@ export const ToMeetList = memo(({ meetings }: { readonly meetings: readonly Meet
             >
               {ended && (
                 <p className="talk-after">
-                  <LinkButton small look="main" {...linkTo("log", { event: id })}>
+                  <LinkButton
+                    small
+                    look="main"
+                    aria-label={`Log how it went: ${what}`}
+                    {...linkTo("log", { event: id })}
+                  >
                     Log how it went
                   </LinkButton>
-                  <Button small onClick={() => run("event_did_not_happen", { event: id })}>
+                  <Button
+                    small
+                    aria-label={`It did not happen: ${what}`}
+                    onClick={() => run("event_did_not_happen", { event: id })}
+                  >
                     It did not happen
                   </Button>
                 </p>
@@ -164,7 +173,7 @@ export const ToContactList = memo(({ people, total, onMore }: ToContactListProps
 function ContactLine({ person }: { readonly person: ToContact }) {
   const { linkTo } = useOver();
   const run = useWrite();
-  const { id, next, last, promises, threads } = person;
+  const { id, name, next, last, promises, threads } = person;
   return (
     <TalkLine
       people={[person]}
@@ -181,10 +190,19 @@ function ContactLine({ person }: { readonly person: ToContact }) {
       }
       actions={
         <>
-          <LinkButton small look="main" {...linkTo("log", { with: [id] })}>
+          <LinkButton
+            small
+            look="main"
+            aria-label={`Log a conversation with ${name}`}
+            {...linkTo("log", { with: [id] })}
+          >
             Log a conversation
           </LinkButton>
-          <Button small onClick={() => run("wait_a_week", { person: id })}>
+          <Button
+            small
+            aria-label={`Wait a week: ${name}`}
+            onClick={() => run("wait_a_week", { person: id })}
+          >
             Wait a week
           </Button>
         </>

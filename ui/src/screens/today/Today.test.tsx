@@ -50,10 +50,10 @@ it("asks how an event went once it is over", async () => {
   paul.getByText("Ended 10:30");
   expect(within(lineOf("Today you meet", "Nora Blum")).queryByText("Log how it went")).toBeNull();
 
-  await user.click(paul.getByRole("link", { name: "Log how it went" }));
+  await user.click(paul.getByRole("link", { name: "Log how it went: Coffee" }));
   expect(address()).toMatch(/^\/\?over=log&over\.event=\d+$/);
   await user.click(close());
-  await user.click(paul.getByRole("button", { name: "It did not happen" }));
+  await user.click(paul.getByRole("button", { name: "It did not happen: Coffee" }));
   expect(names("Today you meet")).toEqual(["Nora Blum"]);
   expect(store.read("get_today", {}).data?.counts.to_meet).toBe(1);
 });
@@ -61,7 +61,7 @@ it("asks how an event went once it is over", async () => {
 it("logs a conversation with somebody, or lets them wait a week", async () => {
   const { user, server, address } = await openApp("/");
   const tom = within(lineOf("To contact", "Tom Weiss"));
-  await user.click(tom.getByRole("link", { name: "Log a conversation" }));
+  await user.click(tom.getByRole("link", { name: "Log a conversation with Tom Weiss" }));
   await screen.findByRole("button", { name: "Remove Tom Weiss" });
   await user.click(close());
   expect(address()).toBe("/");
@@ -145,11 +145,11 @@ it("edits what an agent recorded where it belongs, and removes it at the second 
   expect(address()).toMatch(/^\/\?over=log&over\.edit=\d+$/);
   await user.click(close());
 
-  await user.click(jan().getByRole("button", { name: "Remove" }));
+  await user.click(jan().getByRole("button", { name: "Remove: Jan Vos" }));
   await user.tab();
   // Leaving the button takes the question back.
-  await user.click(jan().getByRole("button", { name: "Remove" }));
-  await user.click(jan().getByRole("button", { name: "Press again" }));
+  await user.click(jan().getByRole("button", { name: "Remove: Jan Vos" }));
+  await user.click(jan().getByRole("button", { name: "Press again: Jan Vos" }));
   expect(names("Recorded by your agents")).toEqual(["Mina Roth"]);
   const said = store.read("get_person", { person: "Jan Vos" }).data?.conversations[0]?.said;
   expect(said).toBe("The shelf is up, and it holds.");

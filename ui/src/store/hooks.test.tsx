@@ -133,11 +133,11 @@ test("the frame shows the count, the circles and the notice, and Today the peopl
   expect(screen.getByRole("link", { name: "Choir 7 days" })).toBeDefined();
   expect(screen.getByRole("status").textContent).toBe("Added Choir, every 7 days. ");
   await user.click(screen.getByRole("button", { name: "Close" }));
-  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("");
   // What an agent does is no notice: it waits on Today to be checked.
   act(() => {
     server.elsewhere({ name: "add_circle", input: { name: "Theatre" } });
   });
   expect(screen.getByRole("link", { name: "Theatre no rhythm" })).toBeDefined();
-  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("");
 });

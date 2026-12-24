@@ -124,9 +124,16 @@
   text-decoration-color: var(--underline);
   text-underline-offset: 2px;
 }
+/* What is over is dimmed, in a grey that can still be read. */
 .past .calendar-items a,
 .calendar-items .done,
 .calendar-block .done {
+  --slate: var(--hint);
+  color: var(--hint);
+}
+.past .calendar-items a > .circle-square,
+.past .calendar-items a::before,
+.calendar-items .done > .circle-square {
   opacity: 0.5;
 }
 .calendar-more {
@@ -327,6 +334,10 @@
   background: color-mix(in srgb, var(--c) 14%, var(--white));
   font-size: 12px;
   line-height: 1.3;
+}
+.calendar-block .done {
+  border-color: color-mix(in srgb, var(--c) 50%, var(--white));
+  background: color-mix(in srgb, var(--c) 7%, var(--white));
 }
 .calendar-block :is(b, span) {
   display: block;

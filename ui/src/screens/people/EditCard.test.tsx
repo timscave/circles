@@ -9,7 +9,7 @@ async function editCard(name: string) {
   const person = () => app.store.read("get_person", { person: id }).data;
   await act(() => app.router.navigate(`/people/${id}`));
   await screen.findByRole("heading", { level: 1, name });
-  await app.user.click(screen.getByRole("button", { name: "Edit" }));
+  await app.user.click(screen.getByRole("button", { name: `Edit ${name}` }));
   return { ...app, id, person };
 }
 const press = (name: string) => screen.getByRole("button", { name });
@@ -38,7 +38,7 @@ it("turns the card into fields, and saves what was changed", async () => {
     city: "Bruges",
     address: "lea@corner-bakery.example",
   });
-  expect(document.activeElement).toBe(press("Edit"));
+  expect(document.activeElement).toBe(press("Edit Lea Petit"));
 });
 
 it("saves the card and a rhythm of their own at once", async () => {
@@ -64,21 +64,21 @@ it("closes without a write when nothing was changed, and with Esc", async () => 
   await user.click(press("Save"));
   expect(screen.queryByRole("alert")).toBeNull();
   expect(screen.getByRole("heading", { level: 1, name: "Lea Petit" })).toBeDefined();
-  await user.click(press("Edit"));
+  await user.click(press("Edit Lea Petit"));
   await user.type(field("Role"), " and more{Escape}");
   expect(person()).toEqual(before);
 });
 
 it("says what goes and what stays before someone is deleted", async () => {
   const { user, person, address } = await editCard("Ivo Lund");
-  await user.click(press("Delete"));
+  await user.click(press("Delete Ivo Lund"));
   const dialog = within(screen.getByRole("dialog", { name: "Delete Ivo Lund?" }));
   expect(dialog.getByText("Deleted with them: 1 promise.")).toBeDefined();
   expect(dialog.getByText("Kept with the others: 1 conversation and 1 thread.")).toBeDefined();
   await user.click(dialog.getByRole("button", { name: "Cancel" }));
   expect(person()?.name).toBe("Ivo Lund");
 
-  await user.click(press("Delete"));
+  await user.click(press("Delete Ivo Lund"));
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" }));
   expect(address()).toBe("/people");
   expect(person()).toBeUndefined();

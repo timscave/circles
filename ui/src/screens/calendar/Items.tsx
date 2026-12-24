@@ -55,7 +55,7 @@ interface ItemProps {
 
 function Short({ item, link }: ItemProps) {
   const draw = (words: string, look: string, children: ReactNode) => (
-    <Link {...link} className={`calendar-short ${look}`} title={words} aria-label={words}>
+    <Link {...link} className={`calendar-short ${look}`} title={words}>
       {children}
     </Link>
   );
@@ -67,8 +67,8 @@ function Short({ item, link }: ItemProps) {
         event.state === "ahead" ? "" : "done",
         <>
           <CircleSquare colour={event.people[0]?.colour} size={7} />
-          {event.at && <time>{event.at}</time>}
-          <b>{firstNames(event.people)}</b>
+          {event.at && <time>{event.at}</time>} <b>{firstNames(event.people)}</b>{" "}
+          <span className="unseen">{event.what}</span>
         </>,
       );
     }

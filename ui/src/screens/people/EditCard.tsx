@@ -34,7 +34,7 @@ interface EditCardProps {
 
 /** The card as fields, and the way to delete someone. */
 export function EditCard({ person, onClose }: EditCardProps) {
-  const { id, first_name } = person;
+  const { id, name, first_name } = person;
   const run = useWrite();
   const seen = useOpened();
   const [start] = useState(() => ({
@@ -95,7 +95,7 @@ export function EditCard({ person, onClose }: EditCardProps) {
         onClose={onClose}
         onSubmit={save}
         remove={
-          <Button look="delete" onClick={() => setDeleting(true)}>
+          <Button look="delete" aria-label={`Delete ${name}`} onClick={() => setDeleting(true)}>
             Delete
           </Button>
         }

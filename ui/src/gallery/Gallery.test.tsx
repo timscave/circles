@@ -12,7 +12,6 @@ test("the gallery is drawn, and opens what stands over the page", async () => {
     ["Side panel", "dialog", "Cancel"],
     ["Dialog", "dialog", "Cancel"],
     ["Dialog that deletes", "dialog", "Cancel"],
-    ["Notice", "status", "Close"],
     ["Notice with what went wrong", "alert", "Close"],
   ] as const;
   const alerts = screen.getAllByRole("alert").length;
@@ -23,4 +22,8 @@ test("the gallery is drawn, and opens what stands over the page", async () => {
     await user.click(screen.getByRole("button", { name: close }));
     expect(screen.queryAllByRole(role)).toHaveLength(before);
   }
+  await user.click(screen.getByRole("button", { name: "Notice" }));
+  expect(screen.getByRole("status").textContent).toBe("Conversation with Lea saved. ");
+  await user.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.getByRole("status").textContent).toBe("");
 });

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { openApp } from "../../test/app";
 
@@ -39,8 +39,9 @@ it("filters by name or organization, and Back comes to the same list", async () 
   screen.getByText("2 of 8 people");
 
   await user.click(screen.getByRole("link", { name: "Paul Stern" }));
-  await waitFor(() => expect(address()).toMatch(/^\/people\/\d+$/));
-  await router.navigate(-1);
+  await screen.findByRole("heading", { level: 1, name: "Paul Stern" });
+  expect(address()).toMatch(/^\/people\/\d+$/);
+  await act(() => router.navigate(-1));
   await title("People");
   expect(filter().value).toBe("north");
   expect(names()).toEqual(["Ivo Lund", "Paul Stern"]);

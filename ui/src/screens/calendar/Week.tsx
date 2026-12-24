@@ -75,7 +75,6 @@ function Hours({ day: { events, slots }, now }: HoursProps) {
 function Block({ event, slot }: { readonly event: EventView; readonly slot: SlotView }) {
   const { linkTo } = useOver();
   const { top, lane, lanes } = slot;
-  const words = wordsOf(event);
   return (
     <li
       className="calendar-block"
@@ -85,8 +84,7 @@ function Block({ event, slot }: { readonly event: EventView; readonly slot: Slot
       <Link
         {...linkOf(eventItem(event), linkTo)}
         className={classes(event.state !== "ahead" && "done")}
-        title={words}
-        aria-label={words}
+        title={wordsOf(event)}
       >
         <b>{event.what}</b>
         <span>{firstNames(event.people)}</span>

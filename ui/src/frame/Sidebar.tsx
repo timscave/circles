@@ -14,7 +14,7 @@ export function Sidebar({ path }: { readonly path: string }) {
   const { counts, circles } = useFrame();
   const { linkTo } = useOver();
   return (
-    <div className="sidebar">
+    <header className="sidebar">
       <div className="brand">
         <Mark />
         Circles
@@ -57,7 +57,7 @@ export function Sidebar({ path }: { readonly path: string }) {
           Settings
         </Place>
       </Places>
-    </div>
+    </header>
   );
 }
 

@@ -51,7 +51,7 @@ it("keeps a promise, and changes what to keep in mind where it stands", async ()
   expect(organization()?.keep_in_mind[0]?.text).toBe(`${note} In red.`);
 });
 
-it("lists the conversations with its people in a tab, and Back leaves the tab", async () => {
+it("lists the conversations with its people in a tab, and Back leaves the page", async () => {
   const { user, router, address } = await openOrganization("North Press");
   await user.click(tab(/^Conversations/));
   await screen.findByRole("list", { name: "Conversations" });
@@ -59,9 +59,11 @@ it("lists the conversations with its people in a tab, and Back leaves the tab", 
   expect(lines[0]).toContain("10 DecIn person");
   expect(lines[0]).toContain("Ivo");
   expect(address()).toContain("?tab=conversations");
-  await act(() => router.navigate(-1));
-  await screen.findByRole("list", { name: "People you know here" });
+  await user.click(tab(/^People/));
   expect(linesOf("People you know here")).toHaveLength(2);
+  // A tab takes the place of the other in the history.
+  await act(() => router.navigate(-1));
+  expect(address()).toBe("/organizations");
 });
 
 it("writes the text about it, and what is good to know, line by line", async () => {
@@ -111,7 +113,7 @@ it("starts a person and a conversation from it", async () => {
   const leads = (name: string) => main.getByRole("link", { name }).getAttribute("href");
   expect(leads("Add a person")).toContain(`over.organization=${organization()?.id}`);
   const lea = store.read("get_person", { person: "Lea Petit" }).data;
-  expect(leads("Log a conversation")).toContain(`over.with=${lea?.id}`);
+  expect(leads("Log a conversation with Lea Petit")).toContain(`over.with=${lea?.id}`);
 });
 
 it("says why one is here where he knows nobody yet", async () => {

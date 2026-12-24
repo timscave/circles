@@ -5,6 +5,7 @@ import { Button, LinkButton, OutsideButton } from "../../parts/Button";
 import { CardPage } from "../../parts/CardPage";
 import { EmptyState } from "../../parts/EmptyState";
 import { useInPlace } from "../../parts/InPlace";
+import { PageHeader } from "../../parts/PageHeader";
 import { Tabs } from "../../parts/Tabs";
 import { useRead } from "../../store";
 import { AboutTab } from "./AboutTab";
@@ -28,10 +29,13 @@ function Page({ id }: { readonly id: number }) {
   const { isOpen, opener, close } = useInPlace();
   if (!person) {
     return (
-      <EmptyState
-        title="This person is not in your address book."
-        action={<LinkButton to={PEOPLE.to}>See everyone</LinkButton>}
-      />
+      <>
+        <PageHeader title={PEOPLE.name} />
+        <EmptyState
+          title="This person is not in your address book."
+          action={<LinkButton to={PEOPLE.to}>See everyone</LinkButton>}
+        />
+      </>
     );
   }
   const { name, first_name, circles, channel } = person;
@@ -46,7 +50,9 @@ function Page({ id }: { readonly id: number }) {
       ]}
       actions={
         <>
-          <Button {...opener}>Edit</Button>
+          <Button aria-label={`Edit ${name}`} {...opener}>
+            Edit
+          </Button>
           {channel?.link && (
             <OutsideButton icon="open-link" href={channel.link}>
               Open {channel.name}

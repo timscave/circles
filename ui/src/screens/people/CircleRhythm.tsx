@@ -2,6 +2,7 @@ import { useState } from "react";
 import { daysOf, EveryField, everyText } from "../../fields/EveryField";
 import { wordsOf } from "../../fields/wordsOf";
 import { Button } from "../../parts/Button";
+import { sendWithKeys } from "../../parts/Form";
 import { type CircleView, type Problem, useOpened, useWrite } from "../../store";
 
 interface CircleRhythmProps {
@@ -43,6 +44,7 @@ export function CircleRhythm({ circle, onClose }: CircleRhythmProps) {
         save();
       }}
       onKeyDown={(event) => {
+        sendWithKeys(event, save, { short: true });
         if (event.key === "Escape") onClose();
       }}
     >

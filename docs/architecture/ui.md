@@ -21,6 +21,7 @@ those come from `circles-core`, which runs in the page as WebAssembly.
 | `src/gallery/` | every part in its states, in development only |
 | `src/mock/` | a server in memory, for the mock mode and the tests |
 | `src/test/` | the helpers of the tests |
+| `browser/` | the tests that need a browser: every place, the keys, the focus |
 | `scripts/` | the build of the rules, the types, the way to `circles serve`, the colour check, and the test of the built page |
 | `wasm/` | the rules, built from `crates/circles-wasm`. Not in git |
 
@@ -121,8 +122,9 @@ window would. Add to `known.ts` what a screen needs and no line shows yet; the n
 else in `src/`. `tokens.test.ts` holds the contrast of every pair of colours used for text at 4.5
 or more. A pair that is new in a style is added to its table.
 
-The initials of a person are held at 3: they are a picture, and the name is always beside them in
-words. So a screen never shows initials alone without giving the name to a screen reader.
+The letters of the initials are the colour of the circle with a little ink in it, which brings them to 4.5
+on their tint too. The colour itself, in a ring or a square, needs 3. A screen never shows initials alone
+without giving the name to a screen reader.
 
 IBM Plex Sans and Mono are in the bundle, in 400, 500 and 600, with the letters of `latin` and
 `latin-ext`. A name in another alphabet is drawn in the system's font.
@@ -196,6 +198,28 @@ it was, and what opens over a screen leaves it where it is.
 
 What has the focus is asked first. Under an open panel no key of the frame works, so nothing that was
 typed is lost.
+
+### The focus, the names and the motion
+
+**The focus is never lost.** The browser gives it back when a dialog closes, `useInPlace` when a form in
+place does, and the lists when a line goes away. For the rest there is `useFocusKept` in `frame/focus.ts`:
+when what has the focus goes away, what took its place has it, else what is near it in the same part of
+the page, else the title of the screen. A new part does nothing for this.
+
+**A control says what it does, and to what.** Where a button stands once to a line, its name for a screen
+reader begins with its words and ends with the line: "Wait a week: Tom Weiss". In a panel or a dialog,
+which has a name, "Delete" is enough. `Frame` keeps a `status` that is always there for the notices, since
+one that comes together with its words may not be read out.
+
+**Nothing moves.** There is no transition, no animation and no smooth scrolling. One that is added goes
+under `@media (prefers-reduced-motion: no-preference)`, and the test of it in `browser/keys.test.ts` changes.
+
+`src/test/places.ts` lists every screen, tab, panel, dialog and form in place, on the known and on the empty
+address book. **Add yours there.** Each is looked at by axe and by the checks of `src/test/findings.ts`: without a
+browser in `npm test`, and in Chromium in `npm run test:browser`, for the contrast and the order of Tab too.
+The other files of `browser/` hold the keys on every screen, and where the focus goes when something opens,
+closes, saves or deletes. CI runs them. They take the Chrome or Chromium of the machine, or the one
+`CIRCLES_CHROMIUM` names, and open no window.
 
 ## The parts
 
@@ -312,6 +336,7 @@ page asks for nothing outside its own origin.
 | `npm run types` | The types, from `docs/openapi.json` |
 | `npm run format` | Biome, writing what it can fix |
 | `npm run typecheck`, `npm test` | TypeScript, Vitest |
+| `npm run test:browser` | Every place in Chromium: contrast, names, keys and focus |
 
 The scripts that need the rules build them first, when they are older than their sources. It takes
 cargo and about a minute.

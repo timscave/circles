@@ -109,7 +109,7 @@ it("puts the events of a week at their hour, beside those of the same hour", asy
   expect(placeOf(/Rehearsal/)?.getPropertyValue("--lanes")).toBe("2");
   expect(placeOf(/Tuning/)?.getPropertyValue("--lane")).toBe("1");
   // What has no hour is there too.
-  dayOf("Thu 24 Dec").getByRole("link", { name: /Nora Blum’s birthday/ });
+  dayOf("Thu 24 Dec").getByRole("link", { name: "Nora’s birthday" });
 });
 
 it("lists what is ahead by its day, without what he told about already", async () => {

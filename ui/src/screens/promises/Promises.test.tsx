@@ -43,7 +43,7 @@ it("has the two sides, the soonest first", async () => {
 it("keeps one with its box and lets one go, and the Kept tab opens them again", async () => {
   const { user, address } = await openPromises();
   await user.click(screen.getByRole("checkbox", { name: OVEN }));
-  await user.click(lineOf(BILL).getByRole("button", { name: "Let it go" }));
+  await user.click(lineOf(BILL).getByRole("button", { name: /^Let it go/ }));
   expect(whats("You promised")).toEqual([KITCHEN, RYE]);
   expect(whats("Promised to you")).toEqual([POSTERS]);
   expect(tabs()).toEqual(["Open 3", "Kept 2"]);
@@ -53,9 +53,9 @@ it("keeps one with its box and lets one go, and the Kept tab opens them again", 
   lineOf(OVEN).getByText("kept 22 Dec");
   lineOf(BILL).getByText("let go 22 Dec");
   expect(screen.getByText(BILL).className).toContain("let-go");
-  expect(screen.queryByRole("button", { name: "Let it go" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Let it go/ })).toBeNull();
 
-  await user.click(lineOf(BILL).getByRole("button", { name: "Open it again" }));
+  await user.click(lineOf(BILL).getByRole("button", { name: `Open it again: ${BILL}` }));
   within(side("Promised to you")).getByText("None was kept yet.");
   await user.click(screen.getByRole("checkbox", { name: OVEN }));
   expect(tabs()).toEqual(["Open 5", "Kept 0"]);
@@ -70,7 +70,7 @@ it("opens the person", async () => {
 
 it("changes the date in the panel, which opens on the day", async () => {
   const { user, address } = await openPromises();
-  await user.click(lineOf(RYE).getByRole("link", { name: "Change the date" }));
+  await user.click(lineOf(RYE).getByRole("link", { name: `Change the date: ${RYE}` }));
   const day = screen.getByLabelText<HTMLInputElement>("By");
   expect(document.activeElement).toBe(day);
   expect(day.value).toBe("2026-12-22");

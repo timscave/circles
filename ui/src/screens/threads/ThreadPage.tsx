@@ -54,7 +54,9 @@ export function ThreadPage() {
     <>
       <div className="thread-top">
         <Breadcrumb trail={[{ name: "Threads", to: THREADS }, { name: thread.title }]} />
-        <LinkButton {...linkTo("thread", { edit: id })}>Edit</LinkButton>
+        <LinkButton aria-label={`Edit ${thread.title}`} {...linkTo("thread", { edit: id })}>
+          Edit
+        </LinkButton>
         {thread.open ? (
           <>
             <Button onClick={() => setClosing(true)}>Close the thread</Button>
@@ -184,7 +186,7 @@ function Events({ thread: { id, open, events } }: { readonly thread: ThreadView 
               key={event}
               lead={
                 <span className="conversation-when">
-                  <LineLink {...linkTo("event", { edit: event })}>
+                  <LineLink aria-label={`${day}, ${what}`} {...linkTo("event", { edit: event })}>
                     <b className="mono">{day}</b>
                   </LineLink>
                   <span className="mono">{at}</span>

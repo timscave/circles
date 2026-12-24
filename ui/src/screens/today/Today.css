@@ -108,7 +108,12 @@
   padding-left: 10px;
   background: var(--tint);
 }
-.line:has(.line-actions):not(:has(.talk-promise)):is(:hover, :focus-within) .talk-when .mono {
+.line:has(.line-actions):not(:has(.talk-promise)):is(
+    :hover,
+    :focus-within:not(:has(:focus:not(:focus-visible)))
+  )
+  .talk-when
+  .mono {
   visibility: hidden;
 }
 

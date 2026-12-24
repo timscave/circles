@@ -2,12 +2,13 @@ import { useState } from "react";
 import { Navigate, useParams } from "react-router";
 import { settingsAt } from "../../frame/addresses";
 import { Button } from "../../parts/Button";
+import { useOneInPlace } from "../../parts/InPlace";
 import { PageHeader } from "../../parts/PageHeader";
 import { Tabs } from "../../parts/Tabs";
 import { useRead } from "../../store";
 import { AddAgent } from "./AddAgent";
 import { Agents } from "./Agents";
-import { Circles, type Editing } from "./Circles";
+import { Circles } from "./Circles";
 import { YourData } from "./YourData";
 import "./Settings.css";
 
@@ -16,7 +17,7 @@ export function Settings() {
   const { tab } = useParams();
   const circles = useRead("list_circles", {}).data?.circles ?? [];
   const agents = useRead("list_agents", {}).data?.agents ?? [];
-  const [editing, setEditing] = useState<Editing>();
+  const place = useOneInPlace();
   const [isAdding, setAdding] = useState(false);
   if (tab !== "circles" && tab !== "agents" && tab !== "data") {
     return <Navigate to={settingsAt("circles")} replace />;
@@ -25,7 +26,7 @@ export function Settings() {
     <>
       <PageHeader title="Settings">
         {tab === "circles" && circles.length > 0 && (
-          <Button icon="plus" onClick={() => setEditing("new")}>
+          <Button icon="plus" {...place.opener("add")}>
             Add a circle
           </Button>
         )}
@@ -36,7 +37,7 @@ export function Settings() {
         )}
       </PageHeader>
       <Tabs
-        label="Settings"
+        label="Sections"
         current={settingsAt(tab)}
         tabs={[
           { name: "Circles", count: circles.length, to: settingsAt("circles") },
@@ -45,7 +46,7 @@ export function Settings() {
         ]}
       />
       <div className="settings">
-        {tab === "circles" && <Circles circles={circles} editing={editing} onEdit={setEditing} />}
+        {tab === "circles" && <Circles circles={circles} place={place} />}
         {tab === "agents" && <Agents agents={agents} onAdd={() => setAdding(true)} />}
         {tab === "data" && <YourData />}
       </div>
