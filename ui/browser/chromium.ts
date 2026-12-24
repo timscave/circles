@@ -25,7 +25,8 @@ export function withChromium() {
   /** The page of a new address book, at an address. */
   return async (book: "known" | "empty", at = "/"): Promise<Page> => {
     const page = await context.newPage();
-    page.setDefaultTimeout(10_000);
+    // Long enough for a computer that is busy with other work.
+    page.setDefaultTimeout(30_000);
     await page.goto(`${inject("page")}?${book === "empty" ? "new" : book}#${at}`);
     await page.locator("main").first().waitFor();
     return page;

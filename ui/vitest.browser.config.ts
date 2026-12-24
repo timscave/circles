@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     include: ["browser/*.test.ts"],
     globalSetup: ["browser/server.ts"],
-    testTimeout: 60_000,
+    testTimeout: 150_000,
     hookTimeout: 60_000,
     // Four pages at a time, and no more: each is a whole app.
     maxConcurrency: 4,

@@ -91,3 +91,15 @@ describe.concurrent("what is done leaves the focus near it", () => {
     },
   );
 });
+
+test("the pointer leaves no line marked behind it", async () => {
+  const page = await open("known");
+  const shown = page.locator(".line-actions:visible");
+  await page.getByRole("link", { name: "Tom Weiss" }).first().hover();
+  expect(await shown.count()).toBe(1);
+  await page.getByRole("button", { name: "Wait a week: Tom Weiss" }).click();
+  await page.locator("main h1").hover();
+  expect(await focused(page)).not.toBe("");
+  expect(await shown.count()).toBe(0);
+  await page.close();
+});
