@@ -51,6 +51,8 @@ jobs:
 
       - name: Open them on a clean Ubuntu 24.04
         run: desktop/scripts/package-smoke.sh
+        env:
+          CIRCLES_REQUIRE_TIME_BUDGETS: "1"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

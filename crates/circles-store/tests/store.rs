@@ -116,6 +116,15 @@ proptest! {
     }
 }
 
+/// Enough of them for several threads to read.
+#[test]
+fn many_records_are_read_back_whole_and_in_their_order() {
+    let mut kept = new();
+    let people = (1..=9_001).map(|id| Change::new(person(id, &format!("Person {id}"))));
+    kept.write(&people.collect::<Vec<_>>()).unwrap();
+    assert_eq!(kept.again(), kept.book);
+}
+
 #[test]
 fn a_number_is_never_given_twice() {
     let mut kept = new();

@@ -5,7 +5,18 @@
  *
  * CIRCLES_PACKAGE_BIN and CIRCLES_PACKAGE_UI name a binary and a built page to take as they are.
  */
-import { existsSync, rmSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+  chmodSync,
+  closeSync,
+  existsSync,
+  globSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeSync,
+} from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { cargoTarget, desktop, install, root, run } from "./run.mjs";
 
@@ -41,4 +52,38 @@ const missing = ["bin/circles", "ui/index.html", "icon.png"].filter(
 if (missing.length > 0) {
   console.error(`package: the packages have no ${missing.join(", ")}`);
   process.exit(1);
+}
+
+for (const image of globSync(join(desktop, "out/*.AppImage"))) await uncompress(image);
+
+/**
+ * Writes an AppImage again with its files as they are. electron-builder has no setting for that, and
+ * undoing its compression is most of what the start of an AppImage takes longer than that of the .deb
+ * (docs/architecture/desktop.md).
+ */
+async function uncompress(image) {
+  // Not at the top of this file: the packages of npm may only be there since `install`.
+  const { Arch } = await import("electron-builder");
+  const { getAppImageTools } = await import("app-builder-lib/out/toolsets/linux.js");
+  // The version is the one in electron-builder.yml.
+  const { mksquashfs } = await getAppImageTools("1.0.3", Arch.x64);
+  // The program that mounts the files is at the head of the image, before them.
+  const offset = Number(execFileSync(image, ["--appimage-offset"]));
+  const head = readFileSync(image).subarray(0, offset);
+  const work = mkdtempSync(join(desktop, "out/appimage-"));
+  run(image, ["--appimage-extract"], { cwd: work, stdio: "ignore" });
+
+  rmSync(image);
+  run(mksquashfs, [
+    join(work, "squashfs-root"),
+    image,
+    ...["-offset", `${offset}`],
+    ...["-comp", "zstd", "-noI", "-noD", "-no-fragments"],
+    ...["-no-xattrs", "-all-root", "-quiet", "-no-progress"],
+  ]);
+  const written = openSync(image, "r+");
+  writeSync(written, head);
+  closeSync(written);
+  chmodSync(image, 0o755);
+  rmSync(work, { recursive: true });
 }

@@ -53,6 +53,16 @@ proptest! {
 }
 
 #[test]
+fn two_records_with_one_number_are_not_loaded() {
+    let lea = Person::new(7, "Lea Petit", today());
+    let twice = Snapshot {
+        people: vec![lea.clone(), lea],
+        ..Snapshot::default()
+    };
+    assert_eq!(Book::load(twice), Err(Broken::Twice(7)));
+}
+
+#[test]
 fn a_change_that_does_not_fit_changes_nothing() {
     let mut desk = Desk::default();
     let lea = desk.person("Lea Petit", &[], "2026-12-01");

@@ -13,10 +13,10 @@ const cargoBin = join(process.env.CARGO_HOME ?? join(homedir(), ".cargo"), "bin"
 const PATH = `${process.env.PATH}${delimiter}${cargoBin}`;
 
 /** Runs a command and ends this script when it fails. */
-export function run(command, args, { cwd = root, env = {} } = {}) {
+export function run(command, args, { cwd = root, env = {}, stdio = "inherit" } = {}) {
   const done = spawnSync(command, args, {
     cwd,
-    stdio: "inherit",
+    stdio,
     env: { ...process.env, PATH, ...env },
   });
   if (done.error) console.error(`${command}: ${done.error.message}`);

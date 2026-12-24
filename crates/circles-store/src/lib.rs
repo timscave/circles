@@ -22,6 +22,8 @@ pub use error::{Result, StoreError};
 pub use log::{Entry, Logged, Once};
 pub use schema::{FILE_VERSION, copy_before_migration};
 
+use rows::Row;
+
 pub struct Store {
     connection: Connection,
     path: PathBuf,
@@ -55,6 +57,7 @@ impl Store {
         };
         let mut statement = sql.prepare("SELECT id, entity, data FROM records ORDER BY id")?;
         let mut records = statement.query([])?;
+        let mut all = Vec::new();
         while let Some(row) = records.next()? {
             let text = |at| -> Result<&str> {
                 let field = row.get_ref(at)?;
@@ -62,13 +65,13 @@ impl Store {
                     .as_str()
                     .map_err(|_| StoreError::Unreadable("a record without its text".into()))
             };
-            rows::put(
-                &mut snapshot,
-                rows::entity(text(1)?)?,
-                row.get(0)?,
-                text(2)?,
-            )?;
+            all.push(Row {
+                id: row.get(0)?,
+                entity: rows::entity(text(1)?)?,
+                text: text(2)?.to_owned(),
+            });
         }
+        rows::read_all(&mut snapshot, &all)?;
         Ok(Book::load(snapshot)?)
     }
 

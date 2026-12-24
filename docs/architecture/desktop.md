@@ -28,24 +28,39 @@ that was already running is left alone. When the app itself was killed, its serv
 that server's token is in `server-record`, so the next launch knows it as its own and stops it on
 quitting.
 
-**Where the time goes.** From the launch to the first drawing of the page, which has no data yet, on a
-computer with other work to do:
+**Where the time goes.** The budget is 1.5 s from the launch to Today drawn. From the source tree with a
+release build, on a computer with 8 cores and other work to do (load 8), medians of five starts:
 
 | Part | An empty address book | Ten years |
 |---|---|---|
-| Electron starts, before any code of ours | 223 ms | 221 ms |
-| The shell, until the page is asked for | 63 ms | 63 ms |
-| The page, until it is drawn | 212 ms | 240 ms |
-| **First drawing** | **498 ms** | **524 ms** |
-| The server answers, at the same time as the above | 326 ms | 520 ms |
-| The snapshot, once the server answers | 12 ms | 234 ms |
+| Electron starts, before any code of ours | 402 ms | 361 ms |
+| The server starts, reads the file and answers | 193 ms, at the same time as the page | 447 ms |
+| The page's files and the rules | 579 ms | at the same time as the server |
+| The snapshot, 7.9 MB for ten years | in the line above | 387 ms |
+| The rules read it and put it in order | 19 ms | 484 ms |
+| React draws Today | 50 ms | 207 ms |
+| **Today is drawn** | **1050 ms** | **1887 ms** |
 
-These are medians of five starts. On the same computer when it was busier, everything took up to three
-times as long. The budget is 1.5 s with Today drawn, so what is left is for the snapshot and the page's
-own work. The snapshot of ten years is 7.9 MB, and passing it on in one piece was no faster.
+These starts were watched from inside, which costs time too. Unwatched, the packages below are faster.
+The same start takes twice as long from one minute to the next when the computer gets busy, so compare
+two versions only by starting them in turn.
 
-An AppImage takes about 0.7 s more, because its files are read out of a compressed image: 1070 ms to the
-first drawing on a quiet computer, where the same app unpacked takes 333 ms. That is #75.
+What was tried and gave nothing: passing the snapshot on in one piece, compressing it, and asking for it
+and for the rules from the page's head. What is left to gain on ten years is in the server: it could
+answer the first snapshot from the rows of the file, before it has read them.
+
+**The AppImage** holds its files as they are, and takes 303 MB instead of 123 MB for it. electron-builder
+always compresses them, so `scripts/package.mjs` writes the image again. Until Today is drawn, medians of
+four and five starts in turn, load 8 to 16:
+
+| | An empty address book | Ten years |
+|---|---|---|
+| The app of the .deb | 618 ms | 1135 ms |
+| The AppImage | 1039 ms | 1713 ms |
+| The AppImage, compressed | 1783 ms | 2238 ms |
+
+It is still slower than the .deb, since a program of its own hands it each piece of its files. Smaller
+compressed pieces and a weaker compression were no better than what electron-builder does.
 
 ## What the shell asks of the server
 
@@ -161,7 +176,7 @@ The icon is `build/icon.svg`. `scripts/icon.sh` draws it in every size.
 |---|---|
 | `npm run dev` | Builds the server, the page and the shell, and opens the app with its data in `.dev-home/` |
 | `npm run dev -- --fake` | The same with the stand-ins of `fake/` for the server and the page |
-| `npm run smoke` | Opens the app without drawing on a screen, looks at it from outside and closes it. `-- --fake` as above |
+| `npm run smoke` | Opens the app without drawing on a screen, looks at it from outside and closes it. `-- --fake` as above, `-- --release` with the server as the packages have it, for measuring |
 | `npm run package` | The AppImage and the .deb, in `out/` |
 | `scripts/package-smoke.sh` | Opens both in a container, with the same checks. Needs docker |
 
@@ -185,3 +200,7 @@ A package reads only the last one.
   and a data directory that is taken. The stand-ins add what only they can show: the token hidden in an
   answer, and events passed on one by one. The real server adds its own stream, and closing the window
   while it is held still.
+- With the real server it also holds the start to its budget, on an empty address book and on ten
+  years: five starts, of which the median counts, and the best of three tries. It runs the app by
+  itself, as he does, and counts from there until Today is drawn. `CIRCLES_REQUIRE_TIME_BUDGETS=1` asks
+  for the strict budget, which CI does for a release build and for both packages.

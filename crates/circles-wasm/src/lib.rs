@@ -5,6 +5,7 @@
 //! calls `circles_call`, and reads `{"data": …}` or `{"problem": …}` from there.
 
 use std::cell::RefCell;
+use std::fmt::Display;
 
 use circles_core::{Change, Date, Id, Moment, Time, format};
 use circles_ops::{Code, Problem, WriteResult};
@@ -158,11 +159,17 @@ impl State {
 
 /// Answers one question, both in JSON.
 fn call(state: &mut State, question: &[u8]) -> Vec<u8> {
-    match serde_json::from_slice(question) {
-        Ok(ask) => state.answer(ask),
-        Err(error) => written::<()>(Err(Problem::invalid(format!(
+    let unread = |error: &dyn Display| {
+        written::<()>(Err(Problem::invalid(format!(
             "It cannot be read: {error}."
-        )))),
+        ))))
+    };
+    // Looked at once as a whole: a whole address book passes here, and that is much faster than one
+    // text of it after the other.
+    match std::str::from_utf8(question).map(serde_json::from_str) {
+        Ok(Ok(ask)) => state.answer(ask),
+        Ok(Err(error)) => unread(&error),
+        Err(error) => unread(&error),
     }
 }
 
