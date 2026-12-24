@@ -1,31 +1,22 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Profiler } from "react";
-import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
-import { expect, test } from "vitest";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { expect, test, vi } from "vitest";
 import { LineLink } from "./Line";
 
 function setUp() {
-  let drawn = 0;
-  const links = (
-    <Profiler id="link" onRender={() => (drawn += 1)}>
-      <LineLink to="/people/12">Ada Marsh</LineLink>
-    </Profiler>
-  );
-  const element = (
-    <>
-      {links}
-      <Outlet />
-    </>
-  );
+  const element = <LineLink to="/people/12">Ada Marsh</LineLink>;
   const router = createMemoryRouter([{ path: "*", element }], { initialEntries: ["/people"] });
+  // A link asks for its address each time it is drawn.
+  const drawn = vi.spyOn(router, "createHref");
   render(<RouterProvider router={router} />);
-  return { router, link: screen.getByRole("link"), drawn: () => drawn };
+  return { router, link: screen.getByRole("link"), drawn };
 }
 
 test("a line leads to its page, and is not drawn again when the address changes", async () => {
   const { router, link, drawn } = setUp();
+  const before = drawn.mock.calls.length;
   await act(() => router.navigate("/people?filter=a", { replace: true }));
-  expect(drawn()).toBe(1);
+  expect(drawn).toHaveBeenCalledTimes(before);
   await act(async () => void fireEvent.click(link));
   expect(router.state.location.pathname).toBe("/people/12");
   await act(() => router.navigate(-1));
