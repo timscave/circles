@@ -1,6 +1,7 @@
 import { Cards } from "./Cards";
 import { Colours } from "./Colours";
 import { Fields } from "./Fields";
+import { FrameScene } from "./FrameScene";
 import { Heads } from "./Heads";
 import { Lines } from "./Lines";
 import { Marks } from "./Marks";
@@ -19,6 +20,7 @@ export function Gallery() {
       <Lines />
       <Cards />
       <Fields />
+      <FrameScene />
       <Colours />
       <Type />
     </main>

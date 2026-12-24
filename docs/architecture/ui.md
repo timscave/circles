@@ -10,6 +10,8 @@ those come from `circles-core`.
 |---|---|
 | `src/main.tsx`, `src/routes.tsx` | the start and the routes |
 | `src/styles/` | the colours and the type, the fonts, the base styles |
+| `src/frame/` | the sidebar, the keys, the addresses, and what opens over a screen |
+| `src/screens/<name>/` | the screens |
 | `src/parts/` | the parts every screen is made of |
 | `src/gallery/` | every part in its states, in development only |
 | `src/test/` | the helpers of the tests |
@@ -29,6 +31,48 @@ words. So a screen never shows initials alone without giving the name to a scree
 
 IBM Plex Sans and Mono are in the bundle, in 400, 500 and 600, with the letters of `latin` and
 `latin-ext`. A name in another alphabet is drawn in the system's font.
+
+## The frame
+
+`Frame` is around every screen: the sidebar, the keys, and the place of the screen. It reads the count
+beside Today and the circles from `FrameContext`, which the store fills. `routes.tsx` loads a screen
+when it is opened, except Today, which is in the first file. Links to a screen or a page are made with
+`frame/addresses.ts`.
+
+| Address | Screen |
+|---|---|
+| `/` | Today |
+| `/calendar`, `/promises` | Calendar, Promises |
+| `/threads`, `/threads/:id` | Threads, a thread |
+| `/people`, `/people?circle=:id`, `/people/:id` | People, those of one circle, a person |
+| `/organizations`, `/organizations/:id` | Organizations, an organization |
+| `/settings/circles`, `/settings/agents`, `/settings/data` | Settings |
+
+**Over a screen.** The search and the four forms are in the address of the screen under them, as
+`?over=search`, `log`, `person`, `event` or `thread`. So each opens over any screen, Back closes it, and
+the screen keeps its own part of the address. `useOver` opens and closes them, and
+`<LinkButton {...linkTo("person")}>` is a button that opens one. Their components are in `frame/over/`.
+
+**A screen that fails** is replaced by a sentence and a button to load it again. The sidebar and the
+keys go on working. A form that fails does the same to the screen under it.
+
+**Scrolling.** The page scrolls, not a part of it. A new screen starts at its top, Back returns to where
+it was, and what opens over a screen leaves it where it is.
+
+### The keys
+
+| Key | What it does | Where it is |
+|---|---|---|
+| Ctrl K | Search | `Frame` |
+| N | Log a conversation, from any screen. In a field it is a letter | `Frame` |
+| Alt 1 to 6 | Today, Calendar, Promises, Threads, People, Organizations | `Frame` |
+| Up, Down | Into the list of the screen, then through it | `Frame`, then the lists |
+| Enter | Opens the line | the lists |
+| Esc | Closes the panel, the box or the dialog | `Modal` |
+| Tab, Ctrl Enter | Through a form, and save it | `Form` |
+
+What has the focus is asked first. Under an open panel no key of the frame works, so nothing that was
+typed is lost.
 
 ## The parts
 

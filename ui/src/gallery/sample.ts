@@ -1,3 +1,4 @@
+import type { FrameCircle } from "../frame/FrameData";
 import type { CircleColour } from "../parts/colours";
 import type { RingState } from "../parts/Ring";
 import type { CircleOption, PersonOption } from "../parts/TokensField";
@@ -47,11 +48,11 @@ export const PEOPLE: readonly SamplePerson[] = [
   person(8, "Jan Vos", "Carpenter", "slate", { state: "ahead", share: 0.65 }, "in 10 d"),
 ];
 
-export const CIRCLES: readonly CircleOption[] = [
-  { id: 1, name: "Work", colour: "blue" },
-  { id: 2, name: "Workshop", colour: "teal" },
-  { id: 3, name: "Music", colour: "ochre" },
-  { id: 4, name: "Garden", colour: "violet" },
+export const CIRCLES: readonly (CircleOption & FrameCircle)[] = [
+  { id: 1, name: "Work", colour: "blue", every: 30 },
+  { id: 2, name: "Workshop", colour: "teal", every: 42 },
+  { id: 3, name: "Music", colour: "ochre", every: 1 },
+  { id: 4, name: "Garden", colour: "violet", every: null },
 ];
 
 export const ORGANIZATIONS = [
