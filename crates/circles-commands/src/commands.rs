@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError, RwLock};
 
 use circles_core::{Access, Agent, Book, Change, Circle, Colour, Id};
-use circles_ops::{Code, Context, Kind, Plan, Problem, next_contacts, next_days};
+use circles_ops::{Code, Context, Envelope, Kind, Plan, Problem, WriteResult, next_days};
 use circles_store::{Entry, Logged, Once, Report, Store, StoreError};
 use serde::Serialize;
 use serde_json::Value;
@@ -12,7 +12,7 @@ use serde_json::Value;
 use crate::backups::{Copying, Nightly};
 use crate::registry::{Run, operation};
 use crate::token::hash;
-use crate::{Clock, Envelope, WriteResult, new_key};
+use crate::{Clock, new_key};
 
 /// Who asks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -178,15 +178,11 @@ impl Commands {
         self.allow(operation.definition.kind, caller)?;
         match operation.run {
             Run::Read(answer) => self.look(|book| {
-                answer(
-                    input,
-                    &Context {
-                        book,
-                        now: self.clock.now(),
-                        next_id: 0,
-                        agent: caller.agent(),
-                    },
-                )
+                let context = Context {
+                    agent: caller.agent(),
+                    ..Context::reading(book, self.clock.now())
+                };
+                answer(input, &context)
             }),
             Run::Write(plan) => to_value(&self.write(name, input, caller, plan)?),
         }
@@ -244,22 +240,13 @@ impl Commands {
         })?;
 
         let mut book = self.book.write().unwrap_or_else(PoisonError::into_inner);
-        let (before, known) = (next_days(&book, &plan.people, now), book.last_id());
-        let answer = |book: &Book, version| WriteResult {
-            did: plan.did.clone(),
-            version,
-            dry_run: envelope.dry_run,
-            record: plan.record.filter(|&id| !envelope.dry_run || id <= known),
-            next_contacts: next_contacts(&before, book, now),
-            notes: plan.notes.clone(),
-            key: None,
-            patch: envelope.patch.then(|| plan.changes.clone()),
-        };
+        let patch = envelope.patch.then(|| plan.changes.clone());
         if envelope.dry_run {
-            return book
-                .trial(&plan.changes, |book| answer(book, book.version))
-                .map_err(|broken| problem(broken.into()));
+            let answer = plan.dry_run(&mut book, now);
+            let answer = answer.map_err(|broken| problem(broken.into()))?;
+            return Ok(WriteResult { patch, ..answer });
         }
+        let before = next_days(&book, &plan.people, now);
         let mut answered = None;
         let version = store
             .commit(
@@ -267,7 +254,11 @@ impl Commands {
                 &plan.changes,
                 envelope.based_on,
                 |book, version| {
-                    let answer = answered.insert(answer(book, version));
+                    let after = Context::reading(book, now);
+                    let answer = answered.insert(WriteResult {
+                        patch,
+                        ..plan.answer(&before, &after, version)
+                    });
                     Entry {
                         at: now,
                         operation: name.to_owned(),

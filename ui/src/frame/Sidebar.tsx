@@ -43,11 +43,11 @@ export function Sidebar({ path }: { readonly path: string }) {
             <span>Circles</span>
             <span>contact every</span>
           </p>
-          {circles.map(({ id, name, colour, every }) => (
+          {circles.map(({ id, name, colour, short }) => (
             <Link key={id} to={circleAt(id)}>
               <CircleSquare colour={colour} />
               <span className="sidebar-circle-name">{name}</span>{" "}
-              <span className="mono">{every === null ? "no rhythm" : daysOf(every)}</span>
+              <span className="mono">{short}</span>
             </Link>
           ))}
         </nav>
@@ -60,8 +60,6 @@ export function Sidebar({ path }: { readonly path: string }) {
     </div>
   );
 }
-
-const daysOf = (every: number) => (every === 1 ? "1 day" : `${every} days`);
 
 interface PlacesProps {
   readonly label: string;

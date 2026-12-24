@@ -1,4 +1,4 @@
-use circles_core::{Date, Id, Outcome, Thread, format};
+use circles_core::{Date, Id, InOrder, Outcome, Thread, format};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -115,7 +115,7 @@ fn list_threads(input: ListThreadsInput, context: &Context<'_>) -> Result<Thread
                 .next()
                 .map_or(one.since, |last| last.on),
         };
-        std::cmp::Reverse((moved, one.id))
+        std::cmp::Reverse((moved, InOrder(one.id)))
     });
     Ok(ThreadList {
         open,
@@ -210,7 +210,7 @@ fn get_thread(input: GetThreadInput, context: &Context<'_>) -> Result<ThreadView
                     book.event_state(event, context.now) == circles_core::EventState::Ahead
                 })
                 .collect();
-            ahead.sort_by_key(|event| (event.on, event.at, event.id));
+            ahead.sort_by_key(|event| (event.on, event.at, InOrder(event.id)));
             ahead
                 .into_iter()
                 .map(|event| context.event_view(event))

@@ -1,7 +1,7 @@
 //! The generated address book is sound, of the size it says, and always the same.
 
-use circles_commands::sample::{LARGE, Size, generate};
 use circles_core::Book;
+use circles_core::sample::{LARGE, Size, generate};
 
 #[test]
 fn it_is_the_same_every_time() {
@@ -16,6 +16,7 @@ fn it_is_sound_and_of_its_size() {
         .unwrap();
     book.check().unwrap();
     let size = Size {
+        days: LARGE.days,
         people: book.people().len(),
         organizations: book.organizations().len(),
         conversations: book.conversations().len(),

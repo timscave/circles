@@ -9,6 +9,7 @@ mod index;
 pub mod names;
 mod organizations;
 mod records;
+pub mod sample;
 mod standing;
 mod time;
 mod today;
@@ -16,12 +17,12 @@ mod today;
 pub use book::{Book, Broken, Snapshot};
 pub use calendar::{CalendarView, Day};
 pub use date::{Date, Month, NotADate, Weekday};
-pub use fold::fold;
+pub use fold::{Letters, fold};
 pub use organizations::Tie;
 pub use records::{
     Access, Agent, Change, Channel, Circle, Closed, Colour, Conversation, Delta, Ending, Entity,
-    Event, EventHow, Fact, FactKind, How, Id, Mark, Organization, OrganizationKind, Outcome, Owes,
-    OwnRhythm, Person, Place, Promise, Record, Role, Study, Thread, Wait,
+    Event, EventHow, Fact, FactKind, How, Id, InOrder, Mark, Organization, OrganizationKind,
+    Outcome, Owes, OwnRhythm, Person, Place, Promise, Record, Role, Study, Thread, Wait,
 };
 pub use standing::{
     ASKED_FOR, EVENT_MINUTES, EventState, Next, Rhythm, Ring, Source, Standing, WAIT,

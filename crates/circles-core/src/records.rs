@@ -1,5 +1,7 @@
 //! The records of the address book, and what a change to one is.
 
+use std::cmp::Ordering;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{Birthday, Date, Moment, Partial};
@@ -7,6 +9,39 @@ use crate::{Birthday, Date, Moment, Partial};
 /// The number of a record. No two records share one, whatever their kinds. The page gives numbers
 /// below zero to the ones it has not saved yet.
 pub type Id = i64;
+
+/// A number in the order the records were made. Those of the page come after all the others, so
+/// that a record stays in its place when the server has numbered it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct InOrder(pub Id);
+
+impl InOrder {
+    pub(crate) const FIRST: Self = Self(0);
+    pub(crate) const LAST: Self = Self(Id::MIN);
+
+    fn place(self) -> u64 {
+        // The first bit is kept, and the rest of a number below zero is how far below it is.
+        (self.0 ^ (self.0 >> 63 & Id::MAX)).cast_unsigned()
+    }
+}
+
+impl Ord for InOrder {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.place().cmp(&other.place())
+    }
+}
+
+impl PartialOrd for InOrder {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl From<Id> for InOrder {
+    fn from(id: Id) -> Self {
+        Self(id)
+    }
+}
 
 /// A small choice, written as a word.
 macro_rules! choice {
@@ -539,6 +574,11 @@ macro_rules! records {
                 }
             }
 
+            /// Whether it makes the record.
+            pub fn is_new(&self) -> bool {
+                match self { $(Self::$name(delta) => delta.before.is_none()),* }
+            }
+
             pub fn changes_nothing(&self) -> bool {
                 match self { $(Self::$name(delta) => delta.before == delta.after),* }
             }
@@ -585,5 +625,18 @@ impl Change {
             before: Some(record),
             after: None,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Id, InOrder};
+
+    #[test]
+    fn a_record_of_the_page_comes_after_the_numbered_ones_in_the_order_it_was_made() {
+        let made: [Id; 6] = [1, 2, 900, -1_000_000, -1_000_001, -2_000_000];
+        assert!(made.is_sorted_by_key(|&id| InOrder(id)));
+        assert!(made.iter().all(|&id| InOrder(id) > InOrder::FIRST));
+        assert!(made.iter().all(|&id| InOrder(id) < InOrder::LAST));
     }
 }

@@ -49,10 +49,10 @@ export const PEOPLE: readonly SamplePerson[] = [
 ];
 
 export const CIRCLES: readonly (CircleOption & FrameCircle)[] = [
-  { id: 1, name: "Work", colour: "blue", every: 30 },
-  { id: 2, name: "Workshop", colour: "teal", every: 42 },
-  { id: 3, name: "Music", colour: "ochre", every: 1 },
-  { id: 4, name: "Garden", colour: "violet", every: null },
+  { id: 1, name: "Work", colour: "blue", short: "30 days" },
+  { id: 2, name: "Workshop", colour: "teal", short: "42 days" },
+  { id: 3, name: "Music", colour: "ochre", short: "1 day" },
+  { id: 4, name: "Garden", colour: "violet", short: "no rhythm" },
 ];
 
 export const ORGANIZATIONS = [

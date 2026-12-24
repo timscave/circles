@@ -5,7 +5,7 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use circles_commands::sample::LARGE;
+use circles_core::sample::LARGE;
 use common::Server;
 use serde_json::{Value, json};
 

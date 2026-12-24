@@ -6,8 +6,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use circles_api::Api;
-use circles_commands::sample::{Size, generate};
 use circles_commands::{Clock, Commands};
+use circles_core::sample::{SMALL, Size, generate};
 use serde_json::Value;
 use tokio::net::TcpListener;
 use tokio::runtime::Runtime;
@@ -61,14 +61,7 @@ impl Server {
     }
 
     pub fn small() -> Self {
-        Self::with(Size {
-            people: 60,
-            organizations: 20,
-            conversations: 300,
-            promises: 60,
-            threads: 12,
-            events: 40,
-        })
+        Self::with(SMALL)
     }
 
     /// The status and the answer.

@@ -4496,6 +4496,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "rhythm": {
+            "$ref": "#/components/schemas/RhythmView",
+            "description": "The rhythm it follows after the write, and where that comes from."
+          },
           "text": {
             "description": "`21 Jan`, or `no rhythm`.",
             "type": "string"
@@ -4504,7 +4508,8 @@
         "required": [
           "person",
           "name",
-          "text"
+          "text",
+          "rhythm"
         ],
         "type": "object"
       },

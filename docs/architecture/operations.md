@@ -21,7 +21,11 @@ concerns, and what else the caller should know. It changes nothing itself. So:
 
 `Context`: the address book in memory, the time, the number for the next record and the agent that
 asks, if one does. There is no clock and no file here. The page numbers its records below zero, so
-a record it is waiting for is never taken for one that is saved.
+a record it is waiting for is never taken for one that is saved. In every list `InOrder` puts those
+after the others, where they will be once the server has numbered them.
+
+`Envelope` is what every write takes beside its own fields, and `WriteResult` what every write
+answers. They are here because the page answers a preview with the same words as the server.
 
 ## Who may do what
 

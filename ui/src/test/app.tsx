@@ -1,0 +1,64 @@
+import { act, render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { createMemoryRouter, type RouteObject } from "react-router";
+import { onTestFinished, vi } from "vitest";
+import { App } from "../App";
+import { fillKnown, NOW } from "../mock/known";
+import { MockServer } from "../mock/MockServer";
+import { StandIn } from "../mock/StandIn";
+import { routes } from "../routes";
+import { Opening } from "../store/Opening";
+import type { Store } from "../store/Store";
+import { mockModule } from "./module";
+
+export type AddressBook = "known" | "empty";
+
+/** A server on the known address book of `mock/known.ts`, or on an empty one, at the same moment. */
+export async function mockServer(book: AddressBook = "known"): Promise<MockServer> {
+  const standIn = await StandIn.start(await mockModule(), { now: NOW, fixed: true });
+  if (book === "known") fillKnown(standIn);
+  return new MockServer(standIn);
+}
+
+interface AppOptions {
+  readonly book?: AddressBook;
+  /** In place of the routes of the app. */
+  readonly table?: RouteObject[];
+}
+
+/**
+ * The whole app at an address, as `/people/12` or a list of them, on the known address book.
+ *
+ * `server.elsewhere` writes as an agent or another window would, inside `act`.
+ */
+export async function openApp(
+  at: string | readonly string[],
+  { book, table = routes }: AppOptions = {},
+) {
+  // jsdom has no scrolling.
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  const server = await mockServer(book);
+  const opening = new Opening(server, await mockModule());
+  const store = await opened(opening);
+  onTestFinished(() => store.close());
+  const router = createMemoryRouter(table, { initialEntries: [...[at].flat()] });
+  // A screen that is loaded when it is opened comes a moment later.
+  const page = await act(async () => render(<App router={router} opening={opening} />));
+  const address = () => router.state.location.pathname + router.state.location.search;
+  return { user: userEvent.setup(), page, server, store, router, address };
+}
+
+/** One component on the known address book, without the frame. */
+export const drawOn = (what: ReactNode, book?: AddressBook) =>
+  openApp("/", { table: [{ path: "*", element: what }], ...(book && { book }) });
+
+const opened = (opening: Opening): Promise<Store> =>
+  new Promise((resolve) => {
+    const look = () => {
+      const { store } = opening.opened();
+      if (store) resolve(store);
+    };
+    opening.subscribe(look);
+    look();
+  });

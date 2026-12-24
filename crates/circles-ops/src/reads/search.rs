@@ -1,4 +1,4 @@
-use circles_core::{Book, Entity, Fact, FactKind, Id, Person, fold};
+use circles_core::{Book, Entity, Fact, FactKind, Id, Letters, Person, fold};
 use memchr::memmem::Finder;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -90,7 +90,12 @@ const MOST: usize = 200;
 const AROUND: usize = 160;
 
 /// The words of a search, folded.
-struct Words(Vec<Word>);
+struct Words {
+    all: Vec<Word>,
+    letters: Letters,
+    /// Whether the letters of a text tell all there is to know.
+    are_told: bool,
+}
 
 struct Word {
     text: String,
@@ -101,20 +106,30 @@ struct Word {
 impl Words {
     fn new(text: &str) -> Self {
         let words = fold(text);
-        let words = words.split(' ').map(|word| Word {
+        let all = words.split(' ').map(|word| Word {
             text: word.to_owned(),
             finder: Finder::new(word).into_owned(),
         });
-        Self(words.collect())
+        let letters = words.split(' ').map(Letters::of);
+        Self {
+            all: all.collect(),
+            letters: letters.fold(Letters::default(), Letters::and),
+            are_told: words.split(' ').all(Letters::tell),
+        }
     }
 
     fn is_empty(&self) -> bool {
-        self.0.iter().all(|word| word.text.is_empty())
+        self.all.iter().all(|word| word.text.is_empty())
+    }
+
+    /// Whether every word begins a word of what a record says.
+    fn are_said(&self, book: &Book, id: Id) -> bool {
+        book.letters(id).hold(self.letters) && (self.are_told || self.are_in(book.text(id)))
     }
 
     /// Whether every word begins a word of a folded text.
     fn are_in(&self, text: &str) -> bool {
-        self.0.iter().all(|word| word.begins_one_of(text))
+        self.all.iter().all(|word| word.begins_one_of(text))
     }
 }
 
@@ -142,7 +157,7 @@ fn mark(text: &str, words: &Words) -> Vec<Part> {
         let letter = text[at..].chars().next().expect("a letter");
         if letter.is_alphanumeric() && !before {
             let hit = words
-                .0
+                .all
                 .iter()
                 .filter_map(|word| prefix(&text[at..], &word.text));
             if let Some(length) = hit.max() {
@@ -279,7 +294,7 @@ fn profile_hit<'a>(book: &Book, person: &'a Person, words: &Words) -> Option<&'a
         if all {
             words.are_in(&line)
         } else {
-            words.0.iter().any(|word| word.begins_one_of(&line))
+            words.all.iter().any(|word| word.begins_one_of(&line))
         }
     };
     let facts = &person.facts;
@@ -316,7 +331,8 @@ impl Context<'_> {
                     let name = book.name_key(one.id);
                     words.are_in(name) || {
                         let line = fold(&role_line(book, one));
-                        words.are_in(&format!("{name}\n{line}"))
+                        let mut all = words.all.iter();
+                        all.all(|word| word.begins_one_of(name) || word.begins_one_of(&line))
                     }
                 });
                 let found = latest_first(found.collect(), |one| {
@@ -336,7 +352,7 @@ impl Context<'_> {
             GroupKind::Threads => {
                 let found: Vec<_> = book
                     .threads()
-                    .filter(|one| words.are_in(book.text(one.id)))
+                    .filter(|one| words.are_said(book, one.id))
                     .collect();
                 let mut found = latest_first(found, |one| {
                     let last = book.thread_conversations(one.id).next();
@@ -356,7 +372,7 @@ impl Context<'_> {
                 let open = open.into_iter().map(|(_, one)| one);
                 let found = open
                     .chain(book.closed_promises())
-                    .filter(|one| words.are_in(book.text(one.id)));
+                    .filter(|one| words.are_said(book, one.id));
                 collect(found, limit, |one| {
                     let view = self.promise_view(one);
                     let names = self.full_names(&one.people);
@@ -375,8 +391,8 @@ impl Context<'_> {
             }
             GroupKind::Conversations => {
                 let found = book
-                    .latest_conversation_ids()
-                    .filter(|&id| words.are_in(book.text(id)));
+                    .conversations_with(words.letters)
+                    .filter(|&id| words.are_told || words.are_in(book.text(id)));
                 collect(found, limit, |id| {
                     let one = book.conversation(id).expect("a conversation of the index");
                     Hit {

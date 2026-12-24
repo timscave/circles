@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::{Book, Conversation, Date, Id, Moment, Next, Person, Promise, Role, Study};
+use crate::{Book, Conversation, Date, Id, InOrder, Moment, Next, Person, Promise, Role, Study};
 
 /// What ties someone to an organization.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,7 +69,7 @@ impl Book {
         for person in self.organization_people(organization) {
             for conversation in self.person_conversations(person.id) {
                 if person.was_at(organization, conversation.on) {
-                    found.insert((conversation.on, conversation.id), conversation);
+                    found.insert((conversation.on, InOrder(conversation.id)), conversation);
                 }
             }
         }
@@ -86,7 +86,8 @@ impl Book {
             })
             // The first of equals: `max_by_key` would take the last.
             .fold(None, |best: Option<(&Conversation, &Person)>, one| {
-                let later = best.is_none_or(|(last, _)| (one.0.on, one.0.id) > (last.on, last.id));
+                let when = |one: &Conversation| (one.on, InOrder(one.id));
+                let later = best.is_none_or(|(last, _)| when(one.0) > when(last));
                 if later { Some(one) } else { best }
             })
     }
@@ -106,7 +107,10 @@ impl Book {
     ) -> Vec<(Option<Date>, &Promise)> {
         let mut found = BTreeMap::new();
         for (person, _) in self.here_now(organization) {
-            found.extend(self.person_promises(person.id).map(|one| (one.id, one)));
+            found.extend(
+                self.person_promises(person.id)
+                    .map(|one| (InOrder(one.id), one)),
+            );
         }
         self.by_due(found.into_values(), now)
     }

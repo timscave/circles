@@ -1,5 +1,7 @@
 import { Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
+import { Notice } from "../parts/Notice";
 import { SCREENS } from "./addresses";
+import { useFrame } from "./FrameData";
 import { type Keys, useKeys } from "./keys";
 import { Sidebar } from "./Sidebar";
 import { useOver } from "./useOver";
@@ -17,6 +19,7 @@ export function Frame() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { open } = useOver();
+  const { notice, onDismissNotice } = useFrame();
 
   const screens: Keys = Object.fromEntries(
     SCREENS.map(({ at }, index) => [`Alt ${index + 1}`, () => navigate(at)]),
@@ -35,6 +38,15 @@ export function Frame() {
       <main>
         <Outlet />
       </main>
+      {notice && (
+        <Notice
+          key={`${notice.id} ${notice.message}`}
+          message={notice.message}
+          next={notice.next}
+          refused={notice.refused}
+          onDismiss={onDismissNotice}
+        />
+      )}
       <ScrollRestoration />
     </div>
   );

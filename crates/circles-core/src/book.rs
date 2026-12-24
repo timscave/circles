@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize, Serializer};
 
 use crate::index::{Index, Indexed};
 use crate::{
-    Agent, Change, Circle, Conversation, Date, Delta, Entity, Event, Fact, FactKind, Id, Moment,
-    Organization, Person, Place, Promise, Record, Thread, fold,
+    Agent, Change, Circle, Conversation, Date, Delta, Entity, Event, Fact, FactKind, Id, InOrder,
+    Letters, Moment, Organization, Person, Place, Promise, Record, Thread, fold,
 };
 
 /// Every record of an address book at one version, as the page loads it.
@@ -43,14 +43,14 @@ pub struct Snapshot {
 pub struct Book {
     pub version: u64,
     last_id: Id,
-    circles: BTreeMap<Id, Circle>,
-    agents: BTreeMap<Id, Agent>,
-    organizations: BTreeMap<Id, Organization>,
-    people: BTreeMap<Id, Person>,
-    threads: BTreeMap<Id, Thread>,
-    events: BTreeMap<Id, Event>,
-    conversations: BTreeMap<Id, Conversation>,
-    promises: BTreeMap<Id, Promise>,
+    circles: BTreeMap<InOrder, Circle>,
+    agents: BTreeMap<InOrder, Agent>,
+    organizations: BTreeMap<InOrder, Organization>,
+    people: BTreeMap<InOrder, Person>,
+    threads: BTreeMap<InOrder, Thread>,
+    events: BTreeMap<InOrder, Event>,
+    conversations: BTreeMap<InOrder, Conversation>,
+    promises: BTreeMap<InOrder, Promise>,
     pub(crate) index: Index,
 }
 
@@ -91,13 +91,13 @@ impl std::error::Error for Broken {}
 
 /// Puts the new state of a record in its place, if the old one is there.
 fn swap<T: Indexed>(
-    records: &mut BTreeMap<Id, T>,
+    records: &mut BTreeMap<InOrder, T>,
     index: &mut Index,
     entity: Entity,
     id: Id,
     delta: &Delta<T>,
 ) -> Result<(), Broken> {
-    if records.get(&id) != delta.before.as_ref() {
+    if records.get(&InOrder(id)) != delta.before.as_ref() {
         return Err(Broken::Moved(entity, id));
     }
     if let (Some(before), Some(after)) = (&delta.before, &delta.after)
@@ -111,10 +111,10 @@ fn swap<T: Indexed>(
     match &delta.after {
         Some(after) => {
             after.index(index, true);
-            records.insert(id, after.clone());
+            records.insert(InOrder(id), after.clone());
         }
         None => {
-            records.remove(&id);
+            records.remove(&InOrder(id));
         }
     }
     Ok(())
@@ -125,7 +125,7 @@ macro_rules! accessors {
         impl Book {
             $(
                 pub fn $one(&self, id: Id) -> Option<&$kind> {
-                    self.$all.get(&id)
+                    self.$all.get(&InOrder(id))
                 }
 
                 pub fn $all(&self) -> impl DoubleEndedIterator<Item = &$kind> + ExactSizeIterator {
@@ -135,7 +135,7 @@ macro_rules! accessors {
 
             /// Whether a record is there, and what it is.
             pub fn entity(&self, id: Id) -> Option<Entity> {
-                $(if self.$all.contains_key(&id) { return Some(Entity::$entity); })*
+                $(if self.$all.contains_key(&InOrder(id)) { return Some(Entity::$entity); })*
                 None
             }
 
@@ -150,7 +150,7 @@ macro_rules! accessors {
 
             fn check_record(&self, entity: Entity, id: Id) -> Result<(), Broken> {
                 match entity {
-                    $(Entity::$entity => match self.$all.get(&id) {
+                    $(Entity::$entity => match self.$all.get(&InOrder(id)) {
                         Some(record) => record.check(self),
                         None if self.is_named(id) => Err(Broken::InUse(entity, id)),
                         None => Ok(()),
@@ -168,7 +168,7 @@ macro_rules! accessors {
                         record.index(&mut book.index, true);
                         last = last.max(record.id);
                         all += 1;
-                        if book.$all.insert(record.id, record).is_some() {
+                        if book.$all.insert(InOrder(record.id), record).is_some() {
                             return Err(Broken::Twice(last));
                         }
                     }
@@ -203,7 +203,7 @@ macro_rules! accessors {
 
         impl Serialize for Book {
             fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-                struct All<'a, T>(&'a BTreeMap<Id, T>);
+                struct All<'a, T>(&'a BTreeMap<InOrder, T>);
                 impl<T: Serialize> Serialize for All<'_, T> {
                     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                         serializer.collect_seq(self.0.values())
@@ -286,12 +286,14 @@ impl Book {
 
     /// Whether another record names this one.
     fn is_named(&self, id: Id) -> bool {
-        fn pairs(set: &std::collections::BTreeSet<(Id, Id)>, id: Id) -> bool {
-            set.range((id, Id::MIN)..=(id, Id::MAX)).next().is_some()
+        fn pairs(set: &std::collections::BTreeSet<(Id, InOrder)>, id: Id) -> bool {
+            set.range((id, InOrder::FIRST)..=(id, InOrder::LAST))
+                .next()
+                .is_some()
         }
         let index = &self.index;
-        let from = (id, Date::FIRST, Id::MIN);
-        let to = (id, Date::LAST, Id::MAX);
+        let from = (id, Date::FIRST, InOrder::FIRST);
+        let to = (id, Date::LAST, InOrder::LAST);
         index.person_conversations.range(from..=to).next().is_some()
             || index.thread_conversations.range(from..=to).next().is_some()
             || [
@@ -310,7 +312,7 @@ impl Book {
             || self.person_events(id).next().is_some()
             || index
                 .recorded
-                .range((id, Moment::FIRST, Id::MIN)..)
+                .range((id, Moment::FIRST, InOrder::FIRST)..)
                 .next()
                 .is_some_and(|&(agent, ..)| agent == id)
     }
@@ -327,18 +329,24 @@ impl Book {
     /// Everyone, by name.
     pub fn people_by_name(&self) -> impl Iterator<Item = &Person> {
         let names = self.index.people_by_name.iter();
-        names.filter_map(|&(_, id)| self.person(id))
+        names.filter_map(|&(_, InOrder(id))| self.person(id))
     }
 
     /// Every organization, by name.
     pub fn organizations_by_name(&self) -> impl Iterator<Item = &Organization> {
         let names = self.index.organizations_by_name.iter();
-        names.filter_map(|&(_, id)| self.organization(id))
+        names.filter_map(|&(_, InOrder(id))| self.organization(id))
     }
 
     /// What a record says, without capitals and accents, for search.
     pub fn text(&self, id: Id) -> &str {
-        self.index.texts.get(&id).map_or("", |text| text)
+        self.index.texts.get(&id).map_or("", |text| &text.text)
+    }
+
+    /// What the text of a record is made of.
+    pub fn letters(&self, id: Id) -> Letters {
+        let text = self.index.texts.get(&id);
+        text.map_or_else(Letters::default, |text| text.letters)
     }
 
     /// The people of a circle, in the order they were added.
@@ -362,15 +370,17 @@ impl Book {
         dated(&self.index.thread_conversations, thread).filter_map(|id| self.conversation(id))
     }
 
-    /// The numbers of the conversations, the latest first.
-    pub fn latest_conversation_ids(&self) -> impl Iterator<Item = Id> {
-        self.index.conversations.iter().rev().map(|&(_, id)| id)
+    /// The conversations whose text may hold words made of these letters, the latest first.
+    pub fn conversations_with(&self, letters: Letters) -> impl Iterator<Item = Id> {
+        let all = self.index.conversations.iter().rev();
+        all.filter(move |(_, text)| text.hold(letters))
+            .map(|(&(_, InOrder(id)), _)| id)
     }
 
     /// Every conversation, the latest first.
     pub fn latest_conversations(&self) -> impl Iterator<Item = &Conversation> {
-        let all = self.index.conversations.iter().rev();
-        all.filter_map(|&(_, id)| self.conversation(id))
+        let all = self.index.conversations.keys().rev();
+        all.filter_map(|&(_, InOrder(id))| self.conversation(id))
     }
 
     /// The conversation that tells how an event went.
@@ -394,20 +404,20 @@ impl Book {
 
     pub fn open_promises(&self) -> impl Iterator<Item = &Promise> {
         let open = self.index.open_promises.iter();
-        open.filter_map(|&id| self.promise(id))
+        open.filter_map(|&InOrder(id)| self.promise(id))
     }
 
     /// The open promises that have a day, in a range of days, the soonest first.
     pub fn dated_promises(&self, from: Date, to: Date) -> impl Iterator<Item = &Promise> {
-        let days = self.index.dated_promises.range((from, Id::MIN)..);
+        let days = self.index.dated_promises.range((from, InOrder::FIRST)..);
         days.take_while(move |&&(on, _)| on <= to)
-            .filter_map(|&(_, id)| self.promise(id))
+            .filter_map(|&(_, InOrder(id))| self.promise(id))
     }
 
     /// The promises that were kept or let go, the latest first.
     pub fn closed_promises(&self) -> impl Iterator<Item = &Promise> {
         let closed = self.index.closed_promises.iter().rev();
-        closed.filter_map(|&(_, id)| self.promise(id))
+        closed.filter_map(|&(_, InOrder(id))| self.promise(id))
     }
 
     /// The threads a person is in, open or not.
@@ -430,10 +440,10 @@ impl Book {
         person: Id,
         from: Date,
     ) -> impl DoubleEndedIterator<Item = &Event> {
-        let first = (person, from, None, Id::MIN);
-        let last = (person, Date::LAST, Some(crate::Time::LAST), Id::MAX);
+        let first = (person, from, None, InOrder::FIRST);
+        let last = (person, Date::LAST, Some(crate::Time::LAST), InOrder::LAST);
         let events = self.index.person_events.range(first..=last);
-        events.filter_map(|&(.., id)| self.event(id))
+        events.filter_map(|&(.., InOrder(id))| self.event(id))
     }
 
     pub fn thread_events(&self, thread: Id) -> impl Iterator<Item = &Event> {
@@ -443,9 +453,9 @@ impl Book {
     /// The events of a range of days, the earliest first. One without a time comes before the
     /// others of its day.
     pub fn events_between(&self, from: Date, to: Date) -> impl Iterator<Item = &Event> {
-        let days = self.index.events.range((from, None, Id::MIN)..);
+        let days = self.index.events.range((from, None, InOrder::FIRST)..);
         days.take_while(move |&&(on, ..)| on <= to)
-            .filter_map(|&(.., id)| self.event(id))
+            .filter_map(|&(.., InOrder(id))| self.event(id))
     }
 
     /// Everyone tied to an organization by a role or a study, now or before.
@@ -457,24 +467,28 @@ impl Book {
     pub fn birthdays(&self, on: Date) -> impl Iterator<Item = &Person> {
         let born = |month: u8, day: u8| {
             let days = &self.index.birthdays;
-            days.range((month, day, Id::MIN)..=(month, day, Id::MAX))
+            days.range((month, day, InOrder::FIRST)..=(month, day, InOrder::LAST))
         };
         let (month, day) = (on.month().number(), on.day());
         // Someone born on 29 February has theirs on 28 February when there is no 29th.
         let leap = month == 2 && day == 28 && on.month().days() == 28;
         born(month, day)
             .chain(leap.then(|| born(2, 29)).into_iter().flatten())
-            .filter_map(|&(.., id)| self.person(id))
+            .filter_map(|&(.., InOrder(id))| self.person(id))
     }
 
     /// The records with something an agent recorded that he has not checked.
     pub fn unchecked(&self) -> impl Iterator<Item = (Entity, Id)> {
-        self.index.unchecked.iter().copied()
+        let all = self.index.unchecked.iter();
+        all.map(|&(entity, InOrder(id))| (entity, id))
     }
 
     /// How much an agent recorded that is still there, and when it last did.
     pub fn recorded_by(&self, agent: Id) -> (usize, Option<Moment>) {
-        let all = self.index.recorded.range((agent, Moment::FIRST, Id::MIN)..);
+        let all = self
+            .index
+            .recorded
+            .range((agent, Moment::FIRST, InOrder::FIRST)..);
         let mut all = all.take_while(|&&(one, ..)| one == agent);
         let first = all.next();
         let (count, last) = all.fold((usize::from(first.is_some()), first), |(count, _), one| {
@@ -485,33 +499,33 @@ impl Book {
 }
 
 fn second(
-    pairs: &std::collections::BTreeSet<(Id, Id)>,
+    pairs: &std::collections::BTreeSet<(Id, InOrder)>,
     first: Id,
 ) -> impl DoubleEndedIterator<Item = Id> {
     pairs
-        .range((first, Id::MIN)..=(first, Id::MAX))
-        .map(|&(_, id)| id)
+        .range((first, InOrder::FIRST)..=(first, InOrder::LAST))
+        .map(|&(_, InOrder(id))| id)
 }
 
 /// The numbers under one record, the latest day first.
 fn dated(
-    days: &std::collections::BTreeSet<(Id, Date, Id)>,
+    days: &std::collections::BTreeSet<(Id, Date, InOrder)>,
     of: Id,
 ) -> impl DoubleEndedIterator<Item = Id> {
-    days.range((of, Date::FIRST, Id::MIN)..=(of, Date::LAST, Id::MAX))
+    days.range((of, Date::FIRST, InOrder::FIRST)..=(of, Date::LAST, InOrder::LAST))
         .rev()
-        .map(|&(.., id)| id)
+        .map(|&(.., InOrder(id))| id)
 }
 
 fn named(
-    names: &std::collections::BTreeSet<(String, Id)>,
+    names: &std::collections::BTreeSet<(String, InOrder)>,
     name: String,
 ) -> impl Iterator<Item = Id> {
-    let from = (name.clone(), Id::MIN);
+    let from = (name.clone(), InOrder::FIRST);
     names
         .range(from..)
         .take_while(move |(one, _)| *one == name)
-        .map(|&(_, id)| id)
+        .map(|&(_, InOrder(id))| id)
 }
 
 /// A record that knows what it needs to be sound.
@@ -546,7 +560,9 @@ impl Check<'_> {
     fn people(&self, people: &[Id]) -> Result<(), Broken> {
         self.that(!people.is_empty(), "it has nobody")?;
         self.once(people)?;
-        let all = people.iter().all(|id| self.book.people.contains_key(id));
+        let all = people
+            .iter()
+            .all(|id| self.book.people.contains_key(&InOrder(*id)));
         self.there(all, "person")
     }
 
@@ -559,19 +575,19 @@ impl Check<'_> {
     }
 
     fn thread(&self, thread: Option<Id>) -> Result<(), Broken> {
-        let there = thread.is_none_or(|id| self.book.threads.contains_key(&id));
+        let there = thread.is_none_or(|id| self.book.threads.contains_key(&InOrder(id)));
         self.there(there, "thread")
     }
 
     fn mark(&self, mark: Option<&crate::Mark>) -> Result<(), Broken> {
-        let there = mark.is_none_or(|mark| self.book.agents.contains_key(&mark.agent));
+        let there = mark.is_none_or(|mark| self.book.agents.contains_key(&InOrder(mark.agent)));
         self.there(there, "agent")
     }
 
     fn place(&self, place: Option<&Place>) -> Result<(), Broken> {
         let there = place
             .and_then(Place::organization)
-            .is_none_or(|id| self.book.organizations.contains_key(&id));
+            .is_none_or(|id| self.book.organizations.contains_key(&InOrder(id)));
         self.there(there, "organization")
     }
 
@@ -624,7 +640,7 @@ sound! {
     Person |person, check| {
         check.that(!person.name.is_empty(), "it has no name")?;
         check.once(&person.circles)?;
-        let circles = person.circles.iter().all(|id| check.book.circles.contains_key(id));
+        let circles = person.circles.iter().all(|id| check.book.circles.contains_key(&InOrder(*id)));
         check.there(circles, "circle")?;
         check.that(person.rhythm != Some(crate::OwnRhythm::Days(0)), "a rhythm of no days")?;
         let roles = person.roles.iter().map(|one| one.entry);
@@ -646,7 +662,7 @@ sound! {
     Thread |thread, check| {
         check.that(!thread.title.is_empty(), "it has no title")?;
         check.days(thread.every)?;
-        let there = thread.organization.is_none_or(|id| check.book.organizations.contains_key(&id));
+        let there = thread.organization.is_none_or(|id| check.book.organizations.contains_key(&InOrder(id)));
         check.there(there, "organization")?;
         check.people(&thread.people)
     }
@@ -660,7 +676,7 @@ sound! {
         check.thread(conversation.thread)?;
         check.mark(conversation.mark.as_ref())?;
         if let Some(id) = conversation.event {
-            let event = check.book.events.get(&id);
+            let event = check.book.events.get(&InOrder(id));
             check.there(event.is_some(), "event")?;
             check.that(event.is_some_and(|one| !one.missed), "its event did not happen")?;
         }
@@ -672,7 +688,7 @@ sound! {
         check.mark(promise.mark.as_ref())?;
         let closed = promise.closed.and_then(|closed| closed.conversation);
         for id in [promise.conversation, closed].into_iter().flatten() {
-            check.there(check.book.conversations.contains_key(&id), "conversation")?;
+            check.there(check.book.conversations.contains_key(&InOrder(id)), "conversation")?;
         }
         check.people(&promise.people)
     }

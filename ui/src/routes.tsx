@@ -1,9 +1,9 @@
 import type { ComponentType } from "react";
-import { Navigate, Outlet, type RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 import { settingsAt, TODAY } from "./frame/addresses";
 import { Frame } from "./frame/Frame";
-import { Over } from "./frame/over/Over";
 import { ScreenError } from "./frame/ScreenError";
+import { Screens } from "./frame/Screens";
 import { Today } from "./screens/today/Today";
 
 /** A screen that is loaded when it is opened. */
@@ -48,12 +48,7 @@ export const routes: RouteObject[] = [
       {
         // A form that fails takes the place of the screen, and leaves the frame.
         errorElement: <ScreenError />,
-        element: (
-          <>
-            <Outlet />
-            <Over />
-          </>
-        ),
+        element: <Screens />,
         children: screens,
       },
     ],

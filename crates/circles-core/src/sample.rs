@@ -1,15 +1,16 @@
 //! A generated address book of ten years, to measure on. The same day gives the same one every
 //! time, and nobody in it exists.
 
-use circles_core::{
-    Change, Channel, Circle, Closed, Colour, Conversation, Date, Ending, Event, EventHow, Fact,
-    FactKind, How, Id, Organization, OrganizationKind, Outcome, Owes, Partial, Person, Place,
+use crate::{
+    Birthday, Change, Channel, Circle, Closed, Colour, Conversation, Date, Ending, Event, EventHow,
+    Fact, FactKind, How, Id, Organization, OrganizationKind, Outcome, Owes, Partial, Person, Place,
     Promise, Role, Thread, Time,
 };
 
-/// How many of each there are.
+/// How many of each there are, and in how many days.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Size {
+    pub days: u32,
     pub people: usize,
     pub organizations: usize,
     pub conversations: usize,
@@ -20,6 +21,7 @@ pub struct Size {
 
 /// Ten years of a busy life: what the time budgets are held on.
 pub const LARGE: Size = Size {
+    days: 3_650,
     people: 2_000,
     organizations: 500,
     conversations: 40_000,
@@ -28,8 +30,16 @@ pub const LARGE: Size = Size {
     events: 5_000,
 };
 
-/// Days in the ten years.
-const DAYS: u32 = 3_650;
+/// A first year of use: enough of everything to fill each screen.
+pub const SMALL: Size = Size {
+    days: 365,
+    people: 60,
+    organizations: 20,
+    conversations: 700,
+    promises: 90,
+    threads: 12,
+    events: 60,
+};
 
 const FIRST: [&str; 40] = [
     "Ada", "Bram", "Céline", "Dario", "Elif", "Femke", "Goran", "Hanna", "Idris", "Jonas", "Katya",
@@ -182,6 +192,7 @@ impl Dice {
 struct Maker {
     dice: Dice,
     today: Date,
+    days: u32,
     changes: Vec<Change>,
     next: Id,
 }
@@ -214,7 +225,7 @@ impl Maker {
     }
 
     fn past(&mut self) -> Date {
-        let days = self.dice.days(DAYS);
+        let days = self.dice.days(self.days);
         self.today.shifted(-days)
     }
 }
@@ -224,6 +235,7 @@ pub fn generate(today: Date, size: Size) -> Vec<Change> {
     let mut make = Maker {
         dice: Dice(2026),
         today,
+        days: size.days,
         changes: Vec::new(),
         next: 0,
     };
@@ -333,6 +345,10 @@ fn person(make: &mut Maker, at: usize, circles: &[Id], organizations: &[Id]) -> 
                 mark: None,
             });
         }
+    }
+    if make.dice.one_in(3) {
+        let born = make.today.shifted(-9_000 - 5 * make.dice.days(2_000));
+        one.birthday = Birthday::new(born.month().number(), born.day(), Some(born.year()));
     }
     make.changes.push(Change::new(one));
     id
