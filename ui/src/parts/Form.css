@@ -38,6 +38,9 @@
   color: var(--slate);
   font-size: 11.5px;
 }
+.form-note .button {
+  font-family: var(--sans);
+}
 .form-note b {
   color: var(--ink);
   font-weight: 500;

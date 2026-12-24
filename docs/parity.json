@@ -49,6 +49,12 @@
   },
   {
     "kind": "read",
+    "name": "get_promise",
+    "route": "GET /v1/promises/{promise}",
+    "tool": "get_promise"
+  },
+  {
+    "kind": "read",
     "name": "list_threads",
     "route": "GET /v1/threads",
     "tool": "list_threads"

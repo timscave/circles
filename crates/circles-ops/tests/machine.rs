@@ -189,6 +189,10 @@ fn reads_agree(desk: &Desk) {
     for one in desk.book.conversations() {
         desk.ask("get_conversation", json!({ "conversation": one.id }));
     }
+    let (open, closed) = (desk.book.open_promises(), desk.book.closed_promises());
+    for one in open.chain(closed) {
+        desk.ask("get_promise", json!({ "promise": one.id }));
+    }
     for view in ["week", "month", "list"] {
         desk.ask("get_calendar", json!({ "view": view }));
     }

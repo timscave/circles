@@ -31,6 +31,7 @@ pub static ALL: &[Read] = &[
     organizations::LIST_ORGANIZATIONS,
     organizations::GET_ORGANIZATION,
     promises::LIST_PROMISES,
+    promises::GET_PROMISE,
     threads::LIST_THREADS,
     threads::GET_THREAD,
     calendar::GET_CALENDAR,

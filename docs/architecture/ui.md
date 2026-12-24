@@ -229,6 +229,19 @@ and not what an agent records at that moment. "Remove" asks for a second press.
 
 `Today.timing.test.tsx` holds 100 ms, on ten years, for opening the screen and for keeping a promise.
 
+### Promises
+
+`screens/promises/` draws `list_promises` twice, once for each side. The tab is in the address, as
+`/promises?tab=kept`, so Back from a person comes to the same one. The open ones all come at once. The
+closed ones pile up over the years: they come 50 at a time on each side. Only the lines in view are
+drawn.
+
+"Change the date" opens the panel of the promise with the focus on the day (`about.on`), because the
+same place offers "when you next talk". The box of a kept promise opens it again. The box of one that
+was let go keeps it, so that line has "Open it again" under the pointer.
+
+`Promises.timing.test.tsx` holds 100 ms, on ten years, for opening the Kept tab and for 50 older ones.
+
 ### A person
 
 `src/screens/people/PersonPage.tsx`: the card, and the tabs Between you and About. The rhythm is changed on the

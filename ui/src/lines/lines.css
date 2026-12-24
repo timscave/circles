@@ -27,9 +27,20 @@
   font-size: 14.5px;
   font-weight: 500;
 }
-.promise-what.let-go {
+.promise-what.closed {
   color: var(--slate);
-  text-decoration: line-through;
+  font-weight: 400;
+}
+.promise-what.let-go {
+  text-decoration: line-through var(--underline);
+}
+.promise-people {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  color: var(--slate);
+  font-size: 13px;
 }
 .promise-who {
   display: block;
@@ -49,6 +60,24 @@
   color: var(--late);
 }
 .due.today {
+  color: var(--blue-t);
+}
+.due-delay {
+  display: grid;
+  gap: 1px;
+  white-space: nowrap;
+}
+.delay {
+  font-size: 13px;
+  font-weight: 500;
+}
+.delay:is(.late, .today) {
+  font-weight: 600;
+}
+.delay.late {
+  color: var(--late);
+}
+.delay.today {
   color: var(--blue-t);
 }
 .more-lines {

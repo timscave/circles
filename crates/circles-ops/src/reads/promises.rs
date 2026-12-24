@@ -1,4 +1,4 @@
-use circles_core::{Owes, Promise};
+use circles_core::{Id, Owes, Promise};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -84,4 +84,21 @@ fn list_promises(input: ListPromisesInput, context: &Context<'_>) -> Result<Prom
         promised_to_you_total,
         promised_to_you,
     })
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GetPromiseInput {
+    pub promise: Id,
+}
+
+define_read! {
+    GET_PROMISE = get_promise(GetPromiseInput) -> PromiseView, "/promises/{promise}",
+    "One promise",
+    "A promise, whether it is open, kept or let go."
+}
+
+fn get_promise(input: GetPromiseInput, context: &Context<'_>) -> Result<PromiseView, Problem> {
+    let one = names::promise(context.book, input.promise)?;
+    Ok(context.promise_view(one))
 }

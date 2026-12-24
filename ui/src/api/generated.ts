@@ -620,6 +620,10 @@ export interface GetPersonInput {
   readonly person: Ref;
 }
 
+export interface GetPromiseInput {
+  readonly promise: number;
+}
+
 export interface GetThreadInput {
   /** By id or title. */
   readonly thread: Ref;
@@ -1419,6 +1423,7 @@ export interface Reads {
   get_event: { input: GetEventInput; result: EventDetail };
   get_organization: { input: GetOrganizationInput; result: OrganizationView };
   get_person: { input: GetPersonInput; result: PersonView };
+  get_promise: { input: GetPromiseInput; result: PromiseView };
   get_thread: { input: GetThreadInput; result: ThreadView };
   get_today: { input: GetTodayInput; result: TodayView };
   list_agents: { input: ListAgentsInput; result: AgentList };
