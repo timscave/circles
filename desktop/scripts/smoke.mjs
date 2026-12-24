@@ -285,6 +285,67 @@ async function follows() {
   console.log("smoke: a page hears each change, and that the server is another one");
 }
 
+/** Closing while the server is held still, with something that waits to be saved. */
+async function saves() {
+  const { app, page } = await open();
+  const still = () => process.kill(serverInfo().pid, "SIGSTOP");
+  const goOn = () => process.kill(serverInfo().pid, "SIGCONT");
+  // With real clicks: Chromium lets no page hold its window that nobody has touched.
+  const add = async (page, name) => {
+    await page.evaluate(() => {
+      location.hash = "#/settings/circles";
+    });
+    await page.getByRole("button", { name: "Add a circle" }).click();
+    await page.getByRole("textbox", { name: "Name" }).fill(name);
+    still();
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: `Edit ${name}` }).waitFor();
+  };
+  const close = (app, how) =>
+    app.evaluate(({ app, BrowserWindow }, how) => {
+      if (how === "quit") app.quit();
+      else BrowserWindow.getAllWindows()[0].close();
+    }, how);
+  const circles = (page) =>
+    page.evaluate(async () => {
+      const { circles } = await (await fetch("/v1/circles")).json();
+      return circles.map(({ name }) => name);
+    });
+
+  // It waits without a word, and goes when everything is saved.
+  await add(page, "Choir");
+  await close(app, "close");
+  await sleep(300);
+  assert.equal(await covering(app), null);
+  let closed = app.waitForEvent("close");
+  goOn();
+  await closed;
+
+  // It asks, and stays.
+  const second = await open();
+  assert((await circles(second.page)).includes("Choir"), "what he did as he closed is lost");
+  await add(second.page, "Garden");
+  await close(second.app, "quit");
+  const asked = () => until("the question", () => covering(second.app));
+  assert.match(await asked(), /^What you did last is not saved yet, .*\.\s+Stay\s+Close without/);
+  await press(second.app, "Stay");
+  await until("the page to be uncovered", async () => (await covering(second.app)) === null);
+  goOn();
+  await until("it to be saved", async () => (await circles(second.page)).includes("Garden"));
+
+  // It asks, and closes without.
+  await add(second.page, "Lost");
+  await close(second.app, "quit");
+  await asked();
+  closed = second.app.waitForEvent("close");
+  await press(second.app, "Close without saving");
+  await closed;
+  const third = await open();
+  assert.deepEqual((await circles(third.page)).slice(-2), ["Choir", "Garden"]);
+  await quit(third.app);
+  console.log("smoke: closing waits for what is not saved, and asks when it takes too long");
+}
+
 /** The text of the page laid over the app's, or null, also while that page is only being drawn. */
 const covering = (app) =>
   app.evaluate(({ BrowserWindow }) => {
@@ -294,11 +355,14 @@ const covering = (app) =>
       : null;
   });
 
-const tryAgain = (app) =>
-  app.evaluate(({ BrowserWindow }) => {
+const press = (app, label) =>
+  app.evaluate(({ BrowserWindow }, label) => {
     const [cover] = BrowserWindow.getAllWindows()[0].contentView.children;
-    return cover.webContents.executeJavaScript("document.querySelector('a').click()", true);
-  });
+    const links = "[...document.querySelectorAll('a')]";
+    const one = `${links}.find((a) => a.innerText === ${JSON.stringify(label)})`;
+    return cover.webContents.executeJavaScript(`${one}.click()`, true);
+  }, label);
+const tryAgain = (app) => press(app, "Try again");
 
 async function survives() {
   const { app, page } = await open();
@@ -433,6 +497,7 @@ try {
     await passes();
   } else {
     await follows();
+    await saves();
     await waits();
     await replaces();
   }

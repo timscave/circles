@@ -53,6 +53,17 @@ test("what is refused says why, and a notice that was closed stays closed", asyn
   expect(store.notice()).toBeUndefined();
 });
 
+test("the page does not go away while a write waits", async () => {
+  const { user, store } = await drawOn(<Lea />);
+  const goes = () => window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  expect(goes()).toBe(true);
+  await user.click(screen.getByRole("button", { name: "Move" }));
+  store.run("edit_person", { person: "Lea Petit", city: "Namur" });
+  expect(goes()).toBe(false);
+  await vi.waitFor(() => expect(store.waiting()).toBe(0));
+  expect(goes()).toBe(true);
+});
+
 test("what an agent records comes by itself", async () => {
   const { server } = await drawOn(<Lea />);
   act(() => {

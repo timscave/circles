@@ -289,6 +289,14 @@ impl Person {
             .max_by_key(|role| role.from.map(Partial::first_day))
     }
 
+    /// The number of every entry of the profile.
+    pub fn entries_mut(&mut self) -> Vec<&mut u32> {
+        let roles = self.roles.iter_mut().map(|one| &mut one.entry);
+        let studies = self.studies.iter_mut().map(|one| &mut one.entry);
+        let facts = self.facts.iter_mut().map(|one| &mut one.entry);
+        roles.chain(studies).chain(facts).collect()
+    }
+
     /// The number for a new entry of the profile.
     pub fn next_entry(&self) -> u32 {
         let roles = self.roles.iter().map(|one| one.entry);
@@ -372,6 +380,11 @@ impl Organization {
             facts: Vec::new(),
             mark: None,
         }
+    }
+
+    /// The number of every entry of the profile.
+    pub fn entries_mut(&mut self) -> Vec<&mut u32> {
+        self.facts.iter_mut().map(|one| &mut one.entry).collect()
     }
 
     pub fn next_entry(&self) -> u32 {

@@ -100,6 +100,7 @@ export class Store {
     this.#tick();
     this.#follow();
     this.#watchTheClock();
+    this.#holdTheWindow();
   }
 
   close() {
@@ -250,6 +251,15 @@ export class Store {
   #basedOn({ version, writes }: Seen): number {
     const shown = this.#own.filter(({ number }) => number <= writes);
     return Math.max(version, ...shown.map((one) => one.version));
+  }
+
+  /** What waits is only here, so the page does not go away before it is saved. */
+  #holdTheWindow() {
+    const hold = (event: Event) => {
+      if (this.waiting() > 0) event.preventDefault();
+    };
+    const { signal } = this.#closed;
+    globalThis.window?.addEventListener("beforeunload", hold, { signal });
   }
 
   // ---- The clock ----

@@ -200,6 +200,61 @@ fn a_preview_changes_nothing() {
 }
 
 #[test]
+fn an_entry_with_no_number_yet_is_never_taken_for_another() {
+    let mut page = opened();
+    let ada = "Ada Abel";
+    let fact = |text: &str| json!({ "person": ada, "kind": "interest", "text": text });
+    let write = |page: &mut State, number: i64, name: &str, input: Value| {
+        let write = json!({ "number": number, "call": { "name": name, "input": input } });
+        data(page, &json!({ "write": write }));
+    };
+    let there = |page: &mut State, name: &str, mut input: Value| {
+        input["patch"] = true.into();
+        let write = json!({ "call": { "name": name, "input": input } });
+        data(page, &json!({ "stand_in": { "write": write } }))
+    };
+    let entry = |page: &mut State, text: &str| {
+        let held = data(page, &json!("held"));
+        let people = held["shown"]["people"].as_array().unwrap();
+        let one = people.iter().find(|one| one["name"] == ada).unwrap();
+        let mut facts = one["facts"].as_array().unwrap().iter();
+        let found = facts.find(|fact| fact["text"] == text)?;
+        found["entry"].as_i64()
+    };
+    let send = |number: i64| json!({ "send": { "number": number } });
+
+    // An agent adds one before his arrives, and takes the number his would have had.
+    write(&mut page, 1, "add_fact", fact("His."));
+    let theirs = there(&mut page, "add_fact", fact("Theirs."));
+    let early = entry(&mut page, "His.").unwrap();
+    let edit = json!({ "person": ada, "entry": early, "text": "His, again." });
+    write(&mut page, 2, "edit_fact", edit);
+    let refused = ask(&mut page, &send(2));
+    assert_eq!(refused["problem"]["code"], "refused");
+
+    let sent = data(&mut page, &send(1));
+    let result = there(&mut page, "add_fact", sent);
+    let done = json!({ "done": { "number": 1, "result": result } });
+    data(&mut page, &done);
+    let sent = data(&mut page, &send(2));
+    let result = there(&mut page, "edit_fact", sent);
+    let done = json!({ "done": { "number": 2, "result": result } });
+    data(&mut page, &done);
+    let change = json!({ "version": theirs["version"], "patch": theirs["patch"] });
+    data(&mut page, &json!({ "change": change }));
+    assert!(entry(&mut page, "Theirs.").is_some());
+    let real = entry(&mut page, "His, again.").unwrap();
+    assert_ne!(real, early);
+
+    // A form that was opened before the answer knows it by its first number.
+    let remove = json!({ "person": ada, "entry": early });
+    write(&mut page, 3, "remove_entry", remove);
+    assert!(entry(&mut page, "Theirs.").is_some());
+    assert_eq!(entry(&mut page, "His, again."), None);
+    assert_eq!(data(&mut page, &send(3))["entry"], real);
+}
+
+#[test]
 fn a_question_that_cannot_be_read_is_answered() {
     let answer = ask(&mut State::default(), &json!({ "no": "such question" }));
     assert_eq!(answer["problem"]["code"], "invalid");

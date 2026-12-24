@@ -80,6 +80,14 @@ top. `Store` carries what comes and goes between it, the server and the screens.
 
 `server_unreachable`, which the shell answers in a server's place, is a lost connection.
 
+**Leaving.** While a write waits, the page asks not to be closed or loaded again (`beforeunload`). What
+happens then is up to who hosts it: a browser asks, and the shell waits a moment first
+([desktop.md](desktop.md#closing)).
+
+**A new entry of a profile** has a number of the page from 1 000 000 000 up, as a new record has one
+below zero. The server gives neither, so an edit of something new never reaches what an agent added at
+the same time: it is sent with the number the server gave, or refused when the entry was.
+
 **The clock** is the computer's own, or the one in the snapshot for a server whose clock stands still.
 Each minute, and when the window comes back after a sleep, everything is asked again for the new
 moment. So the day changes at midnight, and an event is over when its time has passed.

@@ -11,7 +11,9 @@
 
 use std::collections::BTreeMap;
 
-use circles_core::{Book, Broken, Change, Entity, Id, InOrder, Moment, Snapshot};
+use circles_core::{
+    Book, Broken, Change, Delta, Entity, Id, InOrder, Moment, Organization, Person, Snapshot,
+};
 use circles_ops::{Code, Context, Plan, Problem, WriteResult, next_days};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -80,6 +82,30 @@ fn made(changes: &[Change]) -> Vec<(Entity, Id)> {
     made
 }
 
+/// The entries a write makes on a profile are numbered from here, far above those of the server: an
+/// agent may add one at the same time, and it takes the very number this one was about to have.
+const ENTRIES: Id = 1_000_000_000;
+const ENTRIES_APART: Id = 1_000;
+
+/// The numbers of the entries a change puts on a profile, in the order they were made.
+fn new_entries(change: &mut Change) -> Vec<&mut u32> {
+    fn of<T>(side: &mut Option<T>, entries: fn(&mut T) -> Vec<&mut u32>) -> Vec<&mut u32> {
+        side.as_mut().map(entries).unwrap_or_default()
+    }
+    fn new<T>(delta: &mut Delta<T>, entries: fn(&mut T) -> Vec<&mut u32>) -> Vec<&mut u32> {
+        let before = of(&mut delta.before, entries);
+        let mut new = of(&mut delta.after, entries);
+        new.retain(|entry| !before.contains(entry));
+        new.sort_unstable();
+        new
+    }
+    match change {
+        Change::Person(delta) => new(delta, Person::entries_mut),
+        Change::Organization(delta) => new(delta, Organization::entries_mut),
+        _ => Vec::new(),
+    }
+}
+
 /// The numbers the page gave, each with the server's and the version that came with.
 #[derive(Default)]
 struct Names(BTreeMap<Id, (Id, u64)>);
@@ -96,7 +122,8 @@ impl Names {
             Value::Object(fields) => return self.put_each(fields.values_mut(), version),
             _ => None,
         };
-        let Some(named) = named.filter(|&id| id <= -APART) else {
+        let ours = |id: &Id| *id <= -APART || (value.is_number() && *id >= ENTRIES);
+        let Some(named) = named.filter(ours) else {
             return true;
         };
         match self.0.get(&named) {
@@ -117,8 +144,8 @@ impl Names {
         found
     }
 
-    /// The records a write made here are the ones it made there.
-    fn learn(&mut self, one: &Waiting, result: &WriteResult) {
+    /// The records and the entries a write made here are the ones it made there.
+    fn learn(&mut self, one: &mut Waiting, result: &mut WriteResult) {
         let version = result.version;
         let here = made(&one.changes);
         let there = made(result.patch.as_deref().unwrap_or_default());
@@ -136,6 +163,18 @@ impl Names {
         }
         if let (Some(here), Some(there)) = (one.record.filter(|&id| id < 0), result.record) {
             self.0.insert(here, (there, version));
+        }
+        for change in &mut one.changes {
+            let real = self.0.get(&change.id()).map_or(change.id(), |&(id, _)| id);
+            let here = new_entries(change);
+            let mut patch = result.patch.iter_mut().flatten();
+            let there = patch.find(|there| there.id() == real);
+            let there = there.map(new_entries).unwrap_or_default();
+            if here.len() == there.len() {
+                let there = there.into_iter().map(|&mut entry| (entry.into(), version));
+                self.0
+                    .extend(here.into_iter().map(|&mut entry| entry.into()).zip(there));
+            }
         }
     }
 }
@@ -222,7 +261,7 @@ impl Page {
 
     /// Shows a write, and says what it does. One that is refused here does not wait.
     pub fn write(&mut self, number: Id, call: Call) -> Result<WriteResult, Problem> {
-        let plan = self.plan(&call, first(number))?;
+        let plan = self.plan_own(&call, number)?;
         let before = next_days(&self.book, &plan.people, self.now);
         let applied = self.book.apply(&plan.changes);
         applied.map_err(|error| broken(&error))?;
@@ -256,7 +295,7 @@ impl Page {
     pub fn done(&mut self, number: Id, mut result: WriteResult) {
         if let Some(one) = self.waiting.iter_mut().find(|one| one.number == number) {
             one.stage = Stage::Done(result.version);
-            self.real.learn(one, &result);
+            self.real.learn(one, &mut result);
         }
         if let Some(patch) = result.patch.take()
             && result.version > self.book.version
@@ -296,6 +335,16 @@ impl Page {
             ..Context::reading(&self.book, self.now)
         };
         (write.plan)(input, &context)
+    }
+
+    /// The plan of a write of the page, with the page's numbers for all that is new in it.
+    fn plan_own(&self, call: &Call, number: Id) -> Result<Plan, Problem> {
+        let mut plan = self.plan(call, first(number))?;
+        let new = plan.changes.iter_mut().flat_map(new_entries);
+        for (entry, number) in new.zip(ENTRIES + number * ENTRIES_APART..) {
+            *entry = number.try_into().unwrap_or(*entry);
+        }
+        Ok(plan)
     }
 
     /// Takes in what came, as far as it can.
@@ -338,7 +387,7 @@ impl Page {
         self.turn += 1;
         let mut waiting = std::mem::take(&mut self.waiting);
         for one in &mut waiting {
-            if let Ok(plan) = self.plan(&one.call, first(one.number))
+            if let Ok(plan) = self.plan_own(&one.call, one.number)
                 && self.book.apply(&plan.changes).is_ok()
             {
                 one.changes = plan.changes;
