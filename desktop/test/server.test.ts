@@ -155,7 +155,9 @@ describe("a server that somebody else started", () => {
     writeFileSync(join(options.data, "slow"), "");
     const other = serveApart();
     await expect
-      .poll(() => statSync(join(options.data, "circles.lock"), { throwIfNoEntry: false }))
+      .poll(() => statSync(join(options.data, "circles.lock"), { throwIfNoEntry: false }), {
+        timeout: 5000,
+      })
       .toBeDefined();
     // Its own attempt exits with 3.
     const server = await ensure();

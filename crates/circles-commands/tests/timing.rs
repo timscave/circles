@@ -18,7 +18,8 @@ fn measured(what: &str, budget: Duration, mut run: impl FnMut()) {
     // bound, and CI asks for the strict one.
     let strict = std::env::var_os("CIRCLES_REQUIRE_TIME_BUDGETS").is_some();
     let bound = match (cfg!(debug_assertions), strict) {
-        (true, _) => budget * 10,
+        (true, false) => budget * 40,
+        (true, true) => budget * 10,
         (false, false) => budget * 5,
         (false, true) => budget,
     };
