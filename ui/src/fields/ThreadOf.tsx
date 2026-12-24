@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { TokensField } from "../parts/TokensField";
 import { type ThreadRef, useRead } from "../store";
-
-const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+import { plain } from "./plain";
 
 type Chosen = Pick<ThreadRef, "id" | "title">;
 

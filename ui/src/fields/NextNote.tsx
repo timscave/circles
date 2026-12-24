@@ -5,14 +5,23 @@ const wordsOf = ({ before, after }: NextContact): string => {
   return before === after ? "Next contact stays" : "Next contact moves to";
 };
 
+interface NextNoteProps {
+  readonly contacts: readonly NextContact[];
+  /** For someone who is being added: it says where their rhythm comes from too. */
+  readonly isAdded?: boolean;
+  /** They have not talked yet. */
+  readonly isFirst?: boolean;
+}
+
 /** Where saving puts the next contact, at the foot of a form. */
-export function NextNote({ contacts }: { readonly contacts: readonly NextContact[] }) {
+export function NextNote({ contacts, isAdded, isFirst }: NextNoteProps) {
   const [first, ...others] = contacts.filter(({ after }) => after);
   if (!first) return null;
   if (others.length === 0) {
     return (
       <>
-        {wordsOf(first)} <b>{first.text}</b>
+        {isFirst ? "First contact on" : wordsOf(first)} <b>{first.text}</b>
+        {isAdded && first.rhythm.from && `, ${first.rhythm.from}`}
       </>
     );
   }

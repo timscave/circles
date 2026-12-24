@@ -67,6 +67,7 @@
 }
 .side-panel.compact .form-body {
   gap: 12px;
+  padding-top: 21px;
 }
 .form-part {
   --field-height: 34px;

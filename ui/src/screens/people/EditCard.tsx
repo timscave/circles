@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { ChannelField } from "../../fields/ChannelField";
+import { CirclesOf } from "../../fields/CirclesOf";
 import {
   isSameOrganization,
   OrganizationOf,
@@ -12,15 +13,7 @@ import { Button } from "../../parts/Button";
 import { Dialog, FieldRow } from "../../parts/Form";
 import { CardForm } from "../../parts/InPlace";
 import { TextArea, TextField } from "../../parts/TextField";
-import { CirclesField } from "../../parts/TokensField";
-import {
-  type PersonView,
-  type Problem,
-  useOpened,
-  usePreview,
-  useRead,
-  useWrite,
-} from "../../store";
+import { type PersonView, type Problem, useOpened, usePreview, useWrite } from "../../store";
 import { RhythmField } from "./RhythmField";
 import { choiceOf, isSameRhythm, rhythmInput } from "./rhythm";
 
@@ -110,7 +103,7 @@ export function EditCard({ person, onClose }: EditCardProps) {
         <TextField label="Name" {...text("name")} />
         <TextField label="Role" {...text("role")} />
         <OrganizationOf value={organization} onChange={setOrganization} />
-        <Circles value={circles} onChange={setCircles} />
+        <CirclesOf circles={circles} onChange={setCircles} />
         <RhythmField
           person={person}
           circlesMoved={!areSameCircles}
@@ -127,33 +120,6 @@ export function EditCard({ person, onClose }: EditCardProps) {
       </CardForm>
       {isDeleting && <DeletePerson person={person} onClose={() => setDeleting(false)} />}
     </>
-  );
-}
-
-interface CirclesProps {
-  readonly value: PersonView["circles"];
-  readonly onChange: (value: PersonView["circles"]) => void;
-}
-
-/** Among the circles there are: new ones are made in Settings. */
-function Circles({ value, onChange }: CirclesProps) {
-  const [typed, setTyped] = useState("");
-  const { data } = useRead("list_circles", {});
-  const wanted = typed.trim().toLowerCase();
-  const options = (data?.circles ?? []).filter(
-    ({ id, name }) =>
-      value.every((circle) => circle.id !== id) && name.toLowerCase().includes(wanted),
-  );
-  return (
-    <CirclesField
-      label="Circles"
-      tokens={value}
-      onRemove={(id) => onChange(value.filter((circle) => circle.id !== id))}
-      typed={typed}
-      onType={setTyped}
-      options={options}
-      onAdd={(id) => onChange([...value, ...options.filter((circle) => circle.id === id)])}
-    />
   );
 }
 
