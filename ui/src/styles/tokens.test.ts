@@ -27,8 +27,8 @@ function contrast(one: string, other: string): number {
 
 /** Every colour of a text, and what it is written on. */
 const TEXT: Readonly<Record<string, readonly string[]>> = {
-  ink: ["paper", "white", "tint", "lit", "org-mark"],
-  slate: ["paper", "white", "tint", "lit", "org-mark"],
+  ink: ["paper", "white", "tint", "lit", "org-mark", "found"],
+  slate: ["paper", "white", "tint", "lit", "org-mark", "found"],
   hint: ["paper", "white", "tint"],
   "blue-t": ["paper", "white", "tint", "lit"],
   late: ["paper", "white", "tint", "lit"],

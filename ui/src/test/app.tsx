@@ -12,11 +12,16 @@ import { Opening } from "../store/Opening";
 import type { Store } from "../store/Store";
 import { mockModule } from "./module";
 
-export type AddressBook = "known" | "empty";
+/** `large` is the generated one of ten years, for the tests of time. */
+export type AddressBook = "known" | "empty" | "large";
 
-/** A server on the known address book of `mock/known.ts`, or on an empty one, at the same moment. */
+/** A server on the known address book of `mock/known.ts`, an empty one or a large one, at the same moment. */
 export async function mockServer(book: AddressBook = "known"): Promise<MockServer> {
-  const standIn = await StandIn.start(await mockModule(), { now: NOW, fixed: true });
+  const standIn = await StandIn.start(await mockModule(), {
+    now: NOW,
+    fixed: true,
+    ...(book === "large" && { sample: book }),
+  });
   if (book === "known") fillKnown(standIn);
   return new MockServer(standIn);
 }

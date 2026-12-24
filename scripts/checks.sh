@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # The fast tier: what CI runs as `CI passed` and what the pre-push hook runs.
+#
+#   checks.sh          runs everything
+#   checks.sh --once   the hook's: nothing to do when these very files passed before
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -7,6 +10,18 @@ cd "$(dirname "$0")/.."
 # rustup's own directory first: a shim of another tool manager may not know the pinned toolchain.
 if [ -x "${CARGO_HOME:-$HOME/.cargo}/bin/rustup" ]; then
   PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+fi
+
+# The files as they are committed. Nothing while some are not.
+tree() {
+  [ -z "$(git status --porcelain 2>/dev/null)" ] && git rev-parse 'HEAD^{tree}' 2>/dev/null
+}
+# One tree to a line, shared by every worktree of the clone.
+passed="$(git rev-parse --git-common-dir 2>/dev/null)/circles-passed"
+before="$(tree || true)"
+if [ "${1:-}" = "--once" ] && [ -n "$before" ] && grep -qsxF "$before" "$passed"; then
+  echo "These files passed the checks before."
+  exit 0
 fi
 
 step() {
@@ -62,4 +77,7 @@ else
   fi
 fi
 
+if [ -n "$before" ] && [ "$before" = "$(tree || true)" ]; then
+  echo "$before" >>"$passed"
+fi
 printf '\nAll checks passed.\n'

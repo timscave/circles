@@ -3,6 +3,7 @@ import { Notice } from "../parts/Notice";
 import { aboutPage, SCREENS } from "./addresses";
 import { useFrame } from "./FrameData";
 import { type Keys, useKeys } from "./keys";
+import { useRemembered } from "./recent";
 import { Sidebar } from "./Sidebar";
 import { useOver } from "./useOver";
 import "./Frame.css";
@@ -20,6 +21,7 @@ export function Frame() {
   const navigate = useNavigate();
   const { open } = useOver();
   const { notice, onDismissNotice } = useFrame();
+  useRemembered(pathname);
 
   const screens: Keys = Object.fromEntries(
     SCREENS.map(({ at }, index) => [`Alt ${index + 1}`, () => navigate(at)]),

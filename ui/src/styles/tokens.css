@@ -6,6 +6,7 @@
   --white:#FFFFFF;      /* a field, and the figure on blue */
   --tint:#F3EEE4;       /* a person's card, a line under the pointer */
   --lit:#EFE8DA;        /* the line the arrows are on, in a list of suggestions */
+  --found:#F6E3A1;      /* the words found, in the search */
   --rule:#E2DCD1;       /* lines between rows */
   --rule-tint:#D8D0C1;  /* the same on the tint */
   --edge:#CFC8BA;       /* around a button and a field */

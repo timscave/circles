@@ -25,7 +25,7 @@ root="\$(git rev-parse --show-toplevel)"
 unset \$(git rev-parse --local-env-vars)
 # A branch from before the check script existed has nothing to run.
 [ -x "\$root/scripts/checks.sh" ] || exit 0
-exec "\$root/scripts/checks.sh"
+exec "\$root/scripts/checks.sh" --once
 HOOK
 chmod +x "$hook"
 echo "Installed $hook"

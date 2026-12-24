@@ -31,6 +31,7 @@ export function Modal({ look, label, onClose, children }: ModalProps) {
     return () => open.close();
   }, []);
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Esc does the same
     <dialog
       ref={dialog}
       className={`modal modal-${look}`}
@@ -41,6 +42,8 @@ export function Modal({ look, label, onClose, children }: ModalProps) {
       }}
       // The browser closes it by itself on a second Esc.
       onClose={() => dialog.current?.open === false && onClose()}
+      // Beside the search, which holds nothing that could be lost. A form closes by its own buttons.
+      onClick={(event) => look === "box" && event.target === event.currentTarget && onClose()}
     >
       {children}
     </dialog>

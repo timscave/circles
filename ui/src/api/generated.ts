@@ -652,6 +652,8 @@ export interface Here {
 
 /** One thing found, and where it leads. */
 export interface Hit {
+  /** The colour of the first circle of a person. */
+  readonly colour?: Colour | null;
   /** The day of a conversation: `9 Dec`. */
   readonly day?: string | null;
   /** At the end of the line: `today`, `in 42 d`, `open`, `by 8 Jan`, `3 people`. */
