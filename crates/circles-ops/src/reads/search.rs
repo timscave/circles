@@ -33,6 +33,7 @@ impl GroupKind {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct SearchInput {
     /// The words to look for. Each has to begin a word; capitals and accents do not count.
     pub text: String,
@@ -429,6 +430,7 @@ pub enum NameKind {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct FindNamesInput {
     pub kind: NameKind,
     /// What was typed so far.

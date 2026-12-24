@@ -22,6 +22,7 @@ pub enum PeopleOrder {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ListPeopleInput {
     /// Only the people of this circle, by id or name.
     #[serde(default)]
@@ -90,6 +91,7 @@ fn list_people(input: ListPeopleInput, context: &Context<'_>) -> Result<PeopleLi
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GetPersonInput {
     /// By id or name.
     pub person: Ref,
@@ -260,6 +262,7 @@ fn get_person(input: GetPersonInput, context: &Context<'_>) -> Result<PersonView
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ListConversationsInput {
     /// Only the ones with this person.
     #[serde(default)]
@@ -339,6 +342,7 @@ fn list_conversations(
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GetConversationInput {
     pub conversation: Id,
 }

@@ -19,6 +19,7 @@ pub enum OrganizationOrder {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ListOrganizationsInput {
     /// Part of a name or a city.
     #[serde(default)]
@@ -75,6 +76,7 @@ fn list_organizations(
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct GetOrganizationInput {
     /// By id or name.
     pub organization: Ref,

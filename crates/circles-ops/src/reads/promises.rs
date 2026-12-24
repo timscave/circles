@@ -17,6 +17,7 @@ pub enum PromiseTab {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ListPromisesInput {
     #[serde(default)]
     pub tab: PromiseTab,

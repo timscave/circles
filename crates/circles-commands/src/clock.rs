@@ -28,9 +28,13 @@ impl Clock {
         *self.fixed.write().unwrap_or_else(PoisonError::into_inner) = Some(at);
     }
 
+    /// Where a clock that stands still does.
+    pub fn stands_at(&self) -> Option<Moment> {
+        *self.fixed.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
     pub fn now(&self) -> Moment {
-        let fixed = *self.fixed.read().unwrap_or_else(PoisonError::into_inner);
-        fixed.unwrap_or_else(here)
+        self.stands_at().unwrap_or_else(here)
     }
 }
 
