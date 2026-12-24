@@ -6,7 +6,7 @@ import { onTestFinished, vi } from "vitest";
 import { App } from "../App";
 import { fillKnown, NOW } from "../mock/known";
 import { MockServer } from "../mock/MockServer";
-import { StandIn } from "../mock/StandIn";
+import { StandIn, type Written } from "../mock/StandIn";
 import { routes } from "../routes";
 import { Opening } from "../store/Opening";
 import type { Store } from "../store/Store";
@@ -16,18 +16,24 @@ import { mockModule } from "./module";
 export type AddressBook = "known" | "empty" | "large";
 
 /** A server on the known address book of `mock/known.ts`, an empty one or a large one, at the same moment. */
-export async function mockServer(book: AddressBook = "known"): Promise<MockServer> {
+export async function mockServer(
+  book: AddressBook = "known",
+  more: readonly Written[] = [],
+): Promise<MockServer> {
   const standIn = await StandIn.start(await mockModule(), {
     now: NOW,
     fixed: true,
     ...(book === "large" && { sample: book }),
   });
   if (book === "known") fillKnown(standIn);
+  for (const written of more) standIn.mustWrite(written);
   return new MockServer(standIn);
 }
 
 interface AppOptions {
   readonly book?: AddressBook;
+  /** What is in the address book beside it. */
+  readonly more?: readonly Written[];
   /** In place of the routes of the app. */
   readonly table?: RouteObject[];
 }
@@ -39,11 +45,11 @@ interface AppOptions {
  */
 export async function openApp(
   at: string | readonly string[],
-  { book, table = routes }: AppOptions = {},
+  { book, more, table = routes }: AppOptions = {},
 ) {
   // jsdom has no scrolling.
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
-  const server = await mockServer(book);
+  const server = await mockServer(book, more);
   const opening = new Opening(server, await mockModule());
   const store = await opened(opening);
   onTestFinished(() => store.close());

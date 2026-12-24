@@ -1,0 +1,52 @@
+.in-place {
+  --field-height: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  margin: 8px -12px 10px;
+  padding: 12px 12px 10px;
+  border-radius: 8px;
+  background: var(--tint);
+}
+.in-place .label {
+  margin-bottom: 4px;
+}
+.in-place > .form-note {
+  margin: 0;
+}
+.in-place > .form-note b {
+  font-size: inherit;
+}
+.in-place > .form-note:empty {
+  display: none;
+}
+.in-place > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.in-place > footer > :first-child {
+  margin-right: auto;
+}
+.in-place > footer .button-quiet {
+  text-decoration: none;
+}
+/* On a card, which has the tint already. */
+.card .in-place {
+  margin-block: 0;
+  padding-block: 2px 4px;
+}
+/* The whole card. */
+.card > .in-place {
+  gap: 10px;
+  margin: -4px -2px 6px;
+  padding: 0;
+}
+.card > .in-place > h2 {
+  font-size: 13px;
+}
+.card > .in-place > footer {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}

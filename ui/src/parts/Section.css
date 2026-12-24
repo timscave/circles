@@ -14,3 +14,8 @@
   font-size: 12px;
   font-weight: 400;
 }
+/* In the place of its lines, in a sentence. */
+.section-empty {
+  padding: 1px 0 12px;
+  color: var(--slate);
+}

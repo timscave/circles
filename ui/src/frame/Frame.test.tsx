@@ -36,7 +36,7 @@ test.each([
   ["/threads/4", "Threads", "Threads"],
   ["/people", "People", "People"],
   ["/people?circle=2", "People", "People"],
-  ["/people/7", "Person", "People"],
+  ["/people/9", "Lea Petit", "People"],
   ["/organizations", "Organizations", "Organizations"],
   ["/organizations/2", "Organization", "Organizations"],
   ["/settings/agents", "Settings", "Settings"],

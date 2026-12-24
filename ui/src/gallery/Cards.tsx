@@ -1,13 +1,58 @@
 import { Button, TextLink } from "../parts/Button";
 import { Card, CardDates, CardHead, Facts } from "../parts/Card";
 import { CircleName } from "../parts/CircleName";
+import { CardForm, InPlaceForm, useInPlace } from "../parts/InPlace";
 import { OrganizationMark } from "../parts/OrganizationMark";
 import { Person } from "../parts/Person";
 import { Select } from "../parts/Select";
-import { TextField } from "../parts/TextField";
+import { TextArea, TextField } from "../parts/TextField";
 import { Section } from "./Section";
 
 const nothing = () => {};
+
+/** The card, which a button turns into fields. */
+function Editing() {
+  const { isOpen, opener, close } = useInPlace();
+  if (!isOpen) return <Button {...opener}>Edit the card</Button>;
+  return (
+    <CardForm
+      label="Editing Lea"
+      onClose={close}
+      onSubmit={close}
+      remove={<Button look="delete">Delete</Button>}
+    >
+      <TextField label="Name" value="Lea Petit" onChange={nothing} />
+      <Select
+        label="Best channel"
+        value="email"
+        onChange={nothing}
+        options={[{ id: "email", name: "Email" }]}
+      />
+    </CardForm>
+  );
+}
+
+/** One text, which becomes a form where it stands. */
+function KeepInMind() {
+  const { isOpen, opener, close } = useInPlace();
+  if (!isOpen) return <Button {...opener}>Edit in place</Button>;
+  return (
+    <InPlaceForm
+      label="Keep in mind"
+      note={
+        <>
+          Next contact stays <b>5 Jan</b>
+        </>
+      }
+      error="That is on the profile already."
+      onClose={close}
+      onSubmit={close}
+      remove={<Button look="quiet">Remove</Button>}
+    >
+      <TextArea label="Keep in mind" value="She bakes at night." onChange={nothing} />
+    </InPlaceForm>
+  );
+}
 
 export function Cards() {
   return (
@@ -56,15 +101,8 @@ export function Cards() {
         <CardDates dates={[{ label: "Last talked", value: "2 Dec", detail: "with Lea" }]} />
         <Facts facts={[{ label: "Kind", value: "Company" }]} />
       </Card>
-      <Card label="Editing Lea">
-        <TextField label="Name" value="Lea Petit" onChange={nothing} />
-        <Select
-          label="Best channel"
-          value="email"
-          onChange={nothing}
-          options={[{ id: "email", name: "Email" }]}
-        />
-      </Card>
+      <Editing />
+      <KeepInMind />
     </Section>
   );
 }

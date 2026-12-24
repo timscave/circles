@@ -61,7 +61,7 @@
   outline: 2px solid var(--blue);
 }
 /* What can be pressed in the line stands over its link. */
-.line :is(button, input, a:not(.line-link)) {
+.line :is(button, input, a):not(.line-link) {
   position: relative;
   z-index: 1;
 }

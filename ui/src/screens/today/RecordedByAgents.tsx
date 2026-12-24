@@ -68,7 +68,7 @@ function RecordedLine({ recorded }: { readonly recorded: Recorded }) {
         <LinkButton small aria-label={`Edit: ${title}`} {...edit}>
           Edit
         </LinkButton>
-        <RemoveButton small onRemove={() => run("remove_recorded", { record: id })} />
+        <RemoveButton look="outline" onRemove={() => run("remove_recorded", { record: id })} />
       </div>
       <p className="recorded-meta mono">
         {agent} · {when}

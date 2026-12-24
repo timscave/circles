@@ -152,22 +152,30 @@ export function VirtualList<Item>(props: VirtualListProps<Item>) {
   useLayoutEffect(() => {
     const element = list.current;
     if (!element) return;
-    const changed = new Map<string | number, number>();
-    let above = 0;
-    for (const drawn of element.querySelectorAll<HTMLElement>(":scope > li")) {
-      const index = Number(drawn.dataset.index);
-      const item = items[index];
-      if (item === undefined) continue;
-      const height = drawn.getBoundingClientRect().height;
-      const before = measured.get(keyOf(item)) ?? guess;
-      if (height === 0 || Math.abs(height - before) < 0.05) continue;
-      changed.set(keyOf(item), height);
-      const row = Math.floor(index / columns);
-      if (index % columns === 0 && (tops[row + 1] ?? 0) <= view.top) above += height - before;
-    }
-    if (changed.size === 0) return;
-    setMeasured((all) => new Map([...all, ...changed]));
-    if (above !== 0) scrollerOf(element).scrollTop += above;
+    const drawnLines = element.querySelectorAll<HTMLElement>(":scope > li");
+    const measure = () => {
+      const changed = new Map<string | number, number>();
+      let above = 0;
+      for (const drawn of drawnLines) {
+        const index = Number(drawn.dataset.index);
+        const item = items[index];
+        if (item === undefined) continue;
+        const height = drawn.getBoundingClientRect().height;
+        const before = measured.get(keyOf(item)) ?? guess;
+        if (height === 0 || Math.abs(height - before) < 0.05) continue;
+        changed.set(keyOf(item), height);
+        const row = Math.floor(index / columns);
+        if (index % columns === 0 && (tops[row + 1] ?? 0) <= view.top) above += height - before;
+      }
+      if (changed.size === 0) return;
+      setMeasured((all) => new Map([...all, ...changed]));
+      if (above !== 0) scrollerOf(element).scrollTop += above;
+    };
+    measure();
+    // A line may draw itself again, with a longer text.
+    const watch = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    for (const drawn of drawnLines) watch?.observe(drawn);
+    return () => watch?.disconnect();
   }, [lines, view.width]);
 
   const linkAt = (index: number) => {

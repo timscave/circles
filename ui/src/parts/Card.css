@@ -61,6 +61,16 @@
   font-size: 13px;
   font-style: normal;
 }
+.card-dates em.today {
+  color: var(--blue-t);
+}
+.card-dates em.late {
+  color: var(--late);
+}
+.card-dates .card-date-form {
+  display: block;
+  margin: 0;
+}
 .card-date-note {
   grid-column: 1 / -1;
   margin-top: -2px;
@@ -79,6 +89,9 @@
 .facts dd {
   padding: 8px 0;
   border-top: 1px solid var(--rule);
+}
+.facts dd {
+  overflow-wrap: anywhere;
 }
 .facts dt {
   padding-top: 9px;

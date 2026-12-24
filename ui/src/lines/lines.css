@@ -1,6 +1,9 @@
+.line:has(.conversation-when) {
+  padding-block: 10px;
+}
 .conversation-when {
   display: grid;
-  width: 75px;
+  width: 89px;
   font-size: 12.5px;
 }
 .conversation-when b {
