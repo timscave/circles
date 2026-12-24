@@ -239,7 +239,8 @@ interface HowAndWhenProps {
   readonly onDay: (day: string) => void;
 }
 
-function HowAndWhen({ how, onHow, on, day, onDay }: HowAndWhenProps) {
+/** How they talked, and the day. */
+export function HowAndWhen({ how, onHow, on, day, onDay }: HowAndWhenProps) {
   return (
     <div className="how-and-when">
       <ToggleField label="How" options={HOWS} value={how} onChange={onHow} />

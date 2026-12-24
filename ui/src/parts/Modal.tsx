@@ -10,6 +10,8 @@ interface ModalProps {
   readonly children: ReactNode;
 }
 
+export const FIRST_FIELD = "input:not([type=checkbox]), textarea, select";
+
 /**
  * Over the page, which cannot be used until it closes. Tab stays inside and the focus goes back to
  * where it was: the browser's own dialog does both. The focus starts in the field that asks for it
@@ -21,11 +23,7 @@ export function Modal({ look, label, onClose, children }: ModalProps) {
     const open = dialog.current;
     if (!open) return;
     open.showModal();
-    const places = [
-      "[data-autofocus]",
-      "input:not([type=checkbox]), textarea, select",
-      "footer button",
-    ];
+    const places = ["[data-autofocus]", FIRST_FIELD, "footer button"];
     const start = places.map((place) => open.querySelector<HTMLElement>(place)).find(Boolean);
     start?.focus();
     return () => open.close();

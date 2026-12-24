@@ -1,8 +1,8 @@
-import { act, render } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { createMemoryRouter, type RouteObject } from "react-router";
-import { onTestFinished, vi } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 import { App } from "../App";
 import { fillKnown, NOW } from "../mock/known";
 import { MockServer } from "../mock/MockServer";
@@ -54,8 +54,12 @@ export async function openApp(
   const store = await opened(opening);
   onTestFinished(() => store.close());
   const router = createMemoryRouter(table, { initialEntries: [...[at].flat()] });
-  // A screen that is loaded when it is opened comes a moment later.
-  const page = await act(async () => render(<App router={router} opening={opening} />));
+  const page = await act(async () => {
+    const drawn = render(<App router={router} opening={opening} />);
+    // A screen that is loaded when it is opened comes a moment later.
+    await waitFor(() => expect(router.state.initialized).toBe(true));
+    return drawn;
+  });
   const address = () => router.state.location.pathname + router.state.location.search;
   return { user: userEvent.setup(), page, server, store, router, address };
 }

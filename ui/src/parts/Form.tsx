@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { Button, IconButton } from "./Button";
 import { classes } from "./classes";
-import { Modal } from "./Modal";
+import { FIRST_FIELD, Modal } from "./Modal";
 import "./Form.css";
 
 /** Ctrl Enter sends a form. Enter in a field does not: the form may be half filled in. */
@@ -100,14 +100,17 @@ interface FormPartProps {
   readonly children: ReactNode;
 }
 
-/** Into the part that was just added. In a form that opens with it, `Modal` has the last word. */
-const enter = (part: HTMLElement | null) =>
-  part?.querySelector<HTMLElement>("input, textarea")?.focus();
+/** The button that opened the part may be gone. In a form that opens with it, the form decides. */
+const startInField = (part: HTMLElement | null) =>
+  (
+    part?.querySelector<HTMLElement>("[data-autofocus]") ??
+    part?.querySelector<HTMLElement>(FIRST_FIELD)
+  )?.focus();
 
-/** A further part of a form, opened by a button that adds it. The focus goes into it. */
+/** A further part of a form, opened by a button that adds it. The focus starts in it as in a `Modal`. */
 export function FormPart({ title, onRemove, children }: FormPartProps) {
   return (
-    <section ref={enter} className="form-part" aria-label={title}>
+    <section ref={startInField} className="form-part" aria-label={title}>
       <header>
         {title}
         <Button look="quiet" aria-label={`Remove: ${title}`} onClick={onRemove}>

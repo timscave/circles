@@ -190,7 +190,7 @@ from the formatter, and a `RingState` from the rules.
 - **Forms.** `SidePanel` and `Dialog` stand on the browser's own `<dialog>`: the rest of the page
   cannot be used, Tab stays inside, Esc closes, and the focus goes back to where it was. Ctrl Enter
   sends the form and Enter in a field does not. The focus starts in the field with `autoFocus`, else in
-  the first one, else on Cancel. A `FormPart` that is added takes the focus.
+  the first one, else on Cancel. A `FormPart` that a button opens takes the focus in the same way.
 - **Fields that suggest.** `SuggestField` and `TokensField` show the `options` they are given for the
   typed text: whoever draws them does the search. `onNew` adds the last line, for an unknown name.
 - **Fields of the address book.** A form does not search by itself: `PeopleOf`, `ThreadOf` and
