@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Code, Problem, Read};
 
 mod calendar;
+mod network;
 mod organizations;
 mod people;
 mod promises;
@@ -14,6 +15,7 @@ mod threads;
 mod today;
 
 pub use calendar::*;
+pub use network::*;
 pub use organizations::*;
 pub use people::*;
 pub use promises::*;
@@ -30,6 +32,9 @@ pub static ALL: &[Read] = &[
     people::GET_CONVERSATION,
     organizations::LIST_ORGANIZATIONS,
     organizations::GET_ORGANIZATION,
+    network::GET_NETWORK,
+    network::LIST_FORCES,
+    network::LIST_LINKS,
     promises::LIST_PROMISES,
     promises::GET_PROMISE,
     threads::LIST_THREADS,

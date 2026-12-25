@@ -196,6 +196,28 @@ fn reads_agree(desk: &Desk) {
     for view in ["week", "month", "list"] {
         desk.ask("get_calendar", json!({ "view": view }));
     }
+    for organizations in [false, true] {
+        let network = desk.ask("get_network", json!({ "organizations": organizations }));
+        let count = |what: &str| {
+            let weights = network[what].as_object().unwrap().values();
+            let links = weights.map(|links| links.as_array().unwrap().len());
+            links.sum::<usize>()
+        };
+        let places = if organizations { count("places") } else { 0 };
+        let each = desk.book.people().map(|one| {
+            let input = json!({ "person": one.id, "organizations": organizations });
+            desk.ask("list_links", input)["links"]
+                .as_array()
+                .unwrap()
+                .len()
+        });
+        let forces = desk.ask("list_forces", json!({ "organizations": organizations }));
+        let people = forces["people"].as_array().unwrap().iter();
+        let links: i64 = people.map(|one| one["links"].as_i64().unwrap()).sum();
+        assert_eq!(links, i64::try_from(2 * count("links") + places).unwrap());
+        // A link of two people is in the list of both.
+        assert_eq!(each.sum::<usize>(), 2 * count("links") + places);
+    }
     desk.ask("list_conversations", json!({}));
     desk.ask("list_threads", json!({}));
     desk.ask("list_organizations", json!({}));

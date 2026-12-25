@@ -20,12 +20,13 @@ const SCREENS: readonly (readonly [at: string, first: string, second: string])[]
   ["/organizations", "Hill School", "North Press"],
   ["/organizations/7", "Ivo Lund", "Paul Stern"],
   ["/organizations/7?tab=conversations", "", ""],
+  ["/network", "", ""],
   ["/settings/circles", "Edit Work", "Edit Workshop"],
   ["/settings/agents", "", ""],
   ["/settings/data", "", ""],
 ];
 
-const ALT = ["Today", "Calendar", "Promises", "Threads", "People", "Organizations"];
+const ALT = ["Today", "Calendar", "Promises", "Threads", "People", "Organizations", "Network"];
 
 test("the keys work on every screen", async () => {
   const wrong = await shared(

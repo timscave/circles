@@ -151,7 +151,16 @@ try {
   await page.keyboard.press("Escape");
 
   const place = (name) => page.locator(".sidebar .places a", { hasText: name });
-  const names = ["Calendar", "Promises", "Threads", "People", "Organizations", "Settings", "Today"];
+  const names = [
+    "Calendar",
+    "Promises",
+    "Threads",
+    "People",
+    "Organizations",
+    "Network",
+    "Settings",
+    "Today",
+  ];
   const titles = [];
   for (const name of names) {
     await place(name).click();

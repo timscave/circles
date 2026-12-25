@@ -50,6 +50,14 @@ test.each(CIRCLES)("%s can be told on its tint", (name) => {
   expect(contrast(`circle-${name}`, `circle-${name}-tint`)).toBeGreaterThanOrEqual(3);
 });
 
+// The marks of the network: letters of the page's colour on a circle, and a link as a picture.
+test.each(CIRCLES)("the page's colour can be read on %s", (name) => {
+  expect(contrast("paper", `circle-${name}`)).toBeGreaterThanOrEqual(4.5);
+});
+test("a link can be told on the page", () => {
+  expect(contrast("link", "paper")).toBeGreaterThanOrEqual(3);
+});
+
 test("the contrast is the one of WCAG", () => {
   expect(contrast("ink", "white")).toBeCloseTo(15.55, 2);
   expect(contrast("ink", "ink")).toBe(1);

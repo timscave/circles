@@ -30,6 +30,7 @@ function typeOf(schema) {
   if (Array.isArray(schema.type)) {
     return schema.type.map((type) => typeOf({ ...schema, type })).join(" | ");
   }
+  if (schema.prefixItems) return `readonly [${schema.prefixItems.map(typeOf).join(", ")}]`;
   switch (schema.type) {
     case "string":
     case "boolean":

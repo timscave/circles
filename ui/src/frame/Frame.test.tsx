@@ -39,6 +39,7 @@ test.each([
   ["/people/9", "Lea Petit", "People"],
   ["/organizations", "Organizations", "Organizations"],
   ["/organizations/6", "Corner Bakery", "Organizations"],
+  ["/network", "Network", "Network"],
   ["/settings/agents", "Settings", "Settings"],
 ])("%s opens its screen, and its place is lit", async (at, name, place) => {
   await open(at);
@@ -73,10 +74,10 @@ test("the sidebar shows the count of today and the circles with their rhythm", a
 
 // ---- The keyboard map ----
 
-test("Alt 1 to 6 open the six screens, from a field too", async () => {
+test("Alt 1 to 7 open the seven screens, from a field too", async () => {
   const { user, address } = await open("/settings/circles");
   await title("Settings");
-  const screens = ["Today", "Calendar", "Promises", "Threads", "People", "Organizations"];
+  const screens = "Today Calendar Promises Threads People Organizations Network".split(" ");
   for (const [index, name] of screens.entries()) {
     await user.keyboard(`{Alt>}[Digit${index + 1}]{/Alt}`);
     await title(name);

@@ -10,11 +10,24 @@ import type { WriteName } from "./server";
  * none, as for a person who was deleted meanwhile.
  *
  *     const { data, problem } = useRead("get_person", { person: 12 });
+ *
+ * Without an input nothing is asked, for what is only shown sometimes.
  */
-export const useRead = <Name extends keyof Reads>(
+export function useRead<Name extends keyof Reads>(
   name: Name,
   input: Reads[Name]["input"],
-): Answer<Reads[Name]["result"]> => useFromStore((store) => store.read(name, input));
+): Answer<Reads[Name]["result"]>;
+export function useRead<Name extends keyof Reads>(
+  name: Name,
+  input: Reads[Name]["input"] | undefined,
+): Answer<Reads[Name]["result"]> | typeof NOT_ASKED;
+export function useRead<Name extends keyof Reads>(
+  name: Name,
+  input: Reads[Name]["input"] | undefined,
+) {
+  return useFromStore((store) => (input ? store.read(name, input) : NOT_ASKED));
+}
+const NOT_ASKED: { readonly data?: undefined; readonly problem?: undefined } = {};
 
 /**
  * Runs a write. It is shown at once and the notice says it. What is refused at once has a `problem`.

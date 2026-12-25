@@ -126,6 +126,17 @@ door reads them from there.
 | R26 | A thread can name one organization, and shows on its card. | #15, #18 |
 | R27 | Kinds: company, school, association, public body. | #15 |
 
+### The network
+
+Nobody writes a link down: it follows from the records.
+
+| ID | Rule | Issue |
+|---|---|---|
+| R31 | Two people are linked when a conversation or an event that took place has both of them, when one is named in how he met the other, or when they share a thread or an organization where both work now. A name in the text of a conversation makes no link. | #111 |
+| R32 | A link is strong from three times together on. It is faint when they only share a thread or an organization. | #111 |
+| R33 | A person is linked to each organization they have a role or a study at. The link is faint when the role has ended, and for a study. While organizations are shown, two people who only share one are linked through it and no longer to each other. | #111 |
+| R34 | The force of each one is worked out in three ways. Links is how many they are linked to. Reach is how few steps they are from everyone else, by harmonic centrality. Bridge is how often they stand on the shortest way between two others, by betweenness centrality. Reach and Bridge go from 0 to 100, which is whoever has the most. | #111 |
+
 ### Other
 
 | ID | Rule | Issue |
@@ -139,7 +150,9 @@ door reads them from there.
 **In:** people with the profile, organizations, conversations, promises, circles and rhythms, Today,
 threads, events and the calendar, search, agents, backup and export, the desktop app with no sign-in.
 
-**After it, not to build yet:** a phone layout; importing contacts; merging two people or two
+**Added since:** Network, the picture of who is linked to whom.
+
+**After it, not to build yet:** a link of the network as wide, and a mark as large, as it counts; a phone layout; importing contacts; merging two people or two
 organizations; a link from a landed thread to a project elsewhere.
 
 **Out:** tasks he does alone; projects and delivery; a sales pipeline; sending messages; reading

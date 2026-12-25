@@ -62,11 +62,20 @@ export function useFocusKept() {
     const onPointer = ({ target }: PointerEvent) => {
       if (!last?.contains(target as Node)) last = undefined;
     };
+    const isLost = () => last !== undefined && document.activeElement === document.body;
     const keep = () => {
-      if (!last || document.activeElement !== document.body) return;
+      if (!isLost()) return;
       const dialogs = document.querySelectorAll("dialog[open]");
       const stop = stops.get([...dialogs].at(-1) ?? document.body);
-      const to = stop && (canTake(stop.element) ? stop.element : nearest(stop.place));
+      if (stop && canTake(stop.element)) {
+        // It is still there, so the focus may be on its way to the next one: a field closes its
+        // suggestions as Tab leaves it.
+        setTimeout(() => {
+          if (isLost() && canTake(stop.element)) stop.element.focus();
+        });
+        return;
+      }
+      const to = stop && nearest(stop.place);
       if (to) to.focus();
       else toTitle();
     };

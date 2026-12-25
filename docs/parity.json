@@ -43,6 +43,24 @@
   },
   {
     "kind": "read",
+    "name": "get_network",
+    "route": "GET /v1/network",
+    "tool": "get_network"
+  },
+  {
+    "kind": "read",
+    "name": "list_forces",
+    "route": "GET /v1/network/forces",
+    "tool": "list_forces"
+  },
+  {
+    "kind": "read",
+    "name": "list_links",
+    "route": "GET /v1/people/{person}/links",
+    "tool": "list_links"
+  },
+  {
+    "kind": "read",
     "name": "list_promises",
     "route": "GET /v1/promises",
     "tool": "list_promises"

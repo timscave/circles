@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 38e14c93d6322c17582b63c5a9c15439613c60917e9cdd563167a891f9cb26b2 # shrinks to seeds = Seeds { circles: [None], people: [([], -1, None, false), ([], -1, None, false)], threads: [], events: [], conversations: [([Index(9223372036854775808), Index(0)], -1, None)], promises: [] }

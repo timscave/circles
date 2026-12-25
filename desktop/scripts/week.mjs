@@ -33,6 +33,7 @@ export async function week({ open, quit, circles, book }) {
     ["Threads", "You have started no thread yet."],
     ["People", "You have added nobody yet."],
     ["Organizations", "You have added no organization yet."],
+    ["Network", "You have added nobody yet."],
     ["Today", "You know nobody here yet."],
   ]) {
     await go(screen);

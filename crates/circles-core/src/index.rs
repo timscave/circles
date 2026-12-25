@@ -9,7 +9,7 @@ use std::ops::Deref;
 
 use crate::{
     Agent, Circle, Conversation, Date, Entity, Event, Fact, Id, InOrder, Letters, Mark, Moment,
-    Organization, Person, Promise, Record, Thread, Time, fold,
+    Organization, Person, Promise, Record, Thread, Time, fold, network::pairs,
 };
 
 /// What becomes of the entries of a record.
@@ -68,6 +68,8 @@ impl<T: Ord> Entries<T> {
 pub(crate) struct Index {
     /// Person, day, conversation.
     pub person_conversations: Entries<(Id, Date, InOrder)>,
+    /// Two people, the one added first before the other, and a conversation that had both.
+    pub together: Entries<(InOrder, InOrder, InOrder)>,
     /// Thread, day, conversation.
     pub thread_conversations: Entries<(Id, Date, InOrder)>,
     pub event_conversations: Entries<(Id, InOrder)>,
@@ -142,6 +144,7 @@ impl Index {
     /// Puts what was piled up in its place.
     pub fn order(&mut self) {
         self.person_conversations.order();
+        self.together.order();
         self.thread_conversations.order();
         self.event_conversations.order();
         self.conversations.order();
@@ -273,6 +276,9 @@ impl Indexed for Conversation {
             index
                 .person_conversations
                 .put((person, self.on, self.id.into()), way);
+        }
+        for (one, other) in pairs(&self.people) {
+            index.together.put((one, other, self.id.into()), way);
         }
         if let Some(thread) = self.thread {
             index

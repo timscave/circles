@@ -268,3 +268,122 @@ fn what_is_not_there_is_said_with_a_code() {
         assert_eq!(desk.try_ask(read, input).unwrap_err().code, code, "{read}");
     }
 }
+
+/// Who someone is linked to, with the weight and the reasons.
+fn links(desk: &Desk, person: &str, organizations: bool) -> Vec<(String, String, String)> {
+    let input = json!({ "person": person, "organizations": organizations });
+    let answer = desk.ask("list_links", input);
+    let links = answer["links"].as_array().unwrap().iter();
+    let text = |value: &Value| value.as_str().unwrap().to_owned();
+    links
+        .map(|one| {
+            let other = if one["person"].is_null() {
+                &one["organization"]
+            } else {
+                &one["person"]
+            };
+            (
+                text(&other["name"]),
+                text(&one["weight"]),
+                text(&one["why"]),
+            )
+        })
+        .collect()
+}
+
+fn link(name: &str, weight: &str, why: &str) -> (String, String, String) {
+    (name.to_owned(), weight.to_owned(), why.to_owned())
+}
+
+#[test]
+fn a_link_says_why() {
+    let mut desk = full();
+    let met = "How you met Léa: “Through Tom Weiss.” · both in Spring supply";
+    assert_eq!(
+        links(&desk, "Tom Weiss", false),
+        [link("Léa Petit", "plain", met)]
+    );
+    assert_eq!(links(&desk, "Nora Blum", false), []);
+
+    let role =
+        json!({ "person": "Nora Blum", "title": "Buyer", "organization": "Northwind Mills" });
+    desk.tell("add_role", role);
+    desk.tell(
+        "start_thread",
+        json!({ "title": "The fair", "with": ["Tom Weiss", "Léa Petit"] }),
+    );
+    for on in ["2026-10-02", "2026-11-14", "2026-12-10"] {
+        let talk = json!({ "with": ["Léa Petit", "Tom Weiss"], "how": "in_person", "on": on });
+        desk.tell("log_conversation", talk);
+    }
+    let often = "Together 3 times, last on 10 Dec · how you met Léa: “Through Tom Weiss.” · \
+                 both in The fair and 1 more";
+    let at = "Both at Northwind Mills";
+    let people = [
+        link("Tom Weiss", "strong", often),
+        link("Nora Blum", "faint", at),
+    ];
+    assert_eq!(links(&desk, "Léa Petit", false), people);
+    let with_organizations = [
+        link("Tom Weiss", "strong", often),
+        link("Northwind Mills", "plain", "Buyer"),
+    ];
+    assert_eq!(links(&desk, "Léa Petit", true), with_organizations);
+}
+
+#[test]
+fn the_network_has_everyone_and_every_link() {
+    let mut desk = full();
+    let network = desk.ask("get_network", json!({}));
+    let id = |name: &str| {
+        let people = network["people"].as_array().unwrap();
+        assert_eq!(people.len(), 3);
+        let one = people.iter().find(|one| one["name"] == name).unwrap();
+        one["id"].as_i64().unwrap()
+    };
+    assert_eq!(names(&network["organizations"]), ["Northwind Mills"]);
+    let (lea, tom) = (id("Léa Petit"), id("Tom Weiss"));
+    let pair = [lea.min(tom), lea.max(tom)];
+    let links = json!({ "strong": [], "plain": [pair], "faint": [] });
+    assert_eq!(network["links"], links);
+    let mill = &network["organizations"][0]["id"];
+    let places = json!({ "strong": [], "plain": [[lea, mill]], "faint": [] });
+    assert_eq!(network["places"], places);
+
+    // Two who only share an organization are linked to each other, or each to it.
+    let role =
+        json!({ "person": "Nora Blum", "title": "Buyer", "organization": "Northwind Mills" });
+    desk.tell("add_role", role);
+    let count = |organizations: bool| {
+        let network = desk.ask("get_network", json!({ "organizations": organizations }));
+        let count = |of: &str, weight: &str| network[of][weight].as_array().unwrap().len();
+        (count("links", "faint"), count("places", "plain"))
+    };
+    assert_eq!((count(false), count(true)), ((1, 2), (0, 2)));
+}
+
+#[test]
+fn the_force_of_each_is_how_much_they_hold_together() {
+    let mut desk = full();
+    let role = json!({ "person": "Tom Weiss", "title": "Buyer", "organization": "Old Mill" });
+    desk.tell("add_role", role);
+    let talk = json!({ "with": ["Nora Blum", "Tom Weiss"], "how": "call", "on": "2026-12-01" });
+    desk.tell("log_conversation", talk);
+    let forces = |organizations: bool| {
+        let forces = desk.ask("list_forces", json!({ "organizations": organizations }));
+        let of = |what: &str| {
+            let each = forces[what].as_array().unwrap().iter();
+            let each = each.map(|one| [&one["links"], &one["reach"], &one["bridge"]]);
+            each.map(|one| one.map(|part| part.as_i64().unwrap()))
+                .collect::<Vec<_>>()
+        };
+        (of("people"), of("organizations"))
+    };
+    // Tom stands between Léa and Nora.
+    let (people, organizations) = forces(false);
+    assert_eq!(people, [[2, 100, 100], [1, 75, 0], [1, 75, 0]]);
+    assert_eq!(organizations, [[0; 3]; 0]);
+    let (people, organizations) = forces(true);
+    assert_eq!(people[0], [3, 100, 100]);
+    assert_eq!(organizations.len(), 2);
+}

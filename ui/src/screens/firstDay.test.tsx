@@ -13,6 +13,7 @@ it.each([
   ["/threads?tab=closed", "You have started no thread yet.", "Add a person"],
   ["/people", "You have added nobody yet.", "Add a person"],
   ["/organizations", "You have added no organization yet.", "Add an organization"],
+  ["/network", "You have added nobody yet.", "Add a person"],
   ["/settings/circles", "You have added no circle yet.", "Add a circle"],
   ["/settings/agents", "You have added no agent yet.", "Add an agent"],
 ])("%s says one thing and has one button on the first day", async (at, sentence, button) => {

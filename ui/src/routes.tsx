@@ -35,6 +35,7 @@ const screens: RouteObject[] = [
     "organizations/:id",
     async () => (await import("./screens/organizations/OrganizationPage")).OrganizationPage,
   ),
+  screen("network", async () => (await import("./screens/network/Network")).Network),
   screen("settings/:tab", async () => (await import("./screens/settings/Settings")).Settings),
   { path: "settings", element: <Navigate to={settingsAt("circles")} replace /> },
   { path: "*", element: <Navigate to={TODAY} replace /> },

@@ -1,0 +1,314 @@
+/* The picture goes to the edges of the window, and the header stays where it is on every screen. */
+.network {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 460px;
+  margin: -20px -32px -28px;
+}
+.network > .page-header {
+  flex: none;
+  margin: 20px 32px 0;
+}
+.network-find {
+  width: 264px;
+}
+.network-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--rule);
+}
+.network-stage > .empty-state {
+  padding: 26px 330px 30px 32px;
+  border: 0;
+}
+
+.network-picture {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.network-picture:focus-visible {
+  outline-offset: -3px;
+}
+.network-picture[data-over="mark"] {
+  cursor: pointer;
+}
+.network-picture[data-over="held"] {
+  cursor: grabbing;
+}
+.network-picture > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* What stands over it: one column on the right, which leaves the pointer to the picture beside it. */
+.network-cards {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  right: 32px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 264px;
+  pointer-events: none;
+}
+.network-card {
+  flex: none;
+  padding: 11px 14px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--paper);
+  pointer-events: auto;
+}
+.network-card > h2 {
+  padding-bottom: 5px;
+  font-size: 13px;
+}
+.network-row,
+.network-more .checkbox.wide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: calc(100% + 12px);
+  height: 26px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.network-row:hover,
+.network-more .checkbox.wide:hover {
+  background: var(--tint);
+}
+.network-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.network-row > .mono,
+.network-more .checkbox-detail {
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 400;
+}
+/* The colour of the circle: the legend and the filter in one. */
+.network-box {
+  width: 11px;
+  height: 11px;
+  border-color: var(--c, var(--slate));
+}
+.network-more .box {
+  width: 11px;
+  height: 11px;
+}
+.network-box:checked {
+  background: var(--c, var(--paper));
+}
+.network-card .box:checked::after {
+  width: 8px;
+  height: 4.5px;
+  border-width: 0 0 1.75px 1.75px;
+  transform: translateY(-1.25px) rotate(-45deg);
+}
+.network-row:not([data-colour]) .network-box:checked::after {
+  border-color: var(--slate);
+}
+.network-more {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--rule);
+}
+.network-more .checkbox.wide .checkbox-label {
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.network-forces .segmented {
+  margin: 1px 0 3px;
+}
+.network-forces .segmented label {
+  flex: 1;
+  padding: 3px 4px;
+  font-size: 13px;
+  text-align: center;
+}
+.network-forces > p {
+  padding: 5px 0 6px;
+  color: var(--slate);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.network-forces ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The one that is chosen, on the tint of a person's card. It takes the room that is left. */
+.network-chosen {
+  --rule: var(--rule-tint);
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 14px 6px;
+  border: 0;
+  background: var(--tint);
+}
+.network-chosen > header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.network-chosen > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.network-chosen h2 {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.network-chosen h2:focus {
+  outline: none;
+}
+.network-chosen header p {
+  margin-top: 1px;
+  color: var(--slate);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.network-chosen .icon-button {
+  align-self: flex-start;
+  margin: -6px -6px 0 0;
+}
+.network-chosen .icon-button:hover {
+  background: var(--lit);
+}
+.network-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 14px;
+  margin-top: 10px;
+  color: var(--slate);
+  font-size: 13px;
+}
+.network-facts b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.network-chosen > .button {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+.network-chosen > dl {
+  display: flex;
+  gap: 5px;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+}
+.network-chosen dt {
+  color: var(--slate);
+}
+.network-chosen dd {
+  margin-right: 14px;
+  font-weight: 500;
+}
+.network-chosen h3 {
+  margin-top: 9px;
+  padding: 9px 0 3px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+}
+.network-chosen h3 .mono {
+  margin-left: 3px;
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 400;
+}
+.network-nobody {
+  margin-top: 9px;
+  padding: 9px 0 8px;
+  border-top: 1px solid var(--rule);
+  color: var(--slate);
+}
+.network-chosen ul {
+  min-height: 60px;
+  margin: 0 -8px;
+  overflow-y: auto;
+}
+.network-chosen li > button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.network-chosen li > button:hover {
+  background: var(--lit);
+}
+.network-chosen li > button:focus-visible {
+  outline-offset: -2px;
+}
+.network-chosen li > button > :first-child {
+  margin-top: 1px;
+}
+.network-chosen li b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.network-why {
+  display: block;
+  color: var(--slate);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.network-zoom {
+  position: absolute;
+  bottom: 20px;
+  left: 32px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.network-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.network-zoom button:hover {
+  background: var(--tint);
+}
+.network-zoom button:last-child {
+  padding: 0 9px;
+}

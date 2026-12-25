@@ -593,6 +593,24 @@ export interface FirstConversation {
   readonly said?: string;
 }
 
+/** How much each one holds the network together. */
+export interface ForceList {
+  /** The same for the organizations. None when they are not shown. */
+  readonly organizations: readonly ForceView[];
+  /** Everyone who is linked, whoever has the most links first. */
+  readonly people: readonly ForceView[];
+}
+
+export interface ForceView {
+  /** How often they stand on the shortest way between two others: 100 is whoever does so most. */
+  readonly bridge: number;
+  readonly id: number;
+  /** How many they are linked to. */
+  readonly links: number;
+  /** How few steps they are from everyone else: 100 is whoever is nearest to all. */
+  readonly reach: number;
+}
+
 export interface FoundNames {
   readonly found: readonly Suggestion[];
   /** Whether one is called exactly what was typed. If not, the name can be added. */
@@ -612,6 +630,11 @@ export interface GetConversationInput {
 
 export interface GetEventInput {
   readonly event: number;
+}
+
+export interface GetNetworkInput {
+  /** The organizations are shown too. Two people who only share one are then each linked to it, and not to each other. */
+  readonly organizations?: boolean;
 }
 
 export interface GetOrganizationInput {
@@ -714,6 +737,20 @@ export interface LetGoPromiseInput {
   readonly promise: number;
 }
 
+export interface LinkList {
+  /** The strongest first, and the organizations at the end. */
+  readonly links: readonly LinkedTo[];
+}
+
+/** Whom or what someone is linked to: a person or an organization. */
+export interface LinkedTo {
+  readonly organization?: OrganizationRef | null;
+  readonly person?: PersonRef | null;
+  readonly weight: Weight;
+  /** `Together 5 times, last on 10 Dec · both in The spring concert`. */
+  readonly why: string;
+}
+
 /** The input of an operation that asks for nothing. */
 export type ListAgentsInput = Readonly<Record<string, never>>;
 
@@ -732,6 +769,18 @@ export interface ListConversationsInput {
   readonly person?: Ref | null;
   /** Only the ones that are part of this thread. */
   readonly thread?: Ref | null;
+}
+
+export interface ListForcesInput {
+  /** The organizations are shown too. Two people who only share one are then each linked to it, and not to each other. */
+  readonly organizations?: boolean;
+}
+
+export interface ListLinksInput {
+  /** The organizations are shown too, after the people. Two people who only share one are then not linked to each other. */
+  readonly organizations?: boolean;
+  /** By id or name. */
+  readonly person: Ref;
 }
 
 /** The part of a list to answer with. */
@@ -836,6 +885,25 @@ export interface Meeting {
 export type Moment = string;
 
 export type NameKind = "people" | "organizations";
+
+export interface NetworkPerson {
+  readonly circles: readonly number[];
+  readonly id: number;
+  readonly initials: string;
+  readonly name: string;
+}
+
+/** Everyone, and who is linked to whom. */
+export interface NetworkView {
+  /** Between two people: the number of each. */
+  readonly links: Ties;
+  /** The organizations somebody has or had a role at, or studied at. */
+  readonly organizations: readonly OrganizationRef[];
+  /** Everyone, in the order he added them, those with no link too. */
+  readonly people: readonly NetworkPerson[];
+  /** Between a person and an organization, in this order, whether the organizations are shown or not. `plain` is a role they have now, and `faint` one that ended or a study. */
+  readonly places: Ties;
+}
 
 /** A promise made in a conversation. */
 export interface NewPromise {
@@ -1335,6 +1403,13 @@ export interface ThreadView {
   readonly title: string;
 }
 
+/** Links by how much the records say of them. Ten years have many thousand, so each is two numbers. */
+export interface Ties {
+  readonly faint: readonly (readonly [number, number])[];
+  readonly plain: readonly (readonly [number, number])[];
+  readonly strong: readonly (readonly [number, number])[];
+}
+
 /** A time of the day, as 15:00. */
 export type Time = string;
 
@@ -1406,6 +1481,9 @@ export interface WaitAWeekInput {
   readonly person: Ref;
 }
 
+/** How much the records say of a link. */
+export type Weight = "faint" | "plain" | "strong";
+
 export interface Works {
   readonly at?: PlaceView | null;
   readonly entry: number;
@@ -1436,6 +1514,7 @@ export interface Reads {
   get_calendar: { input: GetCalendarInput; result: CalendarPage };
   get_conversation: { input: GetConversationInput; result: ConversationDetail };
   get_event: { input: GetEventInput; result: EventDetail };
+  get_network: { input: GetNetworkInput; result: NetworkView };
   get_organization: { input: GetOrganizationInput; result: OrganizationView };
   get_person: { input: GetPersonInput; result: PersonView };
   get_promise: { input: GetPromiseInput; result: PromiseView };
@@ -1444,6 +1523,8 @@ export interface Reads {
   list_agents: { input: ListAgentsInput; result: AgentList };
   list_circles: { input: ListCirclesInput; result: CircleList };
   list_conversations: { input: ListConversationsInput; result: ConversationList };
+  list_forces: { input: ListForcesInput; result: ForceList };
+  list_links: { input: ListLinksInput; result: LinkList };
   list_organizations: { input: ListOrganizationsInput; result: OrganizationList };
   list_people: { input: ListPeopleInput; result: PeopleList };
   list_promises: { input: ListPromisesInput; result: PromiseLists };

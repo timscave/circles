@@ -3487,6 +3487,66 @@
         ],
         "type": "object"
       },
+      "ForceList": {
+        "description": "How much each one holds the network together.",
+        "properties": {
+          "organizations": {
+            "description": "The same for the organizations. None when they are not shown.",
+            "items": {
+              "$ref": "#/components/schemas/ForceView"
+            },
+            "type": "array"
+          },
+          "people": {
+            "description": "Everyone who is linked, whoever has the most links first.",
+            "items": {
+              "$ref": "#/components/schemas/ForceView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "people",
+          "organizations"
+        ],
+        "title": "ForceList",
+        "type": "object"
+      },
+      "ForceView": {
+        "properties": {
+          "bridge": {
+            "description": "How often they stand on the shortest way between two others: 100 is whoever does so most.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "links": {
+            "description": "How many they are linked to.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reach": {
+            "description": "How few steps they are from everyone else: 100 is whoever is nearest to all.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "links",
+          "reach",
+          "bridge"
+        ],
+        "type": "object"
+      },
       "FoundNames": {
         "properties": {
           "found": {
@@ -3557,6 +3617,18 @@
           "event"
         ],
         "title": "GetEventInput",
+        "type": "object"
+      },
+      "GetNetworkInput": {
+        "additionalProperties": false,
+        "properties": {
+          "organizations": {
+            "default": false,
+            "description": "The organizations are shown too. Two people who only share one are then each linked to it, and\nnot to each other.",
+            "type": "boolean"
+          }
+        },
+        "title": "GetNetworkInput",
         "type": "object"
       },
       "GetOrganizationInput": {
@@ -3991,6 +4063,59 @@
         "title": "PromiseInput",
         "type": "object"
       },
+      "LinkList": {
+        "properties": {
+          "links": {
+            "description": "The strongest first, and the organizations at the end.",
+            "items": {
+              "$ref": "#/components/schemas/LinkedTo"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "title": "LinkList",
+        "type": "object"
+      },
+      "LinkedTo": {
+        "description": "Whom or what someone is linked to: a person or an organization.",
+        "properties": {
+          "organization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrganizationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "person": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weight": {
+            "$ref": "#/components/schemas/Weight"
+          },
+          "why": {
+            "description": "`Together 5 times, last on 10 Dec · both in The spring concert`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weight",
+          "why"
+        ],
+        "type": "object"
+      },
       "ListAgentsInput": {
         "additionalProperties": false,
         "description": "The input of an operation that asks for nothing.",
@@ -4065,6 +4190,37 @@
           }
         },
         "title": "ListConversationsInput",
+        "type": "object"
+      },
+      "ListForcesInput": {
+        "additionalProperties": false,
+        "properties": {
+          "organizations": {
+            "default": false,
+            "description": "The organizations are shown too. Two people who only share one are then each linked to it, and\nnot to each other.",
+            "type": "boolean"
+          }
+        },
+        "title": "GetNetworkInput",
+        "type": "object"
+      },
+      "ListLinksInput": {
+        "additionalProperties": false,
+        "properties": {
+          "organizations": {
+            "default": false,
+            "description": "The organizations are shown too, after the people. Two people who only share one are then not\nlinked to each other.",
+            "type": "boolean"
+          },
+          "person": {
+            "$ref": "#/components/schemas/Ref",
+            "description": "By id or name."
+          }
+        },
+        "required": [
+          "person"
+        ],
+        "title": "ListLinksInput",
         "type": "object"
       },
       "ListOrganizationsInput": {
@@ -4523,6 +4679,69 @@
           "organizations"
         ],
         "type": "string"
+      },
+      "NetworkPerson": {
+        "properties": {
+          "circles": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "initials": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "initials",
+          "circles"
+        ],
+        "type": "object"
+      },
+      "NetworkView": {
+        "description": "Everyone, and who is linked to whom.",
+        "properties": {
+          "links": {
+            "$ref": "#/components/schemas/Ties",
+            "description": "Between two people: the number of each."
+          },
+          "organizations": {
+            "description": "The organizations somebody has or had a role at, or studied at.",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationRef"
+            },
+            "type": "array"
+          },
+          "people": {
+            "description": "Everyone, in the order he added them, those with no link too.",
+            "items": {
+              "$ref": "#/components/schemas/NetworkPerson"
+            },
+            "type": "array"
+          },
+          "places": {
+            "$ref": "#/components/schemas/Ties",
+            "description": "Between a person and an organization, in this order, whether the organizations are shown or\nnot. `plain` is a role they have now, and `faint` one that ended or a study."
+          }
+        },
+        "required": [
+          "people",
+          "organizations",
+          "links",
+          "places"
+        ],
+        "title": "NetworkView",
+        "type": "object"
       },
       "NewPromise": {
         "additionalProperties": false,
@@ -6995,6 +7214,71 @@
         "title": "ThreadView",
         "type": "object"
       },
+      "Ties": {
+        "description": "Links by how much the records say of them. Ten years have many thousand, so each is two numbers.",
+        "properties": {
+          "faint": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "plain": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "strong": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "strong",
+          "plain",
+          "faint"
+        ],
+        "type": "object"
+      },
       "Time": {
         "description": "A time of the day, as 15:00.",
         "pattern": "^\\d{2}:\\d{2}$",
@@ -7334,6 +7618,26 @@
         ],
         "title": "WaitAWeekInput",
         "type": "object"
+      },
+      "Weight": {
+        "description": "How much the records say of a link.",
+        "oneOf": [
+          {
+            "const": "faint",
+            "description": "They only share a thread or an organization.",
+            "type": "string"
+          },
+          {
+            "const": "plain",
+            "description": "They were together, or he met one of them through the other.",
+            "type": "string"
+          },
+          {
+            "const": "strong",
+            "description": "They were together often.",
+            "type": "string"
+          }
+        ]
       },
       "Works": {
         "properties": {
@@ -8736,6 +9040,86 @@
         "x-kind": "read"
       }
     },
+    "/v1/network": {
+      "get": {
+        "description": "Who among his people is linked to whom. Two people are linked when a conversation or an event had both, when they share a thread or an organization, or when one is named in how he met the other. `strong` is together three times or more, `faint` is a shared thread or organization alone. `list_links` says why, for one person.",
+        "operationId": "get_network",
+        "parameters": [
+          {
+            "description": "The organizations are shown too. Two people who only share one are then each linked to it, and\nnot to each other.",
+            "in": "query",
+            "name": "organizations",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The organizations are shown too. Two people who only share one are then each linked to it, and\nnot to each other.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkView"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "The network",
+        "x-agents": true,
+        "x-input": {
+          "$ref": "#/components/schemas/GetNetworkInput"
+        },
+        "x-kind": "read"
+      }
+    },
+    "/v1/network/forces": {
+      "get": {
+        "description": "How much each of his people holds the network together: how many they are linked to, how near they are to everyone (`reach`) and how often they are the way from one to another (`bridge`). Someone with few links and a large bridge joins people who would not meet without them.",
+        "operationId": "list_forces",
+        "parameters": [
+          {
+            "description": "The organizations are shown too. Two people who only share one are then each linked to it, and\nnot to each other.",
+            "in": "query",
+            "name": "organizations",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The organizations are shown too. Two people who only share one are then each linked to it, and\nnot to each other.",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForceList"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "The force of each in the network",
+        "x-agents": true,
+        "x-input": {
+          "$ref": "#/components/schemas/ListForcesInput"
+        },
+        "x-kind": "read"
+      }
+    },
     "/v1/organizations": {
       "get": {
         "description": "The companies, schools, associations and public bodies where his people work or studied, the most recent conversation first.",
@@ -9284,6 +9668,56 @@
           "$ref": "#/components/schemas/SetBirthdayInput"
         },
         "x-kind": "add"
+      }
+    },
+    "/v1/people/{person}/links": {
+      "get": {
+        "description": "The people someone is linked to, and why: the times they were together with him, how he met them, the threads and the organizations they share.",
+        "operationId": "list_links",
+        "parameters": [
+          {
+            "description": "The organizations are shown too, after the people. Two people who only share one are then not\nlinked to each other.",
+            "in": "query",
+            "name": "organizations",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "The organizations are shown too, after the people. Two people who only share one are then not\nlinked to each other.",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "By id or name.",
+            "in": "path",
+            "name": "person",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Ref",
+              "description": "By id or name."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkList"
+                }
+              }
+            },
+            "description": "What it answers."
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Refused"
+          }
+        },
+        "summary": "Who someone is linked to",
+        "x-agents": true,
+        "x-input": {
+          "$ref": "#/components/schemas/ListLinksInput"
+        },
+        "x-kind": "read"
       }
     },
     "/v1/people/{person}/rhythm": {
