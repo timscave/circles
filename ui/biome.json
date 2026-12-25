@@ -11,6 +11,15 @@
     {
       "includes": ["**/*.test.tsx"],
       "linter": { "rules": { "correctness": { "noComponentHookFactories": "off" } } }
+    },
+    {
+      "includes": ["src/screens/network/draw/**"],
+      "linter": {
+        "rules": {
+          "correctness": { "useHookAtTopLevel": "off" },
+          "style": { "noNonNullAssertion": "off" }
+        }
+      }
     }
   ]
 }

@@ -11,6 +11,7 @@
   --rule-tint:#D8D0C1;  /* the same on the tint */
   --edge:#CFC8BA;       /* around a button and a field */
   --underline:#BDB5A6;  /* under a link, and around what can be added */
+  --link:#8A8E97;       /* a link between two marks of the network: slate, at 70 % on the page */
   --slate:#596070;      /* secondary text */
   --hint:#676C78;       /* the text of an empty field, "optional" */
   --blue:#2F6BF0;       /* due today, the dot in the mark */

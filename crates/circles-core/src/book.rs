@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::fmt;
+use std::ops::Range;
 
 use serde::ser::SerializeStruct;
 use serde::{Deserialize, Serialize, Serializer};
@@ -321,6 +322,60 @@ impl Book {
     /// The person with exactly this name, whatever its capitals and accents.
     pub fn people_named(&self, name: &str) -> impl Iterator<Item = &Person> {
         named(&self.index.people_by_name, fold(name)).filter_map(|id| self.person(id))
+    }
+
+    /// The full names of his people that stand in a text, each with where it is and whose it is. A name
+    /// is two words or more, and one that several people have is nobody's.
+    pub fn people_in(&self, text: &str) -> Vec<(Range<usize>, &Person)> {
+        let mut found = Vec::new();
+        let mut at = 0;
+        while at < text.len() {
+            let begins = text[at..].starts_with(char::is_alphabetic)
+                && !text[..at].ends_with(char::is_alphanumeric);
+            if let Some((end, person)) = begins.then(|| self.name_at(text, at)).flatten() {
+                found.push((at..end, person));
+                at = end;
+            } else {
+                at += text[at..].chars().next().map_or(1, char::len_utf8);
+            }
+        }
+        found
+    }
+
+    /// The person whose full name stands at a place in a text.
+    fn name_at(&self, text: &str, at: usize) -> Option<(usize, &Person)> {
+        let mut found = None;
+        let mut words = 0;
+        let mut end = at;
+        // No name in an address book is longer than this many words.
+        for word in text[at..].split_inclusive(char::is_whitespace).take(6) {
+            let bare = word
+                .trim_end()
+                .trim_end_matches([',', '.', ';', ':', ')', '’']);
+            words += 1;
+            let stop = end + bare.len();
+            let named = fold(&text[at..stop]);
+            if words > 1 {
+                let mut people = self.people_named(&named);
+                if let Some(person) = people.next()
+                    && people.next().is_none()
+                {
+                    found = Some((stop, person));
+                }
+            }
+            if bare.len() < word.trim_end().len() || !self.begins_a_name(&named) {
+                break;
+            }
+            end += word.len();
+        }
+        found
+    }
+
+    /// Whether the name of someone begins with these folded words. Most words of a text begin none.
+    fn begins_a_name(&self, folded: &str) -> bool {
+        let from = (folded.to_owned(), InOrder::FIRST);
+        let next = self.index.people_by_name.range(from..).next();
+        next.is_some_and(|(name, _)| name.starts_with(folded))
     }
 
     pub fn organizations_named(&self, name: &str) -> impl Iterator<Item = &Organization> {

@@ -143,6 +143,7 @@ when it is opened, except Today, which is in the first file. Links to a screen o
 | `/threads`, `/threads/:id` | Threads, a thread |
 | `/people`, `/people?circle=:id`, `/people/:id`, `/people/:id?tab=about` | People, those of one circle, a person, their profile |
 | `/organizations`, `/organizations/:id` | Organizations, an organization |
+| `/network`, `/network?organizations=yes&force=bridge&chosen=p12` | Network, with what is shown and who is chosen |
 | `/settings/circles`, `/settings/agents`, `/settings/data` | Settings |
 
 **Over a screen.** The search and the forms are in the address of the screen under them, as
@@ -175,7 +176,7 @@ screen, tab and panel on an empty address book, and goes from there to a first c
 goes, then what stays when something does.
 
 **What a screen keeps.** `useKept` holds texts in the address of the screen: the filter and the order of
-People and of Organizations. Back from a page then comes to the list as he left it. A letter is drawn at
+People and of Organizations, and what Network shows. Back from a page then comes to the list as he left it. A letter is drawn at
 once and the address follows it, so the next change starts from what is shown.
 
 **A screen that fails** is replaced by a sentence and a button to load it again. The sidebar and the
@@ -190,10 +191,13 @@ it was, and what opens over a screen leaves it where it is.
 |---|---|---|
 | Ctrl K | Search | `Frame` |
 | N | Log a conversation, from any screen. In a field it is a letter | `Frame` |
-| Alt 1 to 6 | Today, Calendar, Promises, Threads, People, Organizations | `Frame` |
+| Alt 1 to 7 | Today, Calendar, Promises, Threads, People, Organizations, Network | `Frame` |
 | Up, Down | Into the list of the screen, then through it | `Frame`, then the lists |
 | Enter | Opens the line | the lists |
 | Esc | Closes the panel, the box or the dialog | `Modal` |
+| / | Find a person in the network | `Network` |
+| + - 0 | Nearer, farther, all of it | `Network` |
+| The arrows, Enter | In the picture: from mark to mark, and to the page of the one that is chosen | `network/Picture` |
 | Tab, Ctrl Enter | Through a form, and save it | `Form` |
 
 What has the focus is asked first. Under an open panel no key of the frame works, so nothing that was
@@ -211,7 +215,7 @@ reader begins with its words and ends with the line: "Wait a week: Tom Weiss". I
 which has a name, "Delete" is enough. `Frame` keeps a `status` that is always there for the notices, since
 one that comes together with its words may not be read out.
 
-**Nothing moves.** There is no transition, no animation and no smooth scrolling. One that is added goes
+**Nothing moves** but the picture of the network, and that not for someone who asked for less motion. There is no transition, no animation and no smooth scrolling. One that is added goes
 under `@media (prefers-reduced-motion: no-preference)`, and the test of it in `browser/keys.test.ts` changes.
 
 `src/test/places.ts` lists every screen, tab, panel, dialog and form in place, on the known and on the empty
@@ -311,6 +315,32 @@ address, as `?tab=conversations` or `?tab=about`.
 - While he knows nobody there, the card says why it is here: `why_here`, where the rules made the names of
   his people into parts that lead to them. `profile/NamedText.tsx` draws such a text.
 - `frame/over/DeleteOrganization.tsx` says what goes and what stays before it deletes one.
+
+## Network
+
+`src/screens/network/` draws who is linked to whom (R31 to R34). `get_network` gives the marks and the links,
+`list_forces` the force of each, and `list_links` why one person is linked to each of the others.
+
+- `net.ts` makes what is shown out of the answer and of what he asked for. All of that is in the address:
+  `hide` has the circles that are left out, then `organizations`, `alone`, `force` and `chosen`, as `p12` for
+  a person and `o4` for an organization. The one that is chosen is drawn whatever is left out.
+- `Show.tsx` says who is in the picture, and is its legend. `Forces.tsx` puts the force of each in its mark,
+  darker for more, and names the five with the most. `Find.tsx` finds one and leaves nobody out. `Chosen.tsx`
+  is the card of the one that is chosen, with everyone they are linked to, so all that the picture says can
+  be read without it.
+- `Picture.tsx` is the one component that knows of `draw/`, which knows nothing of React nor of the store.
+
+`draw/` comes from the Graph view of Anydag. `sim.ts` works out where each mark stands: links pull, marks push
+each other away, and two that are too near for their names part. It has no clock and no chance, so the same
+network always gives the same picture. `host.ts` paces it, in a worker. `gl.ts` draws the marks and the links
+with WebGL 2 and `labels.ts` the names on a canvas over them. `scene.ts` holds them together with the camera
+and the pointer. At rest nothing runs, and the element says `data-picture="rest"`, which a test can wait for.
+
+A network that changes keeps everyone in place, and who is new starts beside those they are linked to. Where
+everyone stood is kept while the app runs. All links have one width and all marks one size.
+
+jsdom draws nothing, so there the page says that the machine cannot draw the picture, as it does on one without
+WebGL 2. `browser/network.test.ts` holds what is done in it.
 
 ## Time
 

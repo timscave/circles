@@ -21,7 +21,7 @@ interface Screen {
   readonly icon: IconName;
 }
 
-/** The six screens in the order of the sidebar. Alt and its place opens each. */
+/** The seven screens in the order of the sidebar. Alt and its place opens each. */
 export const SCREENS: readonly Screen[] = [
   { name: "Today", at: TODAY, icon: "today" },
   { name: "Calendar", at: "/calendar", icon: "calendar" },
@@ -29,6 +29,7 @@ export const SCREENS: readonly Screen[] = [
   { name: "Threads", at: "/threads", icon: "threads" },
   { name: "People", at: "/people", icon: "people" },
   { name: "Organizations", at: "/organizations", icon: "organizations" },
+  { name: "Network", at: "/network", icon: "network" },
 ];
 
 /** Whether this path is the screen at `at`, or a page under it. */

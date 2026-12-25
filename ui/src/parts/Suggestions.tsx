@@ -25,19 +25,22 @@ interface Offer {
   readonly onPick: (option: Suggestion) => void;
   /** The last line, which makes what was typed: "+ Create “Cor” as a new organization". */
   readonly fresh?: { readonly words: string; readonly onPick: () => void };
+  /** What it says when nothing fits: "Nothing found." Without it there is no list then. */
+  readonly nothing?: string | undefined;
   /** The line Enter takes at first. `none` when the list only warns, so that Enter does nothing. */
   readonly start?: "first" | "none";
 }
 
 /** The keys of a field that suggests: the arrows go through the lines, Enter takes one, Esc closes. */
-export function useSuggestions({ options, onPick, fresh, start = "first" }: Offer) {
+export function useSuggestions(offer: Offer) {
+  const { options, onPick, fresh, nothing, start = "first" } = offer;
   const id = useId();
   const first = start === "first" ? 0 : -1;
   const [isOpen, setOpen] = useState(false);
   const [lit, setLit] = useState(first);
   const count = options.length + (fresh ? 1 : 0);
   const at = Math.min(lit, count - 1);
-  const isShown = isOpen && count > 0;
+  const isShown = isOpen && (count > 0 || nothing !== undefined);
 
   const show = () => {
     setOpen(true);
@@ -56,7 +59,7 @@ export function useSuggestions({ options, onPick, fresh, start = "first" }: Offe
     const isDown = event.key === "ArrowDown";
     if (isDown || event.key === "ArrowUp") {
       if (!isShown) show();
-      else setLit(isDown ? (at + 1) % count : (Math.max(at, 0) + count - 1) % count);
+      else if (count > 0) setLit(isDown ? (at + 1) % count : (Math.max(at, 0) + count - 1) % count);
     } else if (event.key === "Enter" && !event.ctrlKey && isShown && at >= 0) take(at);
     else if (event.key === "Escape" && isShown) hide();
     else return false;
@@ -72,7 +75,7 @@ export function useSuggestions({ options, onPick, fresh, start = "first" }: Offe
     "aria-autocomplete": "list",
     spellCheck: false,
   } as const;
-  return { id, options, fresh, lit: at, isShown, show, hide, take, onKeyDown, attributes };
+  return { id, options, fresh, nothing, lit: at, isShown, show, hide, take, onKeyDown, attributes };
 }
 
 const WIDTH = 318;
@@ -98,7 +101,7 @@ interface SuggestionsProps {
 }
 
 export function Suggestions({ label, of, field, title }: SuggestionsProps) {
-  const { id, options, fresh, lit, take } = of;
+  const { id, options, fresh, nothing, lit, take } = of;
   const list = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<CSSProperties>();
 
@@ -144,12 +147,15 @@ export function Suggestions({ label, of, field, title }: SuggestionsProps) {
       id={`${id}-list`}
       role="listbox"
       aria-label={label}
+      // A list that scrolls would be a stop of Tab, and it goes away with the focus of the field.
+      tabIndex={-1}
       className="suggestions"
       style={place}
       // The focus stays in the field, so that a click on a line is not a way out of it.
       onMouseDown={(event) => event.preventDefault()}
     >
       {title !== undefined && <p>{title}</p>}
+      {nothing !== undefined && options.length === 0 && !fresh && <p>{nothing}</p>}
       {options.map(({ id: key, name, detail, mark }, index) =>
         line(
           index,

@@ -103,3 +103,15 @@ test("the pointer leaves no line marked behind it", async () => {
   expect(await shown.count()).toBe(0);
   await page.close();
 });
+
+test("Tab goes on from a field that has its suggestions open, a long list or a short one", async () => {
+  for (const book of ["known", "large"] as const) {
+    const page = await open(book, "/network");
+    await page.getByRole("combobox", { name: "Find a person" }).focus();
+    await page.getByRole("listbox").waitFor();
+    await page.keyboard.press("Tab");
+    await page.getByRole("listbox").waitFor({ state: "detached" });
+    expect(await focused(page)).toMatch(/^(Work|Clients), \d+ people$/);
+    await page.close();
+  }
+});

@@ -13,6 +13,15 @@ const DRAWINGS = {
   ),
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
   down: <path d="m6 9.5 6 6 6-6" />,
+  minus: <path d="M5 12h14" />,
+  network: (
+    <>
+      <circle cx="6.5" cy="7" r="3" />
+      <circle cx="18.2" cy="9.3" r="2.3" />
+      <circle cx="10.8" cy="18.2" r="2.3" />
+      <path d="m9.4 7.6 6.5 1.3M7.6 9.8l2.3 6.3M16.7 11l-4.4 5.4" />
+    </>
+  ),
   "open-link": <path d="M7 17 17 7M9 7h8v8" />,
   organizations: (
     <>

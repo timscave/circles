@@ -4,9 +4,11 @@ mod book;
 pub mod calendar;
 mod date;
 mod fold;
+mod force;
 pub mod format;
 mod index;
 pub mod names;
+mod network;
 mod organizations;
 mod records;
 pub mod sample;
@@ -18,6 +20,8 @@ pub use book::{Book, Broken, Snapshot};
 pub use calendar::{CalendarView, Day};
 pub use date::{Date, Month, NotADate, Weekday};
 pub use fold::{Letters, fold};
+pub use force::{Force, forces};
+pub use network::{Common, OFTEN, Pair, Weight};
 pub use organizations::Tie;
 pub use records::{
     Access, Agent, Change, Channel, Circle, Closed, Colour, Conversation, Delta, Ending, Entity,

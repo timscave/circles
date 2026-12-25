@@ -15,4 +15,9 @@ if (typeof document !== "undefined") {
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
     this.open = false;
   };
+
+  // It draws nothing either, as a machine without WebGL, and knows nothing of the screen.
+  HTMLCanvasElement.prototype.getContext = () => null;
+  window.matchMedia ??= (media) =>
+    Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList;
 }

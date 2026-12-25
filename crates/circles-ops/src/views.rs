@@ -1,10 +1,12 @@
 //! How records are shown: with their names, their dates in words and their links, so that a screen
 //! and an agent read the same thing.
 
+use std::ops::Range;
+
 use circles_core::{
     Channel, Colour, Conversation, Date, Event, EventHow, EventState, Fact, How, Id, Mark,
     Organization, Owes, Person, Place, Promise, Ring, Role, Source, Standing, Study, Thread, Time,
-    fold, format, names as words,
+    format, names as words,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -590,57 +592,20 @@ impl Context<'_> {
     pub(crate) fn linked(&self, text: &str) -> Vec<Part> {
         let mut parts = Vec::new();
         let mut plain = 0;
-        let mut at = 0;
-        while at < text.len() {
-            let begins = text[at..].starts_with(char::is_alphabetic)
-                && !text[..at].ends_with(char::is_alphanumeric);
-            if let Some((end, id)) = begins.then(|| self.name_at(text, at)).flatten() {
-                if plain < at {
-                    parts.push(Part::plain(&text[plain..at]));
-                }
-                parts.push(Part {
-                    person: Some(id),
-                    ..Part::plain(&text[at..end])
-                });
-                at = end;
-                plain = end;
-            } else {
-                at += text[at..].chars().next().map_or(1, char::len_utf8);
+        for (Range { start, end }, person) in self.book.people_in(text) {
+            if plain < start {
+                parts.push(Part::plain(&text[plain..start]));
             }
+            parts.push(Part {
+                person: Some(person.id),
+                ..Part::plain(&text[start..end])
+            });
+            plain = end;
         }
         if plain < text.len() {
             parts.push(Part::plain(&text[plain..]));
         }
         parts
-    }
-
-    /// The person whose full name, of two words or more, stands at a place in a text.
-    fn name_at(&self, text: &str, at: usize) -> Option<(usize, Id)> {
-        let mut found = None;
-        let mut words = 0;
-        let mut end = at;
-        // No name in an address book is longer than this many words.
-        for word in text[at..].split_inclusive(char::is_whitespace).take(6) {
-            let bare = word
-                .trim_end()
-                .trim_end_matches([',', '.', ';', ':', ')', '’']);
-            words += 1;
-            let stop = end + bare.len();
-            if words > 1 {
-                let named = fold(&text[at..stop]);
-                let mut people = self.book.people_named(&named);
-                if let Some(person) = people.next()
-                    && people.next().is_none()
-                {
-                    found = Some((stop, person.id));
-                }
-            }
-            if bare.len() < word.trim_end().len() {
-                break;
-            }
-            end += word.len();
-        }
-        found
     }
 
     pub(crate) fn open_link(&self, person: &Person) -> Option<ChannelView> {
